@@ -1516,7 +1516,7 @@ first time the suite did.</p>
 <tr>
 <td><code>lint and test (latest ansible-core)</code></td>
 <td>latest (<code>requirements-dev.txt</code>)</td>
-<td>3.12</td>
+<td>3.13</td>
 <td><code>requirements.yml</code></td>
 </tr>
 <tr>
@@ -1528,7 +1528,7 @@ first time the suite did.</p>
 <tr>
 <td><code>molecule (&lt;scenario&gt;)</code>, all six</td>
 <td>latest</td>
-<td>3.12</td>
+<td>3.13</td>
 <td><code>requirements.yml</code> + <code>molecule/collections.yml</code></td>
 </tr>
 <tr>
@@ -1549,7 +1549,10 @@ that claim too.</p>
 pins the <code>2.16.x</code> series. <code>.github/scripts/install-tooling.sh floor</code> installs
 <code>requirements-dev.txt</code> without its own <code>ansible-core</code> line, under that
 constraint, then refuses to continue unless the installed core really is
-<code>2.16.x</code>. The pin in <code>requirements-dev.txt</code> is left alone because a
+<code>2.16.x</code>. It drops the <code>molecule</code> line too, so pip installs the newest
+Molecule that runs on Python 3.10 (Molecule 26.11 and later need 3.11).
+The latest jobs run Python 3.13 because ansible-core 2.22 needs it on the
+control node. The pin in <code>requirements-dev.txt</code> is left alone because a
 constraints file can narrow a requirement but not contradict it, and a widened
 pin would be raised straight back by Dependabot.</p>
 <p><strong>Floor collections.</strong> <code>community.general</code> 12 and <code>community.docker</code> 5 require
