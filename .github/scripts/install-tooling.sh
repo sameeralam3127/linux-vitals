@@ -8,7 +8,9 @@
 #           in meta/runtime.yml. requirements-dev.txt's own ansible-core line
 #           is dropped rather than edited: a constraints file can narrow a
 #           requirement but not contradict it, and a widened pin would be
-#           raised straight back by Dependabot.
+#           raised straight back by Dependabot. molecule's line goes too,
+#           and pip picks the newest molecule this Python can run: the floor
+#           runs on Python 3.10, and molecule 26.11 and later need 3.11.
 #
 # Usable locally too, inside a virtualenv on a Python the floor supports:
 #   ./.github/scripts/install-tooling.sh floor
@@ -32,9 +34,10 @@ case "$target" in
   floor)
     requirements="$(mktemp)"
     trap 'rm -f "$requirements"' EXIT
-    grep -v '^ansible-core' "$repo_root/requirements-dev.txt" > "$requirements"
+    grep -Ev '^(ansible-core|molecule)([^a-zA-Z0-9_-]|$)' \
+      "$repo_root/requirements-dev.txt" > "$requirements"
     python -m pip install --only-binary :all: \
-      -r "$requirements" ansible-core -c "$floor_constraints"
+      -r "$requirements" ansible-core molecule -c "$floor_constraints"
     ;;
 esac
 

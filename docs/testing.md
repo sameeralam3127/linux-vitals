@@ -209,9 +209,9 @@ first time the suite did.
 
 | Job | ansible-core | Python | Collections |
 | --- | --- | --- | --- |
-| `lint and test (latest ansible-core)` | latest (`requirements-dev.txt`) | 3.12 | `requirements.yml` |
+| `lint and test (latest ansible-core)` | latest (`requirements-dev.txt`) | 3.13 | `requirements.yml` |
 | `lint and test (ansible-core 2.16)` | 2.16.x | 3.10 | `.github/constraints/collections-floor.yml` |
-| `molecule (<scenario>)`, all six | latest | 3.12 | `requirements.yml` + `molecule/collections.yml` |
+| `molecule (<scenario>)`, all six | latest | 3.13 | `requirements.yml` + `molecule/collections.yml` |
 | `molecule (rocky, ansible-core 2.16)` | 2.16.x | 3.10 | `.github/constraints/collections-floor.yml` |
 
 The floor runs the whole pull-request check (syntax check, ansible-lint,
@@ -225,7 +225,10 @@ that claim too.
 pins the `2.16.x` series. `.github/scripts/install-tooling.sh floor` installs
 `requirements-dev.txt` without its own `ansible-core` line, under that
 constraint, then refuses to continue unless the installed core really is
-`2.16.x`. The pin in `requirements-dev.txt` is left alone because a
+`2.16.x`. It drops the `molecule` line too, so pip installs the newest
+Molecule that runs on Python 3.10 (Molecule 26.11 and later need 3.11).
+The latest jobs run Python 3.13 because ansible-core 2.22 needs it on the
+control node. The pin in `requirements-dev.txt` is left alone because a
 constraints file can narrow a requirement but not contradict it, and a widened
 pin would be raised straight back by Dependabot.
 
