@@ -12,7 +12,7 @@ One JSON document per host, produced by the **collect** layer. It records
 what was observed. It contains no thresholds, no pass/fail, no severity, and
 no finding. Everything needed to decide those lives here; the deciding
 happens in the **evaluate** layer, against
-[`docs/internal/finding-inventory.md`](internal/finding-inventory.md).
+the [finding inventory](https://github.com/sameeralam3127/linux-vitals/blob/c9f6921/docs/internal/finding-inventory.md) (archived; tracked in [#98](https://github.com/sameeralam3127/linux-vitals/issues/98)).
 
 ## The rule that shapes everything else
 

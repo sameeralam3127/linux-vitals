@@ -26,7 +26,7 @@ tags:
   - selfhealing
 
 repository: https://github.com/sameeralam3127/linux-vitals
-documentation: https://github.com/sameeralam3127/linux-vitals/tree/main/docs
+documentation: https://sameeralam3127.github.io/linux-vitals/docs/
 homepage: https://sameeralam3127.github.io/linux-vitals/
 issues: https://github.com/sameeralam3127/linux-vitals/issues
 
@@ -56,6 +56,10 @@ build_ignore:
   - CLAUDE.md
   - .pytest_cache
   - .DS_Store
+  # Docs are published at the documentation URL above, not shipped in the tarball.
+  - docs
+  - mkdocs.yml
+  - requirements-docs.txt
 
 dependencies:
   community.general: ">=9.0.0"

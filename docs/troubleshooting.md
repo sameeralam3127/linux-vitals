@@ -9,7 +9,7 @@ collection.**
 Confirm it's installed (`ansible-galaxy collection list | grep linux_vitals`)
 or, for local development, that `.dev-collections/ansible_collections/sameeralam3127/linux_vitals`
 exists and symlinks to this repo (see
-[installation.md](installation.md#from-source-for-local-development)). If
+[Getting started](getting-started.md#from-source-for-local-development)). If
 your shell or CI sets `ANSIBLE_HOME`, note that it silently redirects
 Ansible's *default* collections path -- an explicit `collections_path` in
 `ansible.cfg` (already set in this repo) avoids that, but a custom
@@ -86,7 +86,7 @@ requirements.yml`).
 The installed `community.general` release requires a newer ansible-core than
 your control node has. For ansible-core 2.16, install both collections with a
 `community.general` constraint of `>=9.0.0,<12.0.0` as shown in the
-[installation requirements](installation.md#requirements). Installing this
+[installation requirements](getting-started.md#requirements). Installing this
 repository's wider-range `requirements.yml` again can select the same
 incompatible release.
 
