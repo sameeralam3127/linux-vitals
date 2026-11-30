@@ -16,8 +16,8 @@
 # script enforces that before printing.
 #
 # It lives here rather than inline in the task because at ~350 lines it
-# dominated that file's review-size budget (#27,
-# tests/test_scan_task_size.py), and as a real file it is covered by the
+# dominated that file's review-size budget (#27),
+# and as a real file it is covered by the
 # repo's shellcheck hook.
 sanitize_kernel() {
   kernel_value="$1"
