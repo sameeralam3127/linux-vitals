@@ -62,7 +62,11 @@ ansible-galaxy collection install sameeralam3127.linux_vitals
 On ansible-core 2.16, pin `community.general` below 12 first:
 [how](https://sameeralam3127.github.io/linux-vitals/docs/getting-started/#requirements).
 
-**2. Write an inventory.** The playbooks target the group `linux_servers`.
+**2. Point it at your hosts.** Already have an inventory? Use it as it is and
+name the group or pattern to scan: `-e linux_vitals_hosts=all` (or
+`=webservers`). Without it, the playbooks scan a group called `linux_servers`,
+and a pattern that matches no host stops the run rather than scanning nothing.
+Starting from scratch? Write one with that group:
 
 ```ini
 # inventory.ini
