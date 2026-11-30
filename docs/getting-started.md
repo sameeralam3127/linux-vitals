@@ -50,9 +50,21 @@ Check it is visible:
 ansible-doc -t collection -l | grep linux_vitals
 ```
 
-## 2. Write an inventory
+## 2. Point it at your hosts
 
-Every shipped playbook targets a group called `linux_servers`:
+**Already have an inventory?** Use it as it is, and name the group or
+pattern to scan with `linux_vitals_hosts`:
+
+```bash
+ansible-playbook -i /path/to/your/inventory sameeralam3127.linux_vitals.healthcheck \
+  -e linux_vitals_hosts=all          # or a group: -e linux_vitals_hosts=webservers
+```
+
+Without it, the playbooks scan a group called `linux_servers`. If the
+pattern matches no host, the run fails at once and says so, rather than
+scanning nothing.
+
+**Starting from scratch?** Write an inventory with that group:
 
 ```ini
 # inventory.ini
