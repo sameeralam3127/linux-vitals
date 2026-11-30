@@ -601,6 +601,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#playbook-variables----extra-vars-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Playbook variables -- extra vars only
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#vitals_scan----thresholds-and-windows" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1067,6 +1078,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#playbook-variables----extra-vars-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Playbook variables -- extra vars only
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#vitals_scan----thresholds-and-windows" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1206,6 +1228,26 @@
 defines it. All three roles share one flat namespace by design -- see
 <a href="../architecture/#why-four-roles-one-variable-namespace">architecture.md</a>.
 Override any of these in inventory, <code>group_vars</code>, or <code>-e</code> extra vars.</p>
+<h2 id="playbook-variables----extra-vars-only">Playbook variables -- extra vars only<a class="headerlink" href="#playbook-variables----extra-vars-only" title="Permanent link">&para;</a></h2>
+<p>Read by the shipped playbooks (<code>healthcheck</code>, <code>baseline</code>, <code>postcheck</code>), not
+by a role, so they have no <code>defaults/main.yml</code> entry. Pass them with <code>-e</code>:
+a play's <code>hosts:</code> is resolved before inventory and group vars are loaded.</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>linux_vitals_hosts</code></td>
+<td><code>linux_servers</code></td>
+<td>The inventory group or host pattern to scan: <code>all</code>, a group, or any pattern Ansible accepts (<code>web:db</code>, <code>web:&amp;prod</code>, <code>web*</code>). Lets an existing inventory run with no file edits: <code>-e linux_vitals_hosts=all</code>. When it matches no host (after any <code>--limit</code>), the playbook fails before scanning, naming this variable, rather than matching nothing and exiting 0 (<a href="https://github.com/sameeralam3127/linux-vitals/issues/194">#194</a>).</td>
+</tr>
+</tbody>
+</table>
 <h2 id="vitals_scan----thresholds-and-windows"><code>vitals_scan</code> -- thresholds and windows<a class="headerlink" href="#vitals_scan----thresholds-and-windows" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

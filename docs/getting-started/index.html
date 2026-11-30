@@ -371,10 +371,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-write-an-inventory" class="md-nav__link">
+  <a href="#2-point-it-at-your-hosts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Write an inventory
+        2. Point it at your hosts
       
     </span>
   </a>
@@ -1192,10 +1192,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-write-an-inventory" class="md-nav__link">
+  <a href="#2-point-it-at-your-hosts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Write an inventory
+        2. Point it at your hosts
       
     </span>
   </a>
@@ -1466,8 +1466,16 @@ unless overridden). You do not need to clone this repository to run it.</p>
 <p>Check it is visible:</p>
 <div class="highlight"><pre><span></span><code>ansible-doc<span class="w"> </span>-t<span class="w"> </span>collection<span class="w"> </span>-l<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>linux_vitals
 </code></pre></div>
-<h2 id="2-write-an-inventory">2. Write an inventory<a class="headerlink" href="#2-write-an-inventory" title="Permanent link">&para;</a></h2>
-<p>Every shipped playbook targets a group called <code>linux_servers</code>:</p>
+<h2 id="2-point-it-at-your-hosts">2. Point it at your hosts<a class="headerlink" href="#2-point-it-at-your-hosts" title="Permanent link">&para;</a></h2>
+<p><strong>Already have an inventory?</strong> Use it as it is, and name the group or
+pattern to scan with <code>linux_vitals_hosts</code>:</p>
+<div class="highlight"><pre><span></span><code>ansible-playbook<span class="w"> </span>-i<span class="w"> </span>/path/to/your/inventory<span class="w"> </span>sameeralam3127.linux_vitals.healthcheck<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">linux_vitals_hosts</span><span class="o">=</span>all<span class="w">          </span><span class="c1"># or a group: -e linux_vitals_hosts=webservers</span>
+</code></pre></div>
+<p>Without it, the playbooks scan a group called <code>linux_servers</code>. If the
+pattern matches no host, the run fails at once and says so, rather than
+scanning nothing.</p>
+<p><strong>Starting from scratch?</strong> Write an inventory with that group:</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># inventory.ini</span>
 <span class="k">[linux_servers]</span>
 <span class="na">web01 ansible_host</span><span class="o">=</span><span class="s">192.0.2.11</span>
