@@ -144,6 +144,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **The dashboard fleet table works from the keyboard and with screen
+  readers.** Column headers announce their sort direction. Host detail
+  buttons identify their panels, and filtering keeps expanded states and
+  visible results in sync. A skip link reaches the table directly, and RAM
+  and pressure indicators include their status as text.
+  [#177](https://github.com/sameeralam3127/linux-vitals/issues/177)
+
 - **A focused `--tags` run stops before scanning and names the command that
   works, instead of failing partway through on an undefined fact**
   ([#138](https://github.com/sameeralam3127/linux-vitals/issues/138)).

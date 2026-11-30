@@ -4,6 +4,7 @@ import os
 import json
 import re
 import subprocess
+from html.parser import HTMLParser
 from pathlib import Path
 from shutil import which
 
@@ -72,6 +73,49 @@ def _base_env(tmp_path: Path) -> dict[str, str]:
     return env
 
 
+class _DashboardTags(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.tags: dict[str, list[dict[str, str | None]]] = {}
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self.tags.setdefault(tag, []).append(dict(attrs))
+
+
+def _assert_fleet_table_controls(report: str, *, comparison: bool) -> None:
+    markup = _DashboardTags()
+    markup.feed(report)
+    tags = markup.tags
+
+    headers = tags["th"]
+    assert all(header.get("scope") == "col" for header in headers)
+    sort_keys = [header["data-sort"] for header in headers if "data-sort" in header]
+    assert ("comparison" in sort_keys) is comparison
+
+    buttons = tags["button"]
+    sort_buttons = [button for button in buttons if button.get("class") == "sort-btn"]
+    assert len(sort_buttons) == len(sort_keys)
+    assert all(button.get("type") == "button" for button in sort_buttons)
+
+    detail_buttons = [button for button in buttons if button.get("class") == "expand-btn"]
+    detail_rows = [row for row in tags["tr"] if "detail-row" in (row.get("class") or "").split()]
+    assert detail_rows
+    assert [button.get("aria-controls") for button in detail_buttons] == [row["id"] for row in detail_rows]
+    assert all(button.get("aria-expanded") == "false" and button.get("aria-label") for button in detail_buttons)
+    assert all("is-hidden" in (row.get("class") or "").split() for row in detail_rows)
+
+    fleet_table = next(table for table in tags["table"] if table.get("id") == "host-table")
+    assert fleet_table.get("tabindex") == "-1"
+    assert any(link.get("href") == "#host-table" for link in tags.get("a", []))
+    assert any(field.get("id") == "search" and field.get("aria-label") for field in tags["input"])
+    filter_buttons = [button for button in buttons if button.get("class") == "chip"]
+    assert filter_buttons
+    for button in filter_buttons:
+        pressed = "true" if button.get("data-value") == "all" else "false"
+        assert button.get("aria-pressed") == pressed
+    assert "@media (prefers-reduced-motion: reduce)" in report
+
+
 def test_templates_render_with_representative_health_data(tmp_path: Path) -> None:
     env = _base_env(tmp_path)
 
@@ -93,6 +137,7 @@ def test_templates_render_with_representative_health_data(tmp_path: Path) -> Non
 
     assert "LinuxVitals Test Dashboard" in report
     assert "localhost" in report
+    _assert_fleet_table_controls(report, comparison=False)
     assert "Default boot entry selects the latest installed kernel" in report
     assert "chronyd.service: Fixed" in report
     # Failed units (#32), surfaced next to self-healing in the host detail
@@ -136,9 +181,10 @@ def test_templates_render_with_representative_health_data(tmp_path: Path) -> Non
     assert pressure["psi"]["memory_some"] == 31.2
     assert pressure["psi_status"] == "Warning"
     assert pressure["swap_rate_per_sec"] == 0
-    assert '<span class="sig sig--good" title="5-minute load average per CPU">Load 0.4/CPU</span>' in report
-    assert "PSI 31.2%</span>" in report
-    assert "Swap 0/s</span>" in report
+    assert "43.2% (OK)</span>" in report
+    assert "Load 0.4/CPU (OK)</span>" in report
+    assert "PSI 31.2% (Warning)</span>" in report
+    assert "Swap 0/s (OK)</span>" in report
     assert "<strong>CPU, pressure &amp; swap</strong>" in report
     assert "memory 31.2 (all tasks 9.8)" in report
 
@@ -234,6 +280,7 @@ def test_dashboard_discloses_stale_and_undated_baseline_ages(tmp_path: Path) -> 
             "fixture_baseline_age_warning": True,
         },
     )
+    _assert_fleet_table_controls(stale_html, comparison=True)
     assert "Baseline age limit: 72 hours; 1 older, 0 unknown." in stale_html
     assert "Warning: 1 baseline(s) exceed 72 hours." in stale_html
     assert "Baseline age: 234000.0 hours (captured 2000-01-01T00:00:00Z)" in stale_html

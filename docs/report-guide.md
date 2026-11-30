@@ -33,15 +33,16 @@ all / Collapse all buttons and a Print / Export PDF button (uses the
 browser's native print dialog; "Save as PDF" there gives you an offline
 copy).
 
-**Host table.** One row per host, sortable by clicking any column header
-(click again to reverse). Click the chevron (or the row) to expand an
-inline detail panel with everything the summary row doesn't show. A host
-with checks that could not run carries an `N unknown` pill beside its
-Pass/Fail status. Under each RAM meter, one line shows the host's saturation
-signals ([#34](https://github.com/sameeralam3127/linux-vitals/issues/34)): the 5-minute load per CPU, the worst pressure stall
-and the swap rate, each with a dot coloured by its status. `n/a` means not
-measurable on that host (no PSI, or swap sampling off); `?` means the check
-could not run.
+**Host table.** Tab to **Skip to fleet table** and activate it to reach the
+table directly. Use the buttons in the column headers to sort
+(activate again to reverse), and the detail button at the end of a row to
+expand that host's panel. **Expand all** opens panels for the hosts that
+match the current search and filters. A host with checks that could not run
+carries an `N unknown` pill beside its Pass/Fail status. Under each RAM meter,
+the 5-minute load per CPU, worst pressure stall and swap rate include their
+status in text.
+`n/a` means not measurable on that host (no PSI, or swap sampling off).
+`?` means the check could not run. [Pressure and swap reporting #34](https://github.com/sameeralam3127/linux-vitals/issues/34)
 
 - Identity (OS family, package manager, log source, virtualization type,
   serial number)
