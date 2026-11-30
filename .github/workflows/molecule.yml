@@ -3,7 +3,7 @@ name: Molecule
 # The roles run end to end against a live systemd container of each supported
 # distribution. Too slow to make every pull request wait for it, and in 100
 # CI runs its failures were container artefacts or infrastructure rather than
-# bugs a pull request introduced (docs/internal/testing-review.md). It runs:
+# bugs a pull request introduced (issue #209). It runs:
 #
 # - every weekend on main, called by weekly.yml;
 # - before every release, called by release.yml, which publishes only if it

@@ -221,3 +221,9 @@ __marimo__/
 # `demo/run.sh clean`. The demo's report output is already covered by the
 # `reports` rule above.
 demo/group_vars/all/10-injected.yml
+
+# Maintainer working notes; their outcomes live in GitHub issues
+docs/internal/
+
+# MkDocs build output
+site/
