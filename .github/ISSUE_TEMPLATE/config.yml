@@ -8,5 +8,5 @@ contact_links:
     url: https://github.com/sameeralam3127/linux-vitals/security/advisories/new
     about: Report privately. Please do not open a public issue.
   - name: Documentation
-    url: https://github.com/sameeralam3127/linux-vitals/tree/main/docs
+    url: https://sameeralam3127.github.io/linux-vitals/docs/
     about: Installation, configuration, report guide, troubleshooting.

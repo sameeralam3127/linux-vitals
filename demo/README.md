@@ -81,7 +81,7 @@ arbitrary failed units. A failed unit only reaches the dashboard once
 
 Making the required-service list configurable and reporting every failed unit
 is tracked as [#32](https://github.com/sameeralam3127/linux-vitals/issues/32)
-and scheduled for Q2 on the [roadmap](../docs/roadmap.md). Until it lands,
+and planned on the [roadmap board](https://github.com/users/sameeralam3127/projects/6). Until it lands,
 this is a real gap worth knowing about, and the demo is the fastest way to see
 it: compare the findings list after `./run.sh scan` with the one after
 `./run.sh heal`.

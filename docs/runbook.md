@@ -491,7 +491,7 @@ Both SSH findings go `unknown` together when `sshd -T` could not be read:
 `sshd` is not installed (the host may be managed over something other than
 OpenSSH), or the command failed -- most commonly because `become` is not
 available. `sshd -T` typically needs root to read the host key material it
-touches; see [docs/threat-model.md](threat-model.md#become--what-actually-needs-it).
+touches; see [docs/threat-model.md](threat-model.md#become----what-actually-needs-it).
 `ssh_hardening.detection_supported` is `false` and `source` says which case
 it was.
 

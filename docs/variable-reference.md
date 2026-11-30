@@ -2,7 +2,7 @@
 
 Every `linux_vitals_*` variable, grouped by the role whose `defaults/main.yml`
 defines it. All three roles share one flat namespace by design -- see
-[architecture.md](architecture.md#why-three-roles-one-variable-namespace).
+[architecture.md](architecture.md#why-four-roles-one-variable-namespace).
 Override any of these in inventory, `group_vars`, or `-e` extra vars.
 
 ## `vitals_scan` -- thresholds and windows
