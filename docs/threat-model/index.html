@@ -1,0 +1,1912 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Agentless health checks for a mixed Linux fleet, as an Ansible collection.">
+      
+      
+      
+        <link rel="canonical" href="https://sameeralam3127.github.io/linux-vitals/docs/threat-model/">
+      
+      
+        <link rel="prev" href="../architecture/">
+      
+      
+        <link rel="next" href="../performance/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Threat model - LinuxVitals documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="red" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#threat-model" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="LinuxVitals documentation" class="md-header__button md-logo" aria-label="LinuxVitals documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            LinuxVitals documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Threat model
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="red" data-md-color-accent="red"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="red" data-md-color-accent="red"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/sameeralam3127/linux-vitals" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sameeralam3127/linux-vitals
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="LinuxVitals documentation" class="md-nav__button md-logo" aria-label="LinuxVitals documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    LinuxVitals documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sameeralam3127/linux-vitals" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sameeralam3127/linux-vitals
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operate
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Operate
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../runbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operator runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../report-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Report guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../variable-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Variables
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kernel-reboot-detection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kernel and reboot detection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compatibility policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Threat model
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Threat model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#trust-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trust boundaries
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-we-assume" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What we assume
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#become----what-actually-needs-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        become -- what actually needs it
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#command-injection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Command injection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paths-built-from-names-you-supply" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paths built from names you supply
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#self-healing-what-it-can-and-cannot-modify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Self-healing: what it can and cannot modify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vitals_certs-the-only-role-that-opens-a-connection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vitals_certs: the only role that opens a connection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#credentials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Credentials
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-ends-up-in-a-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What ends up in a report
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What ends up in a report">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-dashboard-as-an-artifact" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The dashboard as an artifact
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-leaves-your-network" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What leaves your network
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ssh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SSH
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#out-of-scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Out of scope
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#if-you-find-something" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        If you find something
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#unreadable-system-journals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unreadable system journals
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance and scale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../state-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Collected state schema
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribute
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contribute
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#trust-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trust boundaries
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-we-assume" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What we assume
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#become----what-actually-needs-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        become -- what actually needs it
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#command-injection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Command injection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paths-built-from-names-you-supply" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paths built from names you supply
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#self-healing-what-it-can-and-cannot-modify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Self-healing: what it can and cannot modify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vitals_certs-the-only-role-that-opens-a-connection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vitals_certs: the only role that opens a connection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#credentials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Credentials
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-ends-up-in-a-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What ends up in a report
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What ends up in a report">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-dashboard-as-an-artifact" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The dashboard as an artifact
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-leaves-your-network" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What leaves your network
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ssh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SSH
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#out-of-scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Out of scope
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#if-you-find-something" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        If you find something
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#unreadable-system-journals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unreadable system journals
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/sameeralam3127/linux-vitals/edit/main/docs/threat-model.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="threat-model">Threat model<a class="headerlink" href="#threat-model" title="Permanent link">&para;</a></h1>
+<p>LinuxVitals reads privileged state from every host in a fleet, can restart
+services on those hosts, writes a file containing the whole fleet's posture,
+and posts a summary of it to a third party. Each of those is worth being
+explicit about.</p>
+<p>This document describes what the collection does, what it trusts, and where
+the sharp edges are. It is the design-level companion to
+<a href="https://github.com/sameeralam3127/linux-vitals/blob/main/.github/SECURITY.md">SECURITY.md</a>, which covers how to <em>report</em> a problem. Claims
+here are deliberately checkable against the code; file paths are given so you
+can.</p>
+<h2 id="trust-boundaries">Trust boundaries<a class="headerlink" href="#trust-boundaries" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart TB
+    subgraph CN["Control node -- trusted"]
+        ENV[".env&lt;br/&gt;webhook URLs, SMTP credentials"]
+        PLAY["ansible-playbook"]
+        OUT["reports/&lt;br/&gt;HTML + JSON + snapshots"]
+    end
+    subgraph MH["Managed hosts -- semi-trusted (data source)"]
+        H1["journal, service state,&lt;br/&gt;kernel, mounts, lastb"]
+    end
+    subgraph EXT["External -- untrusted"]
+        SLACK["Slack / generic webhook"]
+        SMTP["SMTP relay"]
+    end
+
+    ENV --&gt;|"read, no_log"| PLAY
+    PLAY --&gt;|"SSH, read-only probes"| H1
+    H1 --&gt;|"command output, facts"| PLAY
+    PLAY --&gt;|"optional: one systemctl restart"| H1
+    PLAY --&gt; OUT
+    PLAY --&gt;|"summary only"| SLACK
+    PLAY --&gt;|"summary only"| SMTP</code></pre>
+<p>The three boundaries that matter:</p>
+<ol>
+<li><strong>Managed host → control node.</strong> Everything a host returns is data the host
+   controls. Some of it (journal lines, <code>lastb</code> output, hostnames) reaches the
+   report verbatim.</li>
+<li><strong>Control node → managed host.</strong> Credentials never cross this boundary.
+   Reports are rendered on the control node; managed hosts receive probe
+   commands and, when self-healing is on, one <code>systemctl restart</code>.</li>
+<li><strong>Control node → external.</strong> Notification bodies leave your network. They
+   carry a fleet summary, and -- depending on configuration -- hostnames. A
+   page to PagerDuty or Opsgenie carries more than that: see
+   <a href="#what-leaves-your-network">What leaves your network</a>.</li>
+</ol>
+<h2 id="what-we-assume">What we assume<a class="headerlink" href="#what-we-assume" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>The control node is trusted.</strong> It holds <code>.env</code>, the SSH keys, and the
+  reports. An attacker with control-node access has already won; nothing here
+  defends against that.</li>
+<li><strong>Root on a managed host is trusted.</strong> A host that is already fully
+  compromised can lie to every probe. LinuxVitals reports what a host says
+  about itself.</li>
+<li><strong>A <em>non-root</em> user on a managed host is not trusted.</strong> This is the boundary
+  that carries real weight: a low-privileged local user who can write to the
+  journal, create a file under <code>/boot</code>, or provoke a failed login should not
+  be able to turn that into code execution anywhere.</li>
+</ul>
+<h2 id="become----what-actually-needs-it"><code>become</code> -- what actually needs it<a class="headerlink" href="#become----what-actually-needs-it" title="Permanent link">&para;</a></h2>
+<p><strong>The collection never sets <code>become</code> itself.</strong> There is no <code>become:</code> in any
+role or shipped playbook; escalation is entirely the operator's decision, made
+in inventory. That is deliberate: it means you choose the blast radius, and
+<code>ansible-playbook --list-tasks</code> tells you the truth about what will run.</p>
+<p>What degrades without escalation, rather than failing:</p>
+<table>
+<thead>
+<tr>
+<th>Probe</th>
+<th>Without <code>become</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>journalctl</code></td>
+<td>Explicit system-journal read; denied access reports <code>unknown</code>, not a clean zero</td>
+</tr>
+<tr>
+<td><code>lastb</code></td>
+<td>Fails; reported as unavailable, <strong>not</strong> as zero failed logins (see <a href="https://github.com/sameeralam3127/linux-vitals/issues/39">#39</a>)</td>
+</tr>
+<tr>
+<td><code>needs-restarting</code>, <code>zypper needs-rebooting</code></td>
+<td>Usually fails; falls back to kernel comparison, and the tool's error stays in the <code>reboot_reason</code> (<a href="https://github.com/sameeralam3127/linux-vitals/issues/150">#150</a>)</td>
+</tr>
+<tr>
+<td><code>getenforce</code>, <code>aa-status</code></td>
+<td>Usually readable unprivileged; a missing <code>getenforce</code> on a RedHat-family host reports <code>unknown</code> (#150)</td>
+</tr>
+<tr>
+<td>Bootloader default entry</td>
+<td><code>grubby</code>/<code>grub2-editenv</code> typically needs root; a config present but unreadable reports <code>bootloader_mismatch</code> <code>unknown</code> with the tools' stderr, not a silent pass (#150)</td>
+</tr>
+<tr>
+<td><code>service_facts</code></td>
+<td>Unit list is readable; some states are not</td>
+</tr>
+<tr>
+<td><code>sshd -T</code> (#36)</td>
+<td>Needs root to read host key material; reported <code>unknown</code>/unsupported, not guessed at (see <a href="https://github.com/sameeralam3127/linux-vitals/issues/36">#36</a>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Recommendation:</strong> grant <code>become</code> narrowly. The scan needs to <em>read</em>
+privileged state, not to write anything. A sudoers rule limited to the probe
+commands is enough for everything except self-healing, and is meaningfully
+safer than blanket <code>NOPASSWD: ALL</code>:</p>
+<div class="highlight"><pre><span></span><code>automation ALL=(root) NOPASSWD: /usr/bin/journalctl, /usr/bin/lastb, \
+    /usr/bin/needs-restarting, /usr/sbin/getenforce, /usr/sbin/aa-status, \
+    /usr/sbin/grubby, /usr/bin/who, /usr/sbin/sshd
+</code></pre></div>
+<p>Add <code>/usr/bin/systemctl restart *</code> only on hosts where you intend to enable
+self-healing -- and note that <code>systemctl</code> in sudoers is close to a root grant,
+since it can start any unit. If that matters to you, keep self-healing off and
+treat LinuxVitals as read-only.</p>
+<h2 id="command-injection">Command injection<a class="headerlink" href="#command-injection" title="Permanent link">&para;</a></h2>
+<p><strong>No task uses the <code>shell</code> module.</strong> All 17 command tasks in <code>vitals_scan</code> use
+<code>ansible.builtin.command</code> with <code>argv:</code> lists, so arguments are passed to
+<code>execve</code> without a shell parsing them.</p>
+<p>Eleven probes do run <code>sh -c</code> with an inline script -- kernel enumeration,
+bootloader inspection, the three per-family reboot checks, login records,
+rescue-image discovery, pressure/PSI/swap sampling, and, since #36, firewall
+detection and the deleted-shared-library scan -- and the kernel-install-
+failure scan runs <code>bash -c</code>, for <code>pipefail</code>, to filter the journal with
+<code>grep</code> on the host. <strong>None of those scripts interpolate a Jinja
+variable.</strong> They are static text. The templated values near a command --
+<code>linux_vitals_log_window</code>, <code>linux_vitals_audit_log_window</code>,
+<code>linux_vitals_log_priority</code> and <code>linux_vitals_log_max_lines</code> -- are each a
+separate <code>argv</code> element: passed straight to <code>journalctl</code>, or handed to the
+<code>bash</code> script as a positional parameter that it only ever expands quoted
+(<code>"$1"</code>), so none of them is parsed as shell code.</p>
+<p>That is the property to preserve, and the one most likely to be broken by a
+well-meaning change. <strong>If you add a probe, put host data in its own <code>argv</code>
+element. Never build a command string.</strong> A <code>sh -c</code> script with a <code>{{ }}</code> in it
+is a command-injection bug, because the values available at that point --
+hostnames, mount paths, kernel strings, unit names -- are all attacker-
+influenceable on a compromised host.</p>
+<h2 id="paths-built-from-names-you-supply">Paths built from names you supply<a class="headerlink" href="#paths-built-from-names-you-supply" title="Permanent link">&para;</a></h2>
+<p>The snapshot layer is the only part of the collection that turns a supplied
+name into a filesystem path:
+<code>&lt;linux_vitals_snapshot_dir&gt;/&lt;maintenance id&gt;/&lt;phase&gt;/&lt;inventory_hostname&gt;.json</code>,
+with the shard manifest at <code>.../.shards/&lt;shard id&gt;.json</code>. Every component of
+that path other than the phase is checked in
+<a href="https://github.com/sameeralam3127/linux-vitals/blob/main/roles/vitals_report/tasks/snapshot.yml">roles/vitals_report/tasks/snapshot.yml</a>
+before anything is written:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Checked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>linux_vitals_maintenance_id</code></td>
+<td>No <code>/</code> or <code>\</code>, no leading <code>.</code>, no control characters; trimmed (<a href="https://github.com/sameeralam3127/linux-vitals/issues/153">#153</a>)</td>
+</tr>
+<tr>
+<td><code>linux_vitals_snapshot_shard</code></td>
+<td>Empty, or letters, digits, <code>.</code>, <code>_</code>, <code>-</code> starting with a letter or digit</td>
+</tr>
+<tr>
+<td><code>inventory_hostname</code></td>
+<td>No <code>/</code> or <code>\</code>, no leading <code>.</code>, no control characters (<a href="https://github.com/sameeralam3127/linux-vitals/issues/176">#176</a>)</td>
+</tr>
+</tbody>
+</table>
+<p>The maintenance id is the one of the three that typically arrives on a command
+line, which is why it was validated first. A hostname is weaker as an attack
+path: it comes from your own inventory, and anyone who can edit that inventory
+can already run arbitrary plays from the control node. It is checked anyway for
+two reasons. A dynamic inventory can produce a name nobody typed -- a cloud tag
+or a container name with a <code>/</code> in it -- and the consequence is a snapshot
+written above the phase directory where <code>compare.yml</code> then looks for a baseline
+that is not there, which reads as "this host has no baseline" rather than as an
+error. And the trust boundary that carries weight here is a <em>non-root user on a
+managed host</em>: nothing a host returns should be able to steer a control-node
+write, and keeping the whole path under one rule is what makes that checkable.</p>
+<p><strong>Each name is refused, not rewritten.</strong> Sanitising would map two distinct
+hostnames onto one filename -- <code>web/01</code> and <code>web_01</code> both becoming
+<code>web_01.json</code> -- and one host's snapshot would silently overwrite another's,
+which is a worse outcome than a run that stops and says the name is unusable.
+The filename is also the host's identity when the postcheck reads the baseline
+back, so it has to stay equal to the inventory name.</p>
+<p>The hostname check fails only the host it names, in the same way the shard
+conflict does, so one badly named host does not cost the rest of the fleet its
+snapshots. That host then has no result in the report at all, and the run exits
+non-zero (see
+<a href="https://github.com/sameeralam3127/linux-vitals/issues/147">#147</a> for the wider
+question of how a host that could not be snapshotted should be reported).</p>
+<p><code>linux_vitals_snapshot_dir</code> itself is not validated: it is a path you choose,
+not a name interpolated into one, and pointing it somewhere is the whole point
+of the variable.</p>
+<h2 id="self-healing-what-it-can-and-cannot-modify">Self-healing: what it can and cannot modify<a class="headerlink" href="#self-healing-what-it-can-and-cannot-modify" title="Permanent link">&para;</a></h2>
+<p><code>vitals_heal</code> is the only component that writes to a managed host. Its
+contract, from <a href="https://github.com/sameeralam3127/linux-vitals/blob/main/roles/vitals_heal/tasks/main.yml">roles/vitals_heal/tasks/main.yml</a>:</p>
+<p><strong>It can:</strong> issue exactly one <code>service: state=restarted</code> per unit that is both
+(a) reported by <code>service_facts</code> as <code>failed</code>, and (b) answers <code>enabled</code> to
+<code>systemctl is-enabled</code>. Afterwards it only reads: <code>systemctl show</code> on each
+unit it tried to restart, polled until the unit settles and, for a unit that
+came up, once more after the stability window, with the unit name as its own
+<code>argv</code> element.</p>
+<p><strong>It cannot:</strong></p>
+<ul>
+<li>run at all unless <code>linux_vitals_heal_enabled: true</code> -- the default is <code>false</code></li>
+<li>start a unit that is stopped but not failed</li>
+<li>start a <code>disabled</code>, <code>static</code>, <code>indirect</code>, or <code>masked</code> unit -- the check reads
+  <code>is-enabled</code> <strong>stdout</strong>, not its exit code, because <code>is-enabled</code> answers
+  those with rc 0</li>
+<li>retry: one restart per unit, per run</li>
+<li>stop, mask, disable, reconfigure, or install anything</li>
+<li>touch files, packages, users, or the network</li>
+<li>reboot a host -- reboot-required is reported, never acted on</li>
+</ul>
+<p><strong>The residual risk is the enable bit.</strong> By default, self-healing restarts
+whatever is enabled and failed. A local user who can get a unit into a failed
+state, on a host where they can also influence what that unit executes, gets a
+root-context restart of it at your next run. That is a compromised host either
+way, but it is the mechanism by which LinuxVitals could become part of a chain.
+Three consequences worth deciding deliberately:</p>
+<ul>
+<li><strong>Enable self-healing per group, not globally.</strong> It is a per-host decision
+  about how much you trust that host's unit files.</li>
+<li><strong>Name what may be restarted.</strong> <code>linux_vitals_heal_include_services</code> and
+  <code>linux_vitals_heal_exclude_services</code>
+  (<a href="https://github.com/sameeralam3127/linux-vitals/issues/148">#148</a>) bound the
+  set by unit name, and the exclude list wins. The default is still every
+  failed, enabled unit, so this is a decision you have to make rather than one
+  the collection makes for you -- but on a host whose unit files you do not
+  fully trust, an allowlist is the narrower grant and is now available without
+  giving up the rest of the role.</li>
+<li><strong>Bound when and how much it may act.</strong> <code>linux_vitals_heal_max_restarts</code>
+  caps restarts per host per run, and
+  <code>linux_vitals_heal_window_start</code>/<code>_end</code> restrict them to a time of day on
+  the managed host's clock. Both stand the whole host down rather than letting
+  part of a run through, and a window that cannot be evaluated -- an unreadable
+  clock -- stands the host down too, so a guardrail that fails does not fail
+  open.</li>
+</ul>
+<p>None of this changes what <code>become</code> grants, and a skipped unit is still
+reported: <code>self_healing.skipped_by_policy</code> names it and says which guardrail
+ruled it out, so a narrowed policy does not hide a failing host.</p>
+<p>A remediation claim is stronger than a detection claim, so <code>Fixed</code> is only
+reported once a restart has held: the unit came up and was still active, on
+the same run, after <code>linux_vitals_heal_stability_seconds</code>
+(<a href="https://github.com/sameeralam3127/linux-vitals/issues/24">#24</a>). When that
+check cannot complete, the attempt is reported as <code>unknown</code>, not <code>Fixed</code>. The
+limit is the window itself: a unit that fails after it is still reported
+<code>Fixed</code>.</p>
+<h2 id="vitals_certs-the-only-role-that-opens-a-connection"><code>vitals_certs</code>: the only role that opens a connection<a class="headerlink" href="#vitals_certs-the-only-role-that-opens-a-connection" title="Permanent link">&para;</a></h2>
+<p><code>vitals_certs</code> is opt-in (<code>linux_vitals_certs_enabled: false</code> by default) and
+is worth its own note, because it does two things no other part of the
+collection does.</p>
+<p><strong>It makes outbound network connections.</strong> With
+<code>linux_vitals_cert_endpoints</code> set, each managed host opens a TLS connection to
+each configured endpoint. Consequences to accept deliberately:</p>
+<ul>
+<li><strong>Connections originate on the managed host, not the control node.</strong> A
+  host:port you configure is reached from every host in the play, so a fleet of
+  200 hosts checking one endpoint makes 200 connections to it. Point endpoints
+  at <code>localhost</code> to check what that host itself serves, which is the intended
+  use; anything else is a fan-out you are choosing.</li>
+<li><strong>The endpoint list is not a scanner and must not become one.</strong> It is an
+  explicit list, empty by default. Enabling the role connects to nothing until
+  you name a target.</li>
+<li><strong>Certificate verification is deliberately disabled</strong> during the handshake.
+  The job is to report what is being served, including a certificate that is
+  expired, self-signed, or for the wrong name -- verifying would turn exactly
+  the cases worth reporting into a handshake failure with no detail. Nothing
+  is sent over the connection and no data is exchanged beyond the handshake:
+  the socket is closed as soon as the peer certificate is read. <strong>This is a
+  reporting tool, not a trust decision.</strong> Never use its output as evidence
+  that a certificate chain validates.</li>
+<li><strong>The handshake will not go below TLS 1.2.</strong> That floor is set explicitly in
+  <code>plugins/modules/linux_vitals_cert_facts.py</code> rather than inherited from the
+  interpreter: Python 3.10 built against OpenSSL 1.1.1 or newer already floors
+  it there, but that is a property of how Python was built, and an older build
+  floors it at TLS 1.0 instead -- on such a control node the probe would
+  negotiate TLS 1.0 outbound. Pinning it makes the floor identical everywhere.
+  Verification being off (above) is the only latitude this handshake has; the
+  protocol version is not negotiable downward.</li>
+</ul>
+<p>The floor also bounds what the role can <em>detect</em>: an endpoint that cannot do
+  TLS 1.2 fails the handshake and is reported as an endpoint error, so
+  <code>cert_weak_tls_version</code> is how you raise the bar above TLS 1.2, not how you
+  find a server still serving TLS 1.0
+  (<a href="https://github.com/sameeralam3127/linux-vitals/issues/180">#180</a>).</p>
+<p><strong>It reads directories that hold private keys.</strong> The default
+<code>linux_vitals_cert_fs_paths</code> include <code>/etc/letsencrypt/live</code> and
+<code>/etc/nginx/ssl</code>, which contain private keys alongside certificates, and
+reading them needs <code>become</code> on most hosts. Two properties bound this:</p>
+<ul>
+<li><strong>Only the first PEM <code>CERTIFICATE</code> block of a file is read.</strong> A file holding
+  no certificate -- a <code>privkey.pem</code> -- is skipped entirely, and its contents
+  never enter a variable, a fact, or a report.</li>
+<li><strong>No private key material is ever parsed, stored, or reported.</strong> The fields
+  that reach the report are subject, issuer, validity dates, signature
+  algorithm, and a SHA-256 fingerprint of the <em>certificate</em>. Certificates are
+  public by design; the fingerprint is not a secret.</li>
+</ul>
+<p>Still, granting <code>become</code> so the role can read a key directory is a real
+escalation of what the automation account can reach. If that is not acceptable,
+set <code>linux_vitals_cert_fs_paths</code> to the public certificate paths only, or run
+the role against endpoints alone.</p>
+<p><strong>What lands in the report.</strong> Certificate findings name the <strong>path</strong> of each
+certificate and the <strong>host:port</strong> of each endpoint, so a report now also
+describes where TLS terminates in your estate and which certificates are
+closest to expiry. That is useful to an attacker for the same reason it is
+useful to you. It is covered by the same handling as the rest of the report --
+see below.</p>
+<h2 id="credentials">Credentials<a class="headerlink" href="#credentials" title="Permanent link">&para;</a></h2>
+<p>Six secrets exist: a Slack webhook URL, a generic webhook URL, any headers
+configured for it, SMTP username/password, a PagerDuty routing key, and an
+Opsgenie API key.</p>
+<p><strong>A routing key or API key is a bearer token too.</strong> Anyone holding it can open
+alerts on that service, which is to say wake your on-call. They are handled
+exactly like the webhook URLs.</p>
+<p><strong>An incoming webhook URL is a bearer token.</strong> Anyone holding it can post to
+that channel. It is a credential, not an address, and is treated as one
+throughout.</p>
+<p>How they are handled:</p>
+<ul>
+<li>Loaded from <code>.env</code> next to your inventory, or from inventory/<code>group_vars</code>/
+  extra vars. Explicit variables win; <code>.env</code> is the fallback; an unset channel
+  is skipped.</li>
+<li>Every task that reads or resolves them is <code>no_log: true</code> --
+  <a href="https://github.com/sameeralam3127/linux-vitals/blob/main/roles/vitals_report/tasks/config.yml">config.yml</a> has it on all three
+  tasks, and every send task in
+  <a href="https://github.com/sameeralam3127/linux-vitals/blob/main/roles/vitals_report/tasks/notify.yml">notify.yml</a> and
+  <a href="https://github.com/sameeralam3127/linux-vitals/blob/main/roles/vitals_report/tasks/paging.yml">paging.yml</a> has it too. The paging
+  events are rendered without the key, and it is added to the request only
+  inside the <code>no_log</code> send, so the rendered events -- which an error message
+  names -- never contain it.</li>
+<li><code>no_log</code> on the <em>sends</em> is the load-bearing one. Ansible prints a failing
+  task's arguments; without it, one failed POST would publish the webhook URL
+  to CI logs, terminal scrollback, and every callback plugin.</li>
+<li>Failures are therefore reported by a separate task that quotes only the
+  channel and the HTTP status. The module's own <code>msg</code> is never echoed, because
+  for some failure modes it embeds the URL. A service's <em>response</em> is not
+  echoed either: the endpoint URLs are operator-set, and one that echoed the
+  request back would put the key in the log.</li>
+<li>Credentials never reach a managed host, a report file, or a notification
+  body.</li>
+</ul>
+<p><strong>What this does not cover.</strong> <code>.env</code> is plain text on the control node, at
+whatever mode you created it with -- <code>chmod 600</code> it. <code>.env</code> and <code>.envrc</code> are
+gitignored, but a <code>.env</code> you place beside an inventory in <em>another</em> repo is
+that repo's problem. If you need secrets at rest encrypted, use
+<code>ansible-vault</code> and set the variables directly rather than through <code>.env</code>; the
+precedence rules already prefer them.</p>
+<h2 id="what-ends-up-in-a-report">What ends up in a report<a class="headerlink" href="#what-ends-up-in-a-report" title="Permanent link">&para;</a></h2>
+<p>This is the most under-appreciated risk in the project, because the output
+looks like a dashboard rather than like data.</p>
+<p>A generated report contains, for every host:</p>
+<ul>
+<li><strong>Identity and inventory:</strong> hostname, IP address, hardware serial
+  (<code>asset_serial</code>), virtualization type, uptime, last reboot</li>
+<li><strong>Patch posture:</strong> running kernel, latest installed kernel, bootloader
+  default, whether a reboot is pending and which packages want it</li>
+<li><strong>Security posture:</strong> SELinux mode, AppArmor status, failed-login count, and
+  <strong>the last failed login line</strong> -- which carries a username and a source IP</li>
+<li><strong>Raw journal excerpts:</strong> <code>log_excerpt</code> and <code>kernel_install_failure_excerpt</code>
+  are journal lines copied verbatim. Journals contain whatever applications
+  log to them, which in practice means tokens, connection strings, email
+  addresses, and internal hostnames</li>
+</ul>
+<p>Taken together that is <strong>a fleet inventory cross-referenced with an unpatched-
+kernel list</strong> -- a target map. Treat a LinuxVitals report as sensitive at the
+level of the hosts it describes.</p>
+<p>Concretely:</p>
+<ul>
+<li><strong>Reports are world-readable by default.</strong> <code>render.yml</code> and <code>snapshot.yml</code>
+  create files with <code>linux_vitals_report_file_mode</code> (<code>0644</code>) and directories
+  with <code>linux_vitals_report_dir_mode</code> (<code>0755</code>). On a shared control node other
+  local users may be able to read them. Set both to <code>"0600"</code> and <code>"0700"</code>
+  respectively to restrict access to the automation user, and keep the output
+  in a suitably protected location:
+  <div class="highlight"><pre><span></span><code><span class="nt">linux_vitals_output_path</span><span class="p">:</span><span class="w"> </span><span class="s">"/var/lib/linux-vitals/report.html"</span>
+<span class="nt">linux_vitals_report_file_mode</span><span class="p">:</span><span class="w"> </span><span class="s">"0600"</span>
+<span class="nt">linux_vitals_report_dir_mode</span><span class="p">:</span><span class="w"> </span><span class="s">"0700"</span>
+</code></pre></div></li>
+<li><strong>Do not commit reports.</strong> <code>reports</code> is gitignored here; the same directory
+  beside an inventory in another repo is not automatically.</li>
+<li><strong>Archive retention keeps history.</strong> With
+  <code>linux_vitals_report_retention_count: 10</code> you are holding ten fleet
+  snapshots. Include them in whatever retention and disposal policy covers the
+  hosts themselves.</li>
+<li><strong>Snapshots persist longer than reports.</strong> Baseline/postcheck snapshots under
+  <code>linux_vitals_snapshot_dir</code> are not pruned by the archive retention count.
+  Delete maintenance-id directories when the window closes.</li>
+</ul>
+<h3 id="the-dashboard-as-an-artifact">The dashboard as an artifact<a class="headerlink" href="#the-dashboard-as-an-artifact" title="Permanent link">&para;</a></h3>
+<p>The HTML dashboard renders host-controlled strings, so it is an XSS target by
+construction. Two properties keep it safe, both worth preserving:</p>
+<ul>
+<li><strong>No host data reaches JavaScript.</strong> The template's <code>&lt;script&gt;</code> block contains
+  no Jinja expression at all -- it is static code that reads the DOM. Host
+  values exist only as escaped text nodes and attributes.</li>
+<li><strong>The report is self-contained.</strong> No CDN links, no external requests, no
+  remote fonts. Opening a report cannot phone home, and cannot leak the fleet
+  posture to a third party by loading a resource.</li>
+</ul>
+<p>A change that interpolates a host value into that <code>&lt;script&gt;</code> block -- or that
+adds an external asset -- breaks a stated security property and should be
+treated as a vulnerability, not a feature.</p>
+<h2 id="what-leaves-your-network">What leaves your network<a class="headerlink" href="#what-leaves-your-network" title="Permanent link">&para;</a></h2>
+<p>Only notification bodies. They contain the run summary -- counts, health
+score, overall status -- and, when
+<code>linux_vitals_slack_include_host_breakdown</code> is <code>true</code> (the default), a
+per-host breakdown including hostnames and statuses.</p>
+<p>If your hostnames are themselves sensitive, set it to <code>false</code>.</p>
+<p><strong>The email attaches the HTML dashboard by default</strong>
+(<code>linux_vitals_email_attach_report: true</code>). That is every host's detail --
+addresses, kernels, findings and their messages, failed logins, log excerpts
+-- copied into every recipient's mailbox, where it is kept, forwarded and
+indexed under the mail system's rules, not yours. Set
+<code>linux_vitals_email_attach_report: false</code> if that detail must not sit in
+mailboxes. <code>linux_vitals_slack_include_host_breakdown: false</code> also stops the
+attachment, as well as the email's host table. The email body itself names
+each host that needs attention with its findings and address, whatever either
+setting says. No other channel attaches or uploads the report.</p>
+<p>The email subject is generated from the run's result, or taken from
+<code>linux_vitals_email_subject</code>. Either way control characters are replaced with
+spaces before it reaches the mail header, so a maintenance id or an override
+cannot start a new header.</p>
+<p><strong>Paging is the exception to "only the run summary".</strong> A PagerDuty event or
+Opsgenie alert is per host, and carries the inventory name, hostname, IP
+address, OS and phase, each finding's message, and for a check that could not
+run, the reason it could not -- which can quote a probe's own error output. That
+goes to a third party, and unlike the Slack breakdown it has no switch to
+reduce it. Leave paging off if that detail must not leave your network.</p>
+<p>For the generic webhook, <code>linux_vitals_generic_webhook_headers</code> is the
+documented place for an <code>Authorization</code> header; it is covered by the same
+<code>no_log</code> as the URL. Prefer a webhook endpoint you control over a third-party
+relay, since the payload describes your fleet.</p>
+<h2 id="ssh">SSH<a class="headerlink" href="#ssh" title="Permanent link">&para;</a></h2>
+<p>Transport security is Ansible's and OpenSSH's, not this collection's -- but
+the account you point it at is your decision, and it is the widest-reaching
+one:</p>
+<ul>
+<li><strong>One key, one purpose.</strong> A dedicated automation key, not an operator's
+  personal key.</li>
+<li><strong>Constrain it.</strong> <code>from=</code>, <code>restrict</code>, and a <code>command=</code> forced command where
+  your environment supports it.</li>
+<li><strong>Prefer a bastion over a flat mesh.</strong> The control node needs to reach every
+  host in the fleet; that reachability is the real attack surface, and it
+  outlives any single run.</li>
+<li><strong>Know what the shipped host-key policy actually is.</strong> <code>ansible.cfg</code> sets
+  <code>host_key_checking = True</code>, but its <code>ssh_args</code> also set
+  <code>StrictHostKeyChecking=accept-new</code>. That is trust-on-first-use: a host not
+  yet in <code>known_hosts</code> is accepted and pinned, and only a <em>changed</em> key is
+  refused. It is a convenience for onboarding a fleet, and it means the first
+  connection to any host is unauthenticated. If you provision <code>known_hosts</code>
+  out of band -- and for a fleet whose posture you are about to read, you
+  should -- override it to <code>StrictHostKeyChecking=yes</code>. That config is for
+  developing this collection; your project's <code>ansible.cfg</code> is the one that
+  governs your runs.</li>
+</ul>
+<h2 id="out-of-scope">Out of scope<a class="headerlink" href="#out-of-scope" title="Permanent link">&para;</a></h2>
+<p>Stated here to match <a href="https://github.com/sameeralam3127/linux-vitals/blob/main/.github/SECURITY.md">SECURITY.md</a>:</p>
+<ul>
+<li>A compromised control node, or an already-root attacker on a managed host.</li>
+<li>Wrong or noisy findings. Those are ordinary bugs; open a normal issue.</li>
+<li>Vulnerabilities in Ansible Core, <code>community.general</code>, or distribution
+  tooling -- report those upstream.</li>
+<li>The harnesses under <a href="https://github.com/sameeralam3127/linux-vitals/tree/main/molecule">molecule/</a> and <a href="https://github.com/sameeralam3127/linux-vitals/tree/main/demo">demo/</a>, which
+  run privileged containers on purpose and ship in neither the published
+  collection nor any production path.</li>
+</ul>
+<h2 id="if-you-find-something">If you find something<a class="headerlink" href="#if-you-find-something" title="Permanent link">&para;</a></h2>
+<p>Do not open a public issue. Use
+<a href="https://github.com/sameeralam3127/linux-vitals/security/advisories/new">private vulnerability reporting</a>,
+or the email address in <a href="https://github.com/sameeralam3127/linux-vitals/blob/main/.github/SECURITY.md">SECURITY.md</a>. Response targets are
+documented there.</p>
+<h2 id="unreadable-system-journals">Unreadable system journals<a class="headerlink" href="#unreadable-system-journals" title="Permanent link">&para;</a></h2>
+<p><code>log_errors</code> and <code>kernel_install_failures</code> are <code>unknown</code> with a reason when
+journal access is denied, <code>journalctl</code> fails, or the host does not use systemd.
+An empty successful system-journal read is clean. Without <code>become</code> or journal
+group access, expect unknown findings rather than zero errors. Inspect the
+reason before changing journal permissions or the requested time window.
+See <a href="../report-guide/#status-when-a-check-could-not-run">the finding contract</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../architecture/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Architecture">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Architecture
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../performance/" class="md-footer__link md-footer__link--next" aria-label="Next: Performance and scale">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Performance and scale
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      MIT licensed
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "search.highlight", "search.suggest", "content.code.copy", "content.action.edit", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

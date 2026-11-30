@@ -1,0 +1,1818 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Agentless health checks for a mixed Linux fleet, as an Ansible collection.">
+      
+      
+      
+        <link rel="canonical" href="https://sameeralam3127.github.io/linux-vitals/docs/state-schema/">
+      
+      
+        <link rel="prev" href="../performance/">
+      
+      
+        <link rel="next" href="../testing/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Collected state schema - LinuxVitals documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="red" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#collected-state-schema-state_schema-1" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="LinuxVitals documentation" class="md-header__button md-logo" aria-label="LinuxVitals documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            LinuxVitals documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Collected state schema
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="red" data-md-color-accent="red"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="red" data-md-color-accent="red"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/sameeralam3127/linux-vitals" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sameeralam3127/linux-vitals
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="LinuxVitals documentation" class="md-nav__button md-logo" aria-label="LinuxVitals documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    LinuxVitals documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sameeralam3127/linux-vitals" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sameeralam3127/linux-vitals
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operate
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Operate
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../runbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operator runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../report-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Report guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../variable-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Variables
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kernel-reboot-detection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kernel and reboot detection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compatibility policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../threat-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Threat model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance and scale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Collected state schema
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Collected state schema
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-rule-that-shapes-everything-else" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The rule that shapes everything else
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#shape" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Shape
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fields
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Fields">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#host-platform" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        host, platform
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        memory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mounts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mounts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        services
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#probes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        probes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#healing-certificates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        healing, certificates
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-deliberately-absent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is deliberately absent
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-fixtures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test fixtures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#versioning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Versioning
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribute
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contribute
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-rule-that-shapes-everything-else" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The rule that shapes everything else
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#shape" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Shape
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fields
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Fields">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#host-platform" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        host, platform
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        memory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mounts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mounts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        services
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#probes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        probes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#healing-certificates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        healing, certificates
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-deliberately-absent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is deliberately absent
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-fixtures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test fixtures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#versioning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Versioning
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/sameeralam3127/linux-vitals/edit/main/docs/state-schema.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="collected-state-schema-state_schema-1">Collected state schema (<code>state_schema: 1</code>)<a class="headerlink" href="#collected-state-schema-state_schema-1" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>Status: specification, not yet implemented.</strong> Nothing in the collection
+emits this document today. It is the contract the collection/evaluation
+refactor (<a href="https://github.com/sameeralam3127/linux-vitals/issues/98">#98</a>)
+builds against, written before the tasks that produce it, and it is what
+<code>tests/fixtures/state/</code> encodes. The shipped report keeps its own
+<code>schema_version</code> (<code>2.4</code>) — the two version independently, which is the point
+of separating them.</p>
+</blockquote>
+<p>One JSON document per host, produced by the <strong>collect</strong> layer. It records
+what was observed. It contains no thresholds, no pass/fail, no severity, and
+no finding. Everything needed to decide those lives here; the deciding
+happens in the <strong>evaluate</strong> layer, against
+the <a href="https://github.com/sameeralam3127/linux-vitals/blob/c9f6921/docs/internal/finding-inventory.md">finding inventory</a> (archived; tracked in <a href="https://github.com/sameeralam3127/linux-vitals/issues/98">#98</a>).</p>
+<h2 id="the-rule-that-shapes-everything-else">The rule that shapes everything else<a class="headerlink" href="#the-rule-that-shapes-everything-else" title="Permanent link">&para;</a></h2>
+<p><strong>"The probe could not run" and "the probe found nothing" are different
+states and must never collapse into the same JSON.</strong></p>
+<p>Today they do collapse, and four findings silently read as a pass when their
+input is missing (NOTES 1 in the finding inventory). Every probe below
+therefore carries <code>ran</code>, <code>rc</code>, and <code>unsupported_reason</code> alongside its output.
+That is what lets the evaluator return <code>unknown</code>
+(<a href="https://github.com/sameeralam3127/linux-vitals/issues/62">#62</a>) without a
+schema bump — the data is already there, nothing is judging it yet.</p>
+<h2 id="shape">Shape<a class="headerlink" href="#shape" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"state_schema"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"collected_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-09-26T14:02:11Z"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"host"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"inventory_hostname"</span><span class="p">:</span><span class="w"> </span><span class="s2">"web-01"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"hostname"</span><span class="p">:</span><span class="w"> </span><span class="s2">"web-01"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"ip_address"</span><span class="p">:</span><span class="w"> </span><span class="s2">"10.0.3.11"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"product_serial"</span><span class="p">:</span><span class="w"> </span><span class="s2">"unavailable"</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"platform"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"os_family"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Debian"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"distribution"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Ubuntu"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"distribution_version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"24.04"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"kernel"</span><span class="p">:</span><span class="w"> </span><span class="s2">"6.8.0-45-generic"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"service_mgr"</span><span class="p">:</span><span class="w"> </span><span class="s2">"systemd"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"uptime_seconds"</span><span class="p">:</span><span class="w"> </span><span class="mi">184020</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"virtualization_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"docker"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"virtualization_role"</span><span class="p">:</span><span class="w"> </span><span class="s2">"guest"</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"memory"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"total_mb"</span><span class="p">:</span><span class="w"> </span><span class="mf">7938.0</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"available_mb"</span><span class="p">:</span><span class="w"> </span><span class="mf">5120.0</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"free_mb"</span><span class="p">:</span><span class="w"> </span><span class="mf">3011.0</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"mounts"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"mount"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/boot"</span><span class="p">,</span><span class="w"> </span><span class="nt">"size_available"</span><span class="p">:</span><span class="w"> </span><span class="mi">201326592</span><span class="p">,</span><span class="w"> </span><span class="nt">"size_total"</span><span class="p">:</span><span class="w"> </span><span class="mi">1063256064</span><span class="p">}</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"services"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"systemd-journald.service"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"state"</span><span class="p">:</span><span class="w"> </span><span class="s2">"running"</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"enabled"</span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"ssh.service"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"state"</span><span class="p">:</span><span class="w"> </span><span class="s2">"running"</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"enabled"</span><span class="p">}</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"probes"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"logs"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"ran"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"rc"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"window"</span><span class="p">:</span><span class="w"> </span><span class="s2">"30 minutes ago"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"stdout"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-09-26T13:58:02+0000 web-01 kernel: ..."</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"audit_logs"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"ran"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"rc"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"window"</span><span class="p">:</span><span class="w"> </span><span class="s2">"7 days ago"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"stdout"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"failed_logins"</span><span class="p">:</span><span class="w">   </span><span class="p">{</span><span class="nt">"ran"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"rc"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"stdout_lines"</span><span class="p">:</span><span class="w"> </span><span class="p">[]},</span>
+<span class="w">    </span><span class="nt">"last_reboot"</span><span class="p">:</span><span class="w">     </span><span class="p">{</span><span class="nt">"ran"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"rc"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"stdout"</span><span class="p">:</span><span class="w"> </span><span class="s2">"system boot  2026-09-24 10:03"</span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"installed_kernels"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"ran"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"rc"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"latest"</span><span class="p">:</span><span class="w"> </span><span class="s2">"6.8.0-45-generic"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"updated_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-09-01 04:11:07.000000000 +0000"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"filtered"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"bootloader"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"ran"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"rc"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"supported"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"grub-editenv"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"default_entry"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Ubuntu"</span><span class="p">,</span><span class="w"> </span><span class="nt">"default_kernel"</span><span class="p">:</span><span class="w"> </span><span class="s2">"6.8.0-45-generic"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"resolved"</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"reboot_required"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"ran"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"rc"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"supported"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"detected"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"reboot-required-file"</span><span class="p">,</span><span class="w"> </span><span class="nt">"detail"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w"> </span><span class="nt">"packages"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"selinux"</span><span class="p">:</span><span class="w">  </span><span class="p">{</span><span class="nt">"ran"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"rc"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">"stdout"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w"> </span><span class="nt">"unsupported_reason"</span><span class="p">:</span><span class="w"> </span><span class="s2">"getenforce not found"</span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"apparmor"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"ran"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"rc"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"rescue_images"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"ran"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"rc"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"stdout_lines"</span><span class="p">:</span><span class="w"> </span><span class="p">[]}</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"healing"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"certificates"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span>
+<span class="p">}</span>
+</code></pre></div>
+<h2 id="fields">Fields<a class="headerlink" href="#fields" title="Permanent link">&para;</a></h2>
+<h3 id="host-platform"><code>host</code>, <code>platform</code><a class="headerlink" href="#host-platform" title="Permanent link">&para;</a></h3>
+<p>Straight from <code>ansible.builtin.setup</code> (subsets <code>min</code>, <code>hardware</code>, <code>network</code>,
+<code>virtual</code>). Copied verbatim; no defaulting, no normalisation.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Source fact</th>
+<th>Consumed by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>host.inventory_hostname</code></td>
+<td>Ansible inventory</td>
+<td>report identity</td>
+</tr>
+<tr>
+<td><code>host.hostname</code></td>
+<td><code>ansible_facts.hostname</code></td>
+<td>report identity</td>
+</tr>
+<tr>
+<td><code>host.ip_address</code></td>
+<td><code>ansible_facts.default_ipv4.address</code></td>
+<td>report identity</td>
+</tr>
+<tr>
+<td><code>host.product_serial</code></td>
+<td><code>ansible_facts.product_serial</code></td>
+<td>report identity</td>
+</tr>
+<tr>
+<td><code>platform.os_family</code></td>
+<td><code>ansible_facts.os_family</code></td>
+<td><code>selinux_disabled</code>, <code>apparmor_disabled</code>, reboot-probe selection</td>
+</tr>
+<tr>
+<td><code>platform.distribution</code>, <code>.distribution_version</code></td>
+<td>same-named facts</td>
+<td>report identity</td>
+</tr>
+<tr>
+<td><code>platform.kernel</code></td>
+<td><code>ansible_facts.kernel</code></td>
+<td><code>kernel_not_latest</code>, <code>reboot_required</code> fallback</td>
+</tr>
+<tr>
+<td><code>platform.service_mgr</code></td>
+<td><code>ansible_facts.service_mgr</code></td>
+<td>whether the log probes could run</td>
+</tr>
+<tr>
+<td><code>platform.uptime_seconds</code></td>
+<td><code>ansible_facts.uptime_seconds</code></td>
+<td>report only</td>
+</tr>
+<tr>
+<td><code>platform.virtualization_type</code>, <code>.virtualization_role</code></td>
+<td>same-named facts</td>
+<td>report only</td>
+</tr>
+</tbody>
+</table>
+<p>Note <code>ip_address</code>, <code>hostname</code> and <code>product_serial</code> are the only fields
+carrying a per-host default today (<code>unavailable</code>, <code>inventory_hostname</code>).
+Defaulting moves to the render layer; collect writes <code>null</code> when the fact is
+absent.</p>
+<h3 id="memory"><code>memory</code><a class="headerlink" href="#memory" title="Permanent link">&para;</a></h3>
+<p>Raw megabytes only. <strong><code>ram_used_pct</code> is not in this document</strong> — it is
+arithmetic the evaluator performs, and <code>ram_status</code> is a threshold decision
+that has no business in collect.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Source fact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>memory.total_mb</code></td>
+<td><code>ansible_facts.memtotal_mb</code></td>
+</tr>
+<tr>
+<td><code>memory.available_mb</code></td>
+<td><code>ansible_facts.memavailable_mb</code>, <code>null</code> when absent</td>
+</tr>
+<tr>
+<td><code>memory.free_mb</code></td>
+<td><code>ansible_facts.memfree_mb</code></td>
+</tr>
+</tbody>
+</table>
+<p>The current fallback (<code>memavailable_mb</code> defaulting to <code>memfree_mb</code>) is
+evaluator policy, so both values are recorded and neither is chosen here.</p>
+<h3 id="mounts"><code>mounts</code><a class="headerlink" href="#mounts" title="Permanent link">&para;</a></h3>
+<p>Entries from <code>ansible_facts.mounts</code>, <strong>in the order the facts report them</strong>.
+Until #30, fixtures only needed to type out <code>/boot</code>/<code>/boot/efi</code> — the only
+mounts anything read — with just <code>mount</code>, <code>size_available</code> and
+<code>size_total</code>. <code>filesystems.yml</code> now reads every mount, and the extra keys a
+real entry can carry: <code>fstype</code>, <code>options</code> (a comma-separated string, e.g.
+<code>"rw,relatime"</code> — not a list), <code>inode_available</code>, <code>inode_total</code>, and <code>note</code>
+(set instead of the size/inode fields when the per-mount probe timed out). A
+fixture mount missing a key behaves exactly as a real one missing it would:
+no fstype means the mount is never excluded by type; no options means it is
+never flagged read-only; no size or inode data means <code>filesystem_unavailable</code>
+(<code>status: unknown</code>), never 0% free. <code>mounts</code> can also hold the bare string
+<code>'N/A'</code> in place of a dict — a per-mount probe that errored outright, with
+no mount name left to report — which <code>filesystems.yml</code> counts into
+<code>filesystem_probe_degraded</code> rather than dropping. The preference for <code>/boot</code>
+over <code>/boot/efi</code> (<code>boot_space.yml:6</code>) is a policy and stays in the
+evaluator, so both are kept when both exist. An empty list means no mounts
+were reported at all — which is a real observation, not a missing probe.</p>
+<h3 id="services"><code>services</code><a class="headerlink" href="#services" title="Permanent link">&para;</a></h3>
+<p><code>ansible_facts.services</code> reduced to <code>{state, status}</code> per unit, keys
+unchanged (<code>sssd.service</code>, not <code>sssd</code>). The whole map is kept rather than the
+three units the findings need: unit-name resolution (<code>sssd.service</code> vs
+<code>sssd</code>, the nine time-sync candidates) is evaluator logic, and the heal layer
+reads arbitrary units.</p>
+<h3 id="probes"><code>probes</code><a class="headerlink" href="#probes" title="Permanent link">&para;</a></h3>
+<p>Every probe object carries:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ran</code></td>
+<td><code>false</code> only when a <code>when:</code> skipped the task. A probe whose binary is missing still ran: <code>ansible.builtin.command</code> reports rc 2, and <code>unsupported_reason</code> says why. <strong>Neither is a pass.</strong></td>
+</tr>
+<tr>
+<td><code>rc</code></td>
+<td>Exit code. <code>null</code> when <code>ran</code> is <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>unsupported_reason</code></td>
+<td>Free text for why <code>ran</code> is <code>false</code> or the tool could not answer. <code>null</code> otherwise.</td>
+</tr>
+</tbody>
+</table>
+<p>Then per probe:</p>
+<table>
+<thead>
+<tr>
+<th>Probe</th>
+<th>Payload</th>
+<th>Backs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>logs</code></td>
+<td><code>window</code>, <code>stdout</code></td>
+<td><code>log_errors</code></td>
+</tr>
+<tr>
+<td><code>audit_logs</code></td>
+<td><code>window</code>, <code>stdout</code></td>
+<td><code>kernel_install_failures</code></td>
+</tr>
+<tr>
+<td><code>failed_logins</code></td>
+<td><code>stdout_lines</code>; <code>rc</code> 3 (no <code>lastb</code>), 4 (no <code>/var/log/btmp</code>), 5 (<code>btmp</code> unreadable) are the probe's own, any other non-zero is <code>lastb</code> failing, with <code>stderr</code></td>
+<td><code>failed_logins</code></td>
+</tr>
+<tr>
+<td><code>last_reboot</code></td>
+<td><code>stdout</code></td>
+<td>report only</td>
+</tr>
+<tr>
+<td><code>installed_kernels</code></td>
+<td><code>latest</code>, <code>updated_at</code>, <code>filtered</code></td>
+<td><code>kernel_not_latest</code>, <code>bootloader_mismatch</code>, <code>reboot_required</code> fallback</td>
+</tr>
+<tr>
+<td><code>bootloader</code></td>
+<td><code>supported</code>, <code>source</code>, <code>default_entry</code>, <code>default_kernel</code>, <code>status</code>, <code>reason</code> (only when the boot environment is present but unreadable, #150)</td>
+<td><code>bootloader_mismatch</code></td>
+</tr>
+<tr>
+<td><code>reboot_required</code></td>
+<td><code>supported</code>, <code>detected</code>, <code>source</code>, <code>detail</code>, <code>packages[]</code></td>
+<td><code>reboot_required</code></td>
+</tr>
+<tr>
+<td><code>selinux</code></td>
+<td><code>stdout</code></td>
+<td><code>selinux_disabled</code> (<code>unknown</code> with a reason when <code>getenforce</code> could not answer on a RedHat-family host, #150)</td>
+</tr>
+<tr>
+<td><code>apparmor</code></td>
+<td><code>rc</code> only — the probe has no output, the exit code <em>is</em> the answer: <code>aa-status --enabled</code>'s own (0 enabled, 1–3 disabled, 4 unreadable), or 127 when <code>aa-status</code> is not installed</td>
+<td><code>apparmor_disabled</code></td>
+</tr>
+<tr>
+<td><code>rescue_images</code></td>
+<td><code>stdout_lines</code></td>
+<td>report only</td>
+</tr>
+<tr>
+<td><code>pressure</code></td>
+<td><code>load</code>, <code>cpus</code>, <code>psi</code>, <code>psi_reason</code>, <code>psi_cpu_some</code>, <code>psi_memory_some</code>, <code>psi_memory_full</code>, <code>psi_io_some</code>, <code>psi_io_full</code>, <code>swap_total_kb</code>, <code>swap_free_kb</code>, <code>swap_sample_seconds</code>, <code>swap_in_per_sec</code>, <code>swap_out_per_sec</code></td>
+<td><code>cpu_load_high</code>, <code>pressure_stall_high</code>, <code>swap_paging_high</code></td>
+</tr>
+<tr>
+<td><code>firewall</code></td>
+<td><code>supported</code>, <code>active</code>, <code>source</code>, <code>detail</code></td>
+<td><code>firewall_inactive</code></td>
+</tr>
+<tr>
+<td><code>ssh_hardening</code></td>
+<td><code>supported</code>, <code>source</code>, <code>detail</code>, <code>permitrootlogin</code>, <code>passwordauthentication</code>, <code>permitemptypasswords</code></td>
+<td><code>ssh_permit_root_login_insecure</code>, <code>ssh_password_authentication_enabled</code>, <code>ssh_permit_empty_passwords_enabled</code></td>
+</tr>
+<tr>
+<td><code>kernel_taint</code></td>
+<td><code>stdout</code> (the raw <code>/proc/sys/kernel/tainted</code> value)</td>
+<td><code>kernel_tainted</code></td>
+</tr>
+<tr>
+<td><code>deleted_libs</code></td>
+<td><code>supported</code>, <code>source</code>, <code>detail</code>, <code>processes[]</code> (<code>pid:name</code>)</td>
+<td><code>reboot_blocking_deleted_libs</code></td>
+</tr>
+</tbody>
+</table>
+<p>Two deliberate choices:</p>
+<ul>
+<li><strong>Parsed, not raw text.</strong> <code>installed_kernels</code>, <code>bootloader</code> and
+  <code>reboot_required</code> are <code>key=value</code> blocks printed by shell scripts. The
+  parse is mechanical (<code>regex_findall('(?m)^latest=(.*)$')</code> and friends) and
+  carries no policy, so it stays in collect and the document holds typed
+  fields. The alternative — shipping raw stdout and re-parsing in Python —
+  moves shell-output handling into the evaluator for no gain.</li>
+<li><strong><code>window</code> is recorded.</strong> <code>linux_vitals_log_window</code> is a collection
+  parameter, not a judgement threshold: it says what was looked at, and a
+  finding's evidence is meaningless without it.</li>
+</ul>
+<p><code>pressure</code> (<a href="https://github.com/sameeralam3127/linux-vitals/issues/34">#34</a>) is a <code>key=value</code> block too, printed in the order listed.
+A value the probe could not read is <code>null</code>, never <code>0</code>: <code>psi</code> is <code>unsupported</code>
+with the kernel's answer in <code>psi_reason</code> on a kernel without PSI, and the two
+swap rates are <code>null</code> when <code>swap_sample_seconds</code> is <code>0</code>. Adding the probe
+added fields, so <code>state_schema</code> stays <code>1</code> (see <a href="#versioning">Versioning</a>).</p>
+<p><code>reboot_required.packages</code> is a list here; the probe prints it
+comma-separated and <code>reboot_facts.yml:41</code> splits it. Same reasoning as above.</p>
+<p><code>firewall.supported</code> is <code>true</code> even when no firewall tool answered at all --
+"nothing is filtering traffic" is a confident, reportable observation
+(<code>firewall_inactive</code>), not an unknown one. <code>supported</code> is <code>false</code> only when a
+tool was present but could not be asked (for example, a permission error),
+which is the genuinely unknown case. <code>ssh_hardening.supported</code> is <code>false</code>
+when <code>sshd</code> is missing or <code>sshd -T</code> could not run (including a <code>become</code>
+failure); <code>deleted_libs.supported</code> is <code>false</code> only when <code>lsof</code> itself is
+missing or errors outright. <code>deleted_libs.processes</code> is a list of <code>pid:name</code>
+strings, same reasoning as <code>reboot_required.packages</code> above.</p>
+<p><code>logs.stdout</code> and <code>audit_logs.stdout</code> are what those probes print, and since
+<a href="https://github.com/sameeralam3127/linux-vitals/issues/23">#23</a> both filter
+on the host: <code>logs</code> holds only entries at <code>linux_vitals_log_priority</code> or
+worse, newest first (<code>journalctl --reverse</code>), and <code>audit_logs</code> only lines
+matching the kernel-failure pattern, oldest first, less Ansible's own
+<code>ansible-&lt;module&gt; Invoked with &lt;args&gt;</code> log lines
+(<a href="https://github.com/sameeralam3127/linux-vitals/issues/133">#133</a>). Each
+holds at most <code>linux_vitals_log_max_lines</code> lines, the newest ones. A fixture
+holds the same, so it never carries a line the probe would not have returned.</p>
+<h3 id="healing-certificates"><code>healing</code>, <code>certificates</code><a class="headerlink" href="#healing-certificates" title="Permanent link">&para;</a></h3>
+<p>Both <code>null</code> unless their opt-in role ran.</p>
+<p><code>certificates</code> is <strong>reserved and undefined in <code>state_schema: 1</code></strong>.
+<code>vitals_certs</code> is frozen for the duration of this refactor, so its 8 findings
+stay on their current path and are not part of the phase-1 golden net.</p>
+<p><code>healing</code> is a genuine wrinkle, recorded here rather than solved:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">"healing"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"attempts"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"service"</span><span class="p">:</span><span class="w"> </span><span class="s2">"nginx.service"</span><span class="p">,</span><span class="w"> </span><span class="nt">"restart_failed"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">}],</span>
+<span class="w">  </span><span class="nt">"services_after"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"nginx.service"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"state"</span><span class="p">:</span><span class="w"> </span><span class="s2">"running"</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"enabled"</span><span class="p">}}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><code>service_manual_followup</code> is the one finding that <strong>cannot be evaluated from a
+single state document</strong>. <code>vitals_heal</code> restarts services between collection
+and evaluation, so the finding depends on an action log plus a <em>second</em>
+observation of the same host. Under the three-layer model that is two state
+documents and a diff, not one document. Flagged for the phase-2 design; it
+does not block phase 1.</p>
+<h2 id="what-is-deliberately-absent">What is deliberately absent<a class="headerlink" href="#what-is-deliberately-absent" title="Permanent link">&para;</a></h2>
+<p>Each of these exists in the current code and is excluded on purpose, because
+each is a judgement:</p>
+<table>
+<thead>
+<tr>
+<th>Excluded</th>
+<th>Currently computed at</th>
+<th>Belongs to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ram_used_pct</code>, <code>ram_status</code></td>
+<td><code>memory.yml:14</code>, <code>extended_facts.yml:7</code></td>
+<td>evaluate</td>
+</tr>
+<tr>
+<td><code>boot_free_pct</code>, <code>boot_space_status</code></td>
+<td><code>boot_space.yml:40</code>, <code>:52</code></td>
+<td>evaluate</td>
+</tr>
+<tr>
+<td><code>latest_kernel_selected</code></td>
+<td><code>extended_facts.yml:60</code></td>
+<td>evaluate</td>
+</tr>
+<tr>
+<td><code>apparmor_status</code> (<code>enabled</code>/<code>disabled</code>/<code>not-installed</code>/<code>unknown</code>)</td>
+<td><code>extended_facts.yml:132</code></td>
+<td>evaluate</td>
+</tr>
+<tr>
+<td><code>bootloader_default_matches_latest</code></td>
+<td><code>bootloader_facts.yml:6</code></td>
+<td>evaluate</td>
+</tr>
+<tr>
+<td><code>reboot_required</code> (the decision, not the probe)</td>
+<td><code>reboot_facts.yml:58</code></td>
+<td>evaluate</td>
+</tr>
+<tr>
+<td><code>service_status</code> three-key map</td>
+<td><code>services.yml</code></td>
+<td>evaluate</td>
+</tr>
+<tr>
+<td>every threshold and severity</td>
+<td><code>vitals_scan/defaults/main.yml</code></td>
+<td>rules file</td>
+</tr>
+<tr>
+<td><code>uptime_readable</code>, <code>platform_type</code>, <code>log_excerpt</code></td>
+<td><code>extended_facts.yml:27</code>, <code>:18</code>, <code>journal_facts.yml:39</code></td>
+<td>render</td>
+</tr>
+</tbody>
+</table>
+<p>Excerpts are a render concern: the state document holds full <code>stdout</code>, and
+truncation to five lines is presentation.</p>
+<h2 id="test-fixtures">Test fixtures<a class="headerlink" href="#test-fixtures" title="Permanent link">&para;</a></h2>
+<p><code>tests/fixtures/state/*.yml</code> hold one document each under a <code>state:</code> key,
+with an optional <code>role_vars:</code> beside it for fixtures that exercise an
+operator setting (a severity override, say) rather than a host condition.
+YAML rather than JSON so each fixture can open with the comment saying what
+it represents. How they are run is in
+<a href="../testing/#golden-file-tests">testing.md</a>.</p>
+<h2 id="versioning">Versioning<a class="headerlink" href="#versioning" title="Permanent link">&para;</a></h2>
+<p><code>state_schema</code> is an integer, bumped when a field is removed or its meaning
+changes. Adding an optional field does not bump it. It is independent of the
+report's <code>schema_version</code>, and neither implies the other.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../performance/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Performance and scale">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Performance and scale
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../testing/" class="md-footer__link md-footer__link--next" aria-label="Next: Testing">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Testing
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      MIT licensed
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "search.highlight", "search.suggest", "content.code.copy", "content.action.edit", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

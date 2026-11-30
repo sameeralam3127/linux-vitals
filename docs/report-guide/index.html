@@ -1,0 +1,2684 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Agentless health checks for a mixed Linux fleet, as an Ansible collection.">
+      
+      
+      
+        <link rel="canonical" href="https://sameeralam3127.github.io/linux-vitals/docs/report-guide/">
+      
+      
+        <link rel="prev" href="../runbook/">
+      
+      
+        <link rel="next" href="../troubleshooting/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Report guide - LinuxVitals documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="red" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#report-guide" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="LinuxVitals documentation" class="md-header__button md-logo" aria-label="LinuxVitals documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            LinuxVitals documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Report guide
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="red" data-md-color-accent="red"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="red" data-md-color-accent="red"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/sameeralam3127/linux-vitals" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sameeralam3127/linux-vitals
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="LinuxVitals documentation" class="md-nav__button md-logo" aria-label="LinuxVitals documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    LinuxVitals documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sameeralam3127/linux-vitals" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sameeralam3127/linux-vitals
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operate
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Operate
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../runbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operator runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Report guide
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Report guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#html-dashboard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HTML dashboard
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#json-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        JSON report
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hosts-that-were-not-checked" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hosts that were not checked
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#optional-prometheus-textfile-and-csv-exports" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Optional Prometheus textfile and CSV exports
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Optional Prometheus textfile and CSV exports">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#prometheus-textfile-collector" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prometheus textfile collector
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#csv-fleet-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CSV fleet table
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#self-healing-outcomes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Self-healing outcomes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Self-healing outcomes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#units-self-healing-did-not-attempt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Units self-healing did not attempt
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#failed-units" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Failed units
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#findings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Findings
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Findings">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#status-when-a-check-could-not-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Status: when a check could not run
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#severity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Severity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-each-finding-means-and-how-it-is-classified" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What each finding means, and how it is classified
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retuning-severity-and-what-makes-a-host-fail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retuning severity, and what makes a host fail
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-slack-message" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Slack message
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#email" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Email
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#generic-webhook-payload" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Generic webhook payload
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#snapshots" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Snapshots
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#unreadable-system-journals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unreadable system journals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#unreadable-boot-environment-and-selinux-probes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unreadable boot environment and SELinux probes
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../variable-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Variables
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kernel-reboot-detection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kernel and reboot detection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compatibility policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../threat-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Threat model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance and scale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../state-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Collected state schema
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribute
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contribute
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#html-dashboard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HTML dashboard
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#json-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        JSON report
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hosts-that-were-not-checked" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hosts that were not checked
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#optional-prometheus-textfile-and-csv-exports" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Optional Prometheus textfile and CSV exports
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Optional Prometheus textfile and CSV exports">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#prometheus-textfile-collector" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prometheus textfile collector
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#csv-fleet-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CSV fleet table
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#self-healing-outcomes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Self-healing outcomes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Self-healing outcomes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#units-self-healing-did-not-attempt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Units self-healing did not attempt
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#failed-units" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Failed units
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#findings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Findings
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Findings">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#status-when-a-check-could-not-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Status: when a check could not run
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#severity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Severity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-each-finding-means-and-how-it-is-classified" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What each finding means, and how it is classified
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retuning-severity-and-what-makes-a-host-fail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retuning severity, and what makes a host fail
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-slack-message" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Slack message
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#email" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Email
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#generic-webhook-payload" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Generic webhook payload
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#snapshots" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Snapshots
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#unreadable-system-journals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unreadable system journals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#unreadable-boot-environment-and-selinux-probes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unreadable boot environment and SELinux probes
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/sameeralam3127/linux-vitals/edit/main/docs/report-guide.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="report-guide">Report Guide<a class="headerlink" href="#report-guide" title="Permanent link">&para;</a></h1>
+<p>LinuxVitals produces an HTML dashboard, a JSON report, and (when
+baseline/postcheck snapshots exist) per-host JSON snapshots. Their default
+paths are under <code>reports/</code> next to your inventory. Optional Prometheus
+textfile and CSV exports are disabled until you configure their paths.</p>
+<h2 id="html-dashboard">HTML dashboard<a class="headerlink" href="#html-dashboard" title="Permanent link">&para;</a></h2>
+<p><code>reports/linux_vitals_report.html</code> -- self-contained (no external CSS/JS,
+no CDN), works offline, opens in any browser.</p>
+<p><a href="../images/dashboard-overview.png"><img alt="LinuxVitals dashboard" src="../images/dashboard-overview.png" /></a></p>
+<p>The screenshots on this page come from the <a href="https://github.com/sameeralam3127/linux-vitals/blob/main/demo/README.md">demo fleet</a> and
+are regenerated by <code>demo/screenshots.sh</code>, so they track the current templates.</p>
+<p><strong>Header.</strong> Report title, generated timestamp, and -- for <code>baseline</code> /
+<code>postcheck</code> runs -- a phase badge and the maintenance id, so you can tell
+at a glance which run you're looking at.</p>
+<p><strong>KPI row.</strong> Servers checked, a health-score ring (the percentage of hosts
+that pass <em>and</em> had every check run, banded Excellent ≥95% / Good ≥80% /
+Fair ≥60% / Poor &lt;60%), passing/failing counts, hosts with unknown checks
+(see <a href="#status-when-a-check-could-not-run">Status</a>), and auto-fixed count. On a <code>postcheck</code> run, three more tiles
+appear: Improved, Regressed, New hosts (hosts with no matching baseline
+snapshot).</p>
+<p><strong>Toolbar.</strong> A free-text search box (matches hostname, IP, OS, and serial
+number), status filter chips (All / Pass / Fail), and -- on <code>postcheck</code>
+runs -- comparison filter chips (All / Regressed / Improved / New). Expand
+all / Collapse all buttons and a Print / Export PDF button (uses the
+browser's native print dialog; "Save as PDF" there gives you an offline
+copy).</p>
+<p><strong>Host table.</strong> One row per host, sortable by clicking any column header
+(click again to reverse). Click the chevron (or the row) to expand an
+inline detail panel with everything the summary row doesn't show. A host
+with checks that could not run carries an <code>N unknown</code> pill beside its
+Pass/Fail status. Under each RAM meter, one line shows the host's saturation
+signals (<a href="https://github.com/sameeralam3127/linux-vitals/issues/34">#34</a>): the 5-minute load per CPU, the worst pressure stall
+and the swap rate, each with a dot coloured by its status. <code>n/a</code> means not
+measurable on that host (no PSI, or swap sampling off); <code>?</code> means the check
+could not run.</p>
+<ul>
+<li>Identity (OS family, package manager, log source, virtualization type,
+  serial number)</li>
+<li>Uptime and last reboot</li>
+<li>Kernel and bootloader validation (running vs. latest installed kernel,
+  whether the default boot entry actually selects it)</li>
+<li>Security controls (SELinux/AppArmor status, failed login count and most
+  recent attempt)</li>
+<li>Boot partition free space and rescue image availability</li>
+<li>Recent log errors and kernel/bootloader-related failures (with excerpts)</li>
+<li>Self-healing actions taken this run, with why any restart was not fixed.
+  One that could not be verified is marked <code>unknown</code></li>
+<li>Failed units (<a href="https://github.com/sameeralam3127/linux-vitals/issues/32">#32</a>): every systemd unit <code>service_facts</code> reports as
+  failed, next to self-healing since that is what a self-healing attempt
+  would have acted on</li>
+<li>Findings -- the specific reasons a host failed, if any. A check that could
+  not run is marked <code>unknown</code>, followed by why</li>
+<li>On <code>postcheck</code> runs with a baseline available: status/RAM/kernel/reboot
+  before vs. after, plus new and resolved findings</li>
+</ul>
+<p><a href="../images/dashboard-host-detail.png"><img alt="Expanded host detail" src="../images/dashboard-host-detail.png" /></a></p>
+<p><strong>Theme.</strong> Follows your OS light/dark preference by default; the toggle in
+the top-right corner overrides it (stored via <code>localStorage</code> where
+available). The print stylesheet forces a light, borderless layout
+regardless of theme.</p>
+<p><strong>Scaling to hundreds of hosts.</strong> The table renders every host's row and
+detail panel up front (search/filter/sort are pure client-side DOM
+operations, no server round-trip), which keeps the file self-contained at
+the cost of a larger HTML file for very large fleets. Search and filtering
+keep the working view small even when the underlying table is large. What the
+<em>run</em> costs at that size, and how to measure it, is in
+<a href="../performance/">performance.md</a>.</p>
+<h2 id="json-report">JSON report<a class="headerlink" href="#json-report" title="Permanent link">&para;</a></h2>
+<p><code>reports/linux_vitals_report.json</code> -- schema <code>2.4</code>, intended for ingestion
+by log shippers, SIEMs, or your own dashboards.</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"schema_version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2.4"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"generated_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"20260712T120000Z"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"report"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"html_output_path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"json_output_path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"maintenance"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"phase"</span><span class="p">:</span><span class="w"> </span><span class="s2">"postcheck"</span><span class="p">,</span><span class="w"> </span><span class="nt">"maintenance_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-07-12-patch-window"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"summary"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"overall_status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"FAIL"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"servers_checked"</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"auto_fixed_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"critical_error_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"failing_host_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"health_score_pct"</span><span class="p">:</span><span class="w"> </span><span class="mf">80.0</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"health_score_band"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Good"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"unknown_host_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"unreported_host_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"missing_postcheck_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"unreported_hosts"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">      </span><span class="p">{</span><span class="nt">"inventory_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"db03"</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Unknown"</span><span class="p">,</span><span class="w"> </span><span class="nt">"reason"</span><span class="p">:</span><span class="w"> </span><span class="s2">"no health result was produced for this host; it was unreachable, or the play failed on it before vitals_scan built one"</span><span class="p">,</span><span class="w"> </span><span class="nt">"baseline_available"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">}</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">    </span><span class="nt">"comparison_active"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"baseline_max_age_hours"</span><span class="p">:</span><span class="w"> </span><span class="mi">72</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"stale_baseline_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"unknown_baseline_age_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"regressed_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"improved_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"new_hosts_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"snippet"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5 Servers Checked, 1 Auto-Fixed, 1 Failing Host"</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"hosts"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"inventory_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"web01"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"hostname"</span><span class="p">:</span><span class="w"> </span><span class="s2">"web01"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"ip_address"</span><span class="p">:</span><span class="w"> </span><span class="s2">"192.0.2.11"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Pass"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"os"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"distribution"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Ubuntu 24.04"</span><span class="p">,</span><span class="w"> </span><span class="nt">"family"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Debian"</span><span class="p">,</span><span class="w"> </span><span class="nt">"package_manager"</span><span class="p">:</span><span class="w"> </span><span class="s2">"apt"</span><span class="p">,</span><span class="w"> </span><span class="nt">"log_source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"journald"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"platform"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Virtual Machine"</span><span class="p">,</span><span class="w"> </span><span class="nt">"virtualization_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"kvm"</span><span class="p">,</span><span class="w"> </span><span class="nt">"uptime"</span><span class="p">:</span><span class="w"> </span><span class="s2">"12d 4h 21m"</span><span class="p">,</span><span class="w"> </span><span class="nt">"last_reboot"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-06-30 08:15"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"kernel"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"running"</span><span class="p">:</span><span class="w"> </span><span class="s2">"6.8.0-60-generic"</span><span class="p">,</span><span class="w"> </span><span class="nt">"latest_installed"</span><span class="p">:</span><span class="w"> </span><span class="s2">"6.8.0-60-generic"</span><span class="p">,</span><span class="w"> </span><span class="nt">"latest_selected"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"install_failures"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"install_failure_excerpt"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"bootloader"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"supported"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"default_status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"resolved"</span><span class="p">,</span><span class="w"> </span><span class="nt">"default_matches_latest"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"validation_message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Default boot entry selects the latest installed kernel"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"reboot"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"required"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"detection_supported"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"reboot-required-file"</span><span class="p">,</span><span class="w"> </span><span class="nt">"pending_packages"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span><span class="w"> </span><span class="nt">"reason"</span><span class="p">:</span><span class="w"> </span><span class="s2">"No reboot required (reboot-required-file)"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"security"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"selinux_status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"not-installed"</span><span class="p">,</span><span class="w"> </span><span class="nt">"apparmor_status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"enabled"</span><span class="p">,</span><span class="w"> </span><span class="nt">"failed_login_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"last_failed_login"</span><span class="p">:</span><span class="w"> </span><span class="s2">"No failed login attempts found"</span><span class="p">,</span><span class="w"> </span><span class="nt">"firewall"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"active"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"detection_supported"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ufw"</span><span class="p">,</span><span class="w"> </span><span class="nt">"detail"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Status: active"</span><span class="p">},</span><span class="w"> </span><span class="nt">"ssh_hardening"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"detection_supported"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sshd-T"</span><span class="p">,</span><span class="w"> </span><span class="nt">"permit_root_login"</span><span class="p">:</span><span class="w"> </span><span class="s2">"no"</span><span class="p">,</span><span class="w"> </span><span class="nt">"password_authentication"</span><span class="p">:</span><span class="w"> </span><span class="s2">"no"</span><span class="p">,</span><span class="w"> </span><span class="nt">"permit_empty_passwords"</span><span class="p">:</span><span class="w"> </span><span class="s2">"no"</span><span class="p">},</span><span class="w"> </span><span class="nt">"kernel_taint"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"supported"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"reasons"</span><span class="p">:</span><span class="w"> </span><span class="p">[]},</span><span class="w"> </span><span class="nt">"reboot_blocking_processes"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"supported"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"lsof"</span><span class="p">,</span><span class="w"> </span><span class="nt">"processes"</span><span class="p">:</span><span class="w"> </span><span class="p">[]}</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"boot_space"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"mount"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/boot"</span><span class="p">,</span><span class="w"> </span><span class="nt">"free_pct"</span><span class="p">:</span><span class="w"> </span><span class="mf">65.3</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Healthy"</span><span class="p">,</span><span class="w"> </span><span class="nt">"rescue_image_available"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"rescue_image_paths"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"..."</span><span class="p">]</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"memory"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"OK"</span><span class="p">,</span><span class="w"> </span><span class="nt">"used_pct"</span><span class="p">:</span><span class="w"> </span><span class="mf">42.5</span><span class="p">,</span><span class="w"> </span><span class="nt">"used_mb"</span><span class="p">:</span><span class="w"> </span><span class="mf">3480.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"total_mb"</span><span class="p">:</span><span class="w"> </span><span class="mf">8192.0</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"filesystems"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"worst_status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Warning"</span><span class="p">,</span><span class="w"> </span><span class="nt">"worst_mount"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/var"</span><span class="p">,</span><span class="w"> </span><span class="nt">"mounts"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="p">{</span><span class="w"> </span><span class="nt">"mount"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/"</span><span class="p">,</span><span class="w"> </span><span class="nt">"fstype"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ext4"</span><span class="p">,</span><span class="w"> </span><span class="nt">"size_used_pct"</span><span class="p">:</span><span class="w"> </span><span class="mf">42.5</span><span class="p">,</span><span class="w"> </span><span class="nt">"size_used_mb"</span><span class="p">:</span><span class="w"> </span><span class="mf">8500.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"size_total_mb"</span><span class="p">:</span><span class="w"> </span><span class="mf">20000.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"inode_used_pct"</span><span class="p">:</span><span class="w"> </span><span class="mf">12.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"inode_total"</span><span class="p">:</span><span class="w"> </span><span class="mi">1310720</span><span class="p">,</span><span class="w"> </span><span class="nt">"inode_available"</span><span class="p">:</span><span class="w"> </span><span class="mi">1153433</span><span class="p">,</span><span class="w"> </span><span class="nt">"read_only"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"expected_readonly"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"OK"</span><span class="p">,</span><span class="w"> </span><span class="nt">"reason"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="w"> </span><span class="nt">"mount"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/var"</span><span class="p">,</span><span class="w"> </span><span class="nt">"fstype"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ext4"</span><span class="p">,</span><span class="w"> </span><span class="nt">"size_used_pct"</span><span class="p">:</span><span class="w"> </span><span class="mf">88.1</span><span class="p">,</span><span class="w"> </span><span class="nt">"size_used_mb"</span><span class="p">:</span><span class="w"> </span><span class="mf">8810.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"size_total_mb"</span><span class="p">:</span><span class="w"> </span><span class="mf">10000.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"inode_used_pct"</span><span class="p">:</span><span class="w"> </span><span class="mf">15.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"inode_total"</span><span class="p">:</span><span class="w"> </span><span class="mi">655360</span><span class="p">,</span><span class="w"> </span><span class="nt">"inode_available"</span><span class="p">:</span><span class="w"> </span><span class="mi">557056</span><span class="p">,</span><span class="w"> </span><span class="nt">"read_only"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"expected_readonly"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Warning"</span><span class="p">,</span><span class="w"> </span><span class="nt">"reason"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="p">}</span>
+<span class="w">      </span><span class="p">]</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"pressure"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"cpu_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="nt">"load"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"1m"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.4</span><span class="p">,</span><span class="w"> </span><span class="nt">"5m"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.36</span><span class="p">,</span><span class="w"> </span><span class="nt">"15m"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.3</span><span class="p">},</span><span class="w"> </span><span class="nt">"load_per_cpu"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"1m"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.1</span><span class="p">,</span><span class="w"> </span><span class="nt">"5m"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.09</span><span class="p">,</span><span class="w"> </span><span class="nt">"15m"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.08</span><span class="p">},</span><span class="w"> </span><span class="nt">"load_status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"OK"</span><span class="p">,</span><span class="w"> </span><span class="nt">"psi_supported"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"psi"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"cpu_some"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.85</span><span class="p">,</span><span class="w"> </span><span class="nt">"memory_some"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"memory_full"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"io_some"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.42</span><span class="p">,</span><span class="w"> </span><span class="nt">"io_full"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.11</span><span class="p">},</span><span class="w"> </span><span class="nt">"psi_status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"OK"</span><span class="p">,</span><span class="w"> </span><span class="nt">"stalled"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span><span class="w"> </span><span class="nt">"swap_total_mb"</span><span class="p">:</span><span class="w"> </span><span class="mf">2048.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"swap_used_mb"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"swap_used_pct"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"swap_sample_seconds"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">"swap_in_per_sec"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"swap_out_per_sec"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"swap_rate_per_sec"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"swap_status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"OK"</span><span class="p">,</span><span class="w"> </span><span class="nt">"load_reason"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w"> </span><span class="nt">"psi_reason"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w"> </span><span class="nt">"swap_reason"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"logs"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"error_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"excerpt"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"self_healing"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"services_healed"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"chronyd.service"</span><span class="p">],</span><span class="w"> </span><span class="nt">"healing_results"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"service"</span><span class="p">:</span><span class="w"> </span><span class="s2">"chronyd.service"</span><span class="p">,</span><span class="w"> </span><span class="nt">"result"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Fixed"</span><span class="p">,</span><span class="w"> </span><span class="nt">"outcome"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fixed"</span><span class="p">,</span><span class="w"> </span><span class="nt">"reason"</span><span class="p">:</span><span class="w"> </span><span class="s2">"stayed_active"</span><span class="p">,</span><span class="w"> </span><span class="nt">"detail"</span><span class="p">:</span><span class="w"> </span><span class="s2">"it stayed active for 5 s after the restart"</span><span class="w"> </span><span class="p">}],</span><span class="w"> </span><span class="nt">"skipped_by_policy"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"service"</span><span class="p">:</span><span class="w"> </span><span class="s2">"postgresql.service"</span><span class="p">,</span><span class="w"> </span><span class="nt">"reason"</span><span class="p">:</span><span class="w"> </span><span class="s2">"excluded"</span><span class="p">,</span><span class="w"> </span><span class="nt">"detail"</span><span class="p">:</span><span class="w"> </span><span class="s2">"it matches linux_vitals_heal_exclude_services"</span><span class="w"> </span><span class="p">}]</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"failed_units"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"count"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"units"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"payments-api.service"</span><span class="p">,</span><span class="w"> </span><span class="nt">"enabled"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">}]</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"asset_serial"</span><span class="p">:</span><span class="w"> </span><span class="s2">"VMware-56 4d 2a"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"comparison"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"baseline_available"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"baseline_captured_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-07-11T10:00:00Z"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"baseline_age_hours"</span><span class="p">:</span><span class="w"> </span><span class="mf">26.0</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"baseline_age_unknown"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"baseline_age_warning"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"status_before"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Fail"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"status_after"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Pass"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"status_improved"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"status_regressed"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"ram_used_pct_delta"</span><span class="p">:</span><span class="w"> </span><span class="mf">-45.5</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"kernel_changed"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"new_findings"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<span class="w">        </span><span class="nt">"resolved_findings"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">          </span><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ram_critical"</span><span class="p">,</span><span class="w"> </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"RAM usage is critical"</span><span class="p">,</span><span class="w"> </span><span class="nt">"severity"</span><span class="p">:</span><span class="w"> </span><span class="s2">"critical"</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fail"</span><span class="p">}</span>
+<span class="w">        </span><span class="p">],</span>
+<span class="w">        </span><span class="nt">"severity_before"</span><span class="p">:</span><span class="w"> </span><span class="s2">"critical"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"severity_after"</span><span class="p">:</span><span class="w"> </span><span class="s2">"none"</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"severity"</span><span class="p">:</span><span class="w"> </span><span class="s2">"none"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"severity_counts"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"info"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"warning"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"critical"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"unknown_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"findings"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><code>critical_error_count</code> remains for compatibility and continues to count hosts
+whose final status is <code>Fail</code>, regardless of finding severity. The clearer
+<code>failing_host_count</code> alias reports the same number. Use
+<code>findings_by_severity.critical</code> to count critical findings.</p>
+<p>Schema <code>2.1</code> was additive over <code>2.0</code>: every finding gains <code>status</code> (and
+<code>reason</code> when the status is <code>unknown</code>), each host gains <code>unknown_count</code>, the
+summary gains <code>unknown_host_count</code>, <code>failing_host_count</code> (an alias for the
+existing <code>critical_error_count</code>), <code>baseline_max_age_hours</code>,
+<code>stale_baseline_count</code> and <code>unknown_baseline_age_count</code>, and each
+<code>healing_results</code> entry gains <code>outcome</code>, <code>reason</code> and <code>detail</code>. A postcheck
+comparison with a baseline gains its capture timestamp, age and age flags.
+Each host also gains <code>pressure</code>
+(<a href="https://github.com/sameeralam3127/linux-vitals/issues/34">#34</a>),
+<code>filesystems</code> (<a href="https://github.com/sameeralam3127/linux-vitals/issues/30">#30</a>)
+and <code>failed_units</code>
+(<a href="https://github.com/sameeralam3127/linux-vitals/issues/32">#32</a>). Nothing
+was removed or renamed, and no existing field changed type or meaning.</p>
+<p><code>2.2</code> is additive over <code>2.1</code>: every finding gains <code>references</code>
+(<a href="https://github.com/sameeralam3127/linux-vitals/issues/43">#43</a>), a list of
+exact external control identifiers the finding maps to, such as a CIS or STIG
+rule number -- see <a href="#findings">Findings</a> below. It is <code>[]</code> on every finding
+that has no exact mapping, which as of this release is every finding this
+collection ships: the field exists so a consumer can join on it, but no
+mapping is populated yet, deliberately -- an approximate or guessed control
+number would be worse than none on something an audit might quote.</p>
+<p><code>2.3</code> is additive over <code>2.2</code>: <code>self_healing</code> gains <code>skipped_by_policy</code>
+(<a href="https://github.com/sameeralam3127/linux-vitals/issues/148">#148</a>), the
+failed, enabled units a restart was never attempted on because a guardrail
+ruled them out -- see
+<a href="#units-self-healing-did-not-attempt">Units self-healing did not attempt</a>. It
+is <code>[]</code> on a run that configured no guardrails, which is every run before
+this release. Nothing was removed or renamed, and <code>healing_results</code> keeps its
+shape and its three <code>result</code> values.</p>
+<p><code>2.4</code> is additive over <code>2.3</code>: the summary gains <code>unreported_host_count</code>,
+<code>unreported_hosts</code> and <code>missing_postcheck_count</code>
+(<a href="https://github.com/sameeralam3127/linux-vitals/issues/147">#147</a>) -- the
+hosts the play targeted that produced no result at all. Nothing was removed or
+renamed, no field changed type, and <code>overall_status</code> keeps its two values. The
+one outcome that changes is the verdict on a run where a host could not be
+scanned: it was <code>PASS</code> with the host omitted, and is now <code>FAIL</code> with the host
+named. Those runs already exited non-zero. See
+<a href="#hosts-that-were-not-checked">Hosts that were not checked</a>.</p>
+<p><code>pressure</code> holds the CPU load, pressure stall and swap values the scan read,
+and a status for each of the three checks:</p>
+<ul>
+<li><code>load</code>, <code>load_per_cpu</code>: the 1, 5 and 15-minute load averages, raw and divided
+  by <code>cpu_count</code> (online CPUs). <code>load_status</code> is judged on the 5-minute value.</li>
+<li><code>psi</code>: PSI <code>avg60</code> percentages: the share of the last minute in which at least
+  one task (<code>*_some</code>) or every task (<code>*_full</code>) was stalled on CPU, memory or I/O.
+  <code>stalled</code> lists the resources at or above the warning threshold, worst first.</li>
+<li><code>swap_*</code>: swap size and use, and the pages swapped in and out per second
+  between two reads <code>swap_sample_seconds</code> apart.</li>
+<li>Each <code>*_status</code> is <code>OK</code>, <code>Warning</code> or <code>Critical</code> by threshold, or:</li>
+<li><code>Unknown</code>: it could not be read, and <code>*_reason</code> says why;</li>
+<li><code>Unsupported</code> (PSI): no PSI on this kernel; <code>psi</code> is <code>null</code> and <code>psi_reason</code> gives the kernel's answer;</li>
+<li><code>Not sampled</code> (swap): <code>linux_vitals_swap_sample_seconds</code> is <code>0</code>.</li>
+</ul>
+<p>A value that could not be measured is <code>null</code>, never <code>0</code>.</p>
+<p><code>filesystems</code> (<a href="https://github.com/sameeralam3127/linux-vitals/issues/30">#30</a>)
+holds one entry per in-scope mount -- every real filesystem except the
+pseudo/network ones listed in <code>linux_vitals_disk_exclude_fstypes</code> (<code>tmpfs</code>,
+<code>proc</code>, <code>nfs</code>, and the like), plus/minus anything named in
+<code>linux_vitals_disk_include_mounts</code> / <code>_exclude_mounts</code>:</p>
+<ul>
+<li><code>worst_status</code>, <code>worst_mount</code>: the single worst entry below, for a
+  dashboard or alert that only wants one number per host. <code>worst_status</code> is
+  <code>None</code> only when <code>mounts</code> is empty; <code>worst_mount</code> is an empty string in
+  that case, by design, never <code>null</code> -- a bare top-level <code>null</code> leaf is
+  rendered as an empty string on ansible-core 2.16's default templating
+  anyway, so the report standardises on empty string for this one field
+  rather than depending on which core produced the report.</li>
+<li><code>mounts[]</code>: <code>mount</code>, <code>fstype</code>, <code>size_used_pct</code>/<code>size_used_mb</code>/<code>size_total_mb</code>,
+  <code>inode_used_pct</code>/<code>inode_total</code>/<code>inode_available</code>, <code>read_only</code>,
+  <code>expected_readonly</code>, a per-mount <code>status</code> (<code>OK</code>, <code>Warning</code>, <code>Critical</code> or
+  <code>Unknown</code>), and <code>reason</code> when <code>status</code> is <code>Unknown</code>.</li>
+<li>As with <code>pressure</code>, a value that could not be read is <code>null</code>, never <code>0</code>.</li>
+</ul>
+<p>A <code>/boot</code> entry with no size data used to compute 0% free and wrongly raise
+<code>boot_space_low</code>; that case now resolves <code>boot_space.status</code> to the existing
+<code>Not Available</code> value instead, and the <code>filesystems</code> entry for <code>/boot</code> raises
+<code>filesystem_unavailable</code> so the gap is still visible.</p>
+<p><code>comparison</code> is always present with at least <code>baseline_available</code>; on
+<code>adhoc</code>/<code>baseline</code> runs, or for a host with no matching baseline snapshot,
+it's <code>{"baseline_available": false}</code> and the rest of the comparison fields
+are absent.</p>
+<p>On a postcheck with a baseline, <code>comparison.baseline_captured_at</code> is its UTC
+capture time or <code>null</code> when the timestamp is missing or malformed;
+<code>baseline_age_hours</code> is its age rounded to one decimal place or <code>null</code> when
+unknown; <code>baseline_age_unknown</code> marks snapshots without a valid capture time;
+and <code>baseline_age_warning</code> marks ages over
+<code>linux_vitals_baseline_max_age_hours</code> (72 by default). The summary's
+<code>baseline_max_age_hours</code> reports that configured limit,
+<code>stale_baseline_count</code> counts baselines over a positive limit, and
+<code>unknown_baseline_age_count</code> counts baselines without a valid timestamp. An age
+warning appears in run output and in the dashboard; setting the limit to <code>0</code>
+disables warnings for dated baselines, while undated baselines remain explicitly
+unknown.</p>
+<h2 id="hosts-that-were-not-checked">Hosts that were not checked<a class="headerlink" href="#hosts-that-were-not-checked" title="Permanent link">&para;</a></h2>
+<p>A host that was unreachable, or that the play failed on before <code>vitals_scan</code>
+built its result, is <strong>not</strong> in <code>hosts</code>. It never produced any of the fields
+that array carries. It is named in the summary instead:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">"unreported_host_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<span class="nt">"missing_postcheck_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="nt">"unreported_hosts"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span><span class="nt">"inventory_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"db03"</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Unknown"</span><span class="p">,</span><span class="w"> </span><span class="nt">"reason"</span><span class="p">:</span><span class="w"> </span><span class="s2">"no health result was produced for this host; it was unreachable, or the play failed on it before vitals_scan built one"</span><span class="p">,</span><span class="w"> </span><span class="nt">"baseline_available"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="nt">"inventory_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"web07"</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Unknown"</span><span class="p">,</span><span class="w"> </span><span class="nt">"reason"</span><span class="p">:</span><span class="w"> </span><span class="s2">"no health result was produced for this host; it was unreachable, or the play failed on it before vitals_scan built one"</span><span class="p">,</span><span class="w"> </span><span class="nt">"baseline_available"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">}</span>
+<span class="p">]</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>inventory_name</code></td>
+<td>The host as the inventory names it. Nothing else about it was read, so there is no <code>hostname</code> or <code>ip_address</code> to give.</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>Always <code>Unknown</code>. The same word a check that could not run uses: nobody looked, which is neither pass nor fail.</td>
+</tr>
+<tr>
+<td><code>reason</code></td>
+<td>Why there is no result. Ansible reports an unreachable host and a host that failed mid-play the same way to the controller, so one reason names both.</td>
+</tr>
+<tr>
+<td><code>baseline_available</code></td>
+<td><code>postcheck</code> only: a baseline snapshot for this host exists under this <code>maintenance_id</code>, so it was scanned before the window and is silent after it. <code>false</code> outside <code>postcheck</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><code>status</code> is <code>Unknown</code> here and never appears in <code>hosts[].status</code>, which keeps
+its two values <code>Pass</code> and <code>Fail</code>. A consumer branching on those is unaffected;
+one that wants the whole targeted fleet reads <code>hosts</code> and <code>unreported_hosts</code>
+together. <code>servers_checked</code> still counts the hosts that produced a result, so
+<code>servers_checked + unreported_host_count</code> is what the play set out to scan.</p>
+<p><strong>The health score counts them.</strong> <code>health_score_pct</code> is the percentage of
+<em>targeted</em> hosts that pass with no unknown checks -- not the percentage of
+hosts that answered. Ten hosts baselined, patched and rebooted, three of which
+never come back, scores 70 %, not 100 %: the three hosts whose outcome is
+least known cannot raise the number by leaving the sum. <code>overall_status</code> is
+<code>FAIL</code> whenever <code>unreported_host_count</code> is above zero, for the same reason.</p>
+<p><strong>The gates count them.</strong> <code>linux_vitals_fail_on_status: any_fail</code> counts
+<code>failing_host_count + unreported_host_count</code>. <code>regression</code> counts
+<code>regressed_count + missing_postcheck_count</code> -- a host with no baseline cannot
+have regressed, and <code>any_fail</code> is the gate that catches it.</p>
+<p>Where to look: the dashboard has a <strong>Not checked</strong> tile and, above the host
+table, a panel naming each host; the Slack message has a <code>Not checked</code> counter
+and block; the generic webhook payload carries all three summary fields; the
+CSV export gets one row per host with <code>status</code> <code>Unknown</code>; and the Prometheus
+export has <code>linux_vitals_unreported_hosts</code>.</p>
+<p>A run where <em>every</em> host is unreachable produces no report at all. The role's
+rendering tasks are <code>run_once</code> and need one host left in the play to run on,
+and <code>ansible-playbook</code> exits non-zero. That is the one case the report cannot
+describe, because nothing is left to describe it from.</p>
+<h2 id="optional-prometheus-textfile-and-csv-exports">Optional Prometheus textfile and CSV exports<a class="headerlink" href="#optional-prometheus-textfile-and-csv-exports" title="Permanent link">&para;</a></h2>
+<p>Both exports use the current <code>linux_vitals_result_list</code> already assembled by
+<code>vitals_report</code>. They run once on the Ansible controller, do no discovery,
+and add no HTTP endpoint or additional host checks. The HTML and JSON outputs
+keep their existing formats. Enable either export independently:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">linux_vitals_metrics_output_path</span><span class="p">:</span><span class="w"> </span><span class="s">"/var/lib/node_exporter/textfile_collector/linux_vitals.prom"</span>
+<span class="nt">linux_vitals_csv_output_path</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">inventory_dir</span><span class="nv"> </span><span class="s">}}/reports/linux_vitals_report.csv"</span>
+</code></pre></div>
+<p>Both variables default to <code>""</code> (off). Use distinct paths for metrics, CSV,
+HTML and JSON, and distinct paths for concurrent runs. Resolved export paths
+that collide with each other or the HTML/JSON paths are rejected. The role
+creates parent directories with <code>linux_vitals_report_dir_mode</code> and writes
+files with <code>linux_vitals_report_file_mode</code>; defaults are <code>"0755"</code> and
+<code>"0644"</code>. Give the automation user write access and the chosen reader access.
+Exports overwrite their configured files on each run and are not archived or
+pruned by the HTML/JSON archive settings. Disabling or changing an export path
+does not delete its old file: remove obsolete exports explicitly.</p>
+<h3 id="prometheus-textfile-collector">Prometheus textfile collector<a class="headerlink" href="#prometheus-textfile-collector" title="Permanent link">&para;</a></h3>
+<p>The <code>.prom</code> file uses <a href="https://prometheus.io/docs/instrumenting/exposition_formats/">Prometheus text exposition format 0.0.4</a>,
+with HELP/TYPE lines and no sample timestamps; it is not full OpenMetrics.
+Configure an existing <a href="https://github.com/prometheus/node_exporter#textfile-collector">node_exporter textfile collector</a>
+on the controller to read the directory above, for example by adding
+<code>--collector.textfile.directory=/var/lib/node_exporter/textfile_collector</code>
+to its service command. This role does not install or configure node_exporter.
+A Prometheus configuration for node_exporter running on that same machine is:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">scrape_configs</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">job_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">linux_vitals_controller</span>
+<span class="w">    </span><span class="nt">static_configs</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">targets</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"localhost:9100"</span><span class="p p-Indicator">]</span>
+</code></pre></div>
+<p>If Prometheus runs elsewhere, replace <code>localhost</code> with the controller's
+reachable node_exporter address. The scrape target represents the controller;
+the <code>host</code> label identifies the checked host. Per-host metrics have labels
+<code>host</code>, <code>ip_address</code>, <code>os_family</code> and <code>phase</code>. Two results with the same
+<code>(hostname, ip_address, os_family)</code> are rejected when metrics are enabled,
+to avoid duplicate samples; CSV alone does not impose that identity check.</p>
+<table>
+<thead>
+<tr>
+<th>Gauge</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>linux_vitals_host_status</code></td>
+<td><code>1</code> only for <code>Pass</code> with zero unknown checks; otherwise <code>0</code>.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_unknown_checks</code></td>
+<td>Checks that could not run for this host.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_findings</code></td>
+<td>Current findings by <code>severity</code> (<code>info</code>, <code>warning</code>, <code>critical</code>) and <code>status</code> (<code>fail</code>, <code>unknown</code>), including zero-valued combinations. A gauge of what the current report holds, not a cumulative counter -- hence no <code>_total</code> suffix.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_ram_used_pct</code></td>
+<td>RAM used percentage; <code>NaN</code> when unavailable.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_reboot_required</code></td>
+<td><code>1</code> required, <code>0</code> not required, <code>NaN</code> for an explicit unknown reboot finding or null reboot result. An unsupported distro-specific detector still uses the existing kernel fallback; unsupported alone does not mean <code>NaN</code>.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_unreported_hosts</code></td>
+<td>Hosts this run targeted that produced no health result -- unreachable, or failed mid-play. They have no hostname, IP or OS family, so there is no per-host series for them; above zero means some hosts are described by nothing else in the file. Only the <code>phase</code> label is present.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_health_score_pct</code></td>
+<td>Percentage of <em>targeted</em> hosts that are <code>Pass</code> with zero unknown checks, rounded to one decimal; <code>0</code> for an empty fleet. Unreported hosts are in the denominator, so a host that dropped out lowers it. Only the <code>phase</code> label is present.</td>
+</tr>
+</tbody>
+</table>
+<p>For example, a healthy host and the fleet score might emit:</p>
+<div class="highlight"><pre><span></span><code># HELP linux_vitals_host_status 1 when the host passes and every check could run, otherwise 0.
+# TYPE linux_vitals_host_status gauge
+linux_vitals_host_status{host="web01",ip_address="192.0.2.11",os_family="Debian",phase="adhoc"} 1
+# HELP linux_vitals_health_score_pct Percentage of targeted hosts that pass with no unknown checks in this report.
+# TYPE linux_vitals_health_score_pct gauge
+linux_vitals_health_score_pct{phase="adhoc"} 100.0
+</code></pre></div>
+<p>These are run snapshots, not continuously refreshed host measurements.
+Prometheus scrape time does not establish when the scan ran. Monitor
+node_exporter's <code>node_textfile_mtime_seconds</code> for the file and alert on an age
+appropriate to your scan schedule. An old <code>.prom</code> file remains scrapeable if a
+run fails or metrics are disabled; remove it explicitly when retiring the
+export. Phase is a label, so a new run with another phase replaces the file's
+previous phase samples rather than preserving history in the file.</p>
+<h3 id="csv-fleet-table">CSV fleet table<a class="headerlink" href="#csv-fleet-table" title="Permanent link">&para;</a></h3>
+<p>The CSV has one header and one row per host, in this fixed 22-column order:</p>
+<div class="highlight"><pre><span></span><code>status,unknown_count,hostname,ip_address,os,os_family,platform_type,phase,ram_used_pct,load_per_cpu_5m,load_status,psi_some_max_pct,psi_status,swap_rate_per_sec,swap_status,kernel_status,reboot_required,reboot_detection_supported,boot_space_status,boot_free_pct,failed_login_count,change
+</code></pre></div>
+<p>Missing optional measurements are blank, not zero. Pressure status columns
+retain values such as <code>Unknown</code>, <code>Unsupported</code> and <code>Not sampled</code>.
+<code>psi_some_max_pct</code> is the largest CPU, memory or I/O <code>some</code> percentage.
+<code>kernel_status</code> is <code>Current</code> or <code>Outdated</code>; <code>reboot_required</code> is <code>Required</code>,
+<code>No</code> or <code>Unknown</code>, and <code>reboot_detection_supported</code> is <code>true</code> or <code>false</code>.
+<code>change</code> is blank outside <code>postcheck</code>; during <code>postcheck</code> it is <code>New</code>,
+<code>Regressed</code>, <code>Improved</code>, <code>Unchanged</code> according to the existing comparison, or
+<code>Missing</code> for a host that produced no result.</p>
+<p>A host the play targeted that produced no result gets a row too, after the
+rest (<a href="https://github.com/sameeralam3127/linux-vitals/issues/147">#147</a>): a
+fleet table that drops it is the bug. Its <code>status</code> is <code>Unknown</code>, <code>hostname</code>
+holds the inventory name -- the only identity available for a host nobody
+reached -- <code>reboot_required</code> is <code>Unknown</code>, and every measured column is blank,
+because nothing was measured.</p>
+<p>Every cell is double-quoted and embedded quotes are doubled, so commas,
+quotes and line breaks in text remain within one cell. Text starting with
+<code>=</code>, <code>+</code>, <code>-</code>, <code>@</code>, tab, carriage return or newline receives a leading
+apostrophe to prevent spreadsheet formula interpretation. This protection
+intentionally changes those text cells and is not reversible without knowing
+the original value. Use the JSON report when exact original strings are
+needed. Numeric values do not receive the prefix. Use a CSV parser rather
+than splitting on commas or lines.</p>
+<h2 id="self-healing-outcomes">Self-healing outcomes<a class="headerlink" href="#self-healing-outcomes" title="Permanent link">&para;</a></h2>
+<p>When <code>vitals_heal</code> is enabled, each restart it attempts is one entry in
+<code>self_healing.healing_results</code>. A restart is not judged from one look:
+each unit is polled until it is active, failed or inactive, and a unit that
+came up must still be active, on the same run, after
+<code>linux_vitals_heal_stability_seconds</code> (see
+<a href="../configuration-reference/#self-healing">configuration-reference.md</a>). A
+<code>Type=oneshot</code> unit is the exception: it is inactive once it has run, so it is
+judged on <code>Result=</code> instead. Each restart is also waited on for at most
+<code>linux_vitals_heal_restart_timeout</code>, so one unit that never finishes starting
+cannot hold the run open
+(<a href="../configuration-reference/#the-wait-self-healing-can-add-to-a-run">the wait self-healing can add</a>).</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"service"</span><span class="p">:</span><span class="w"> </span><span class="s2">"app.service"</span><span class="p">,</span><span class="w"> </span><span class="nt">"result"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Failed to Fix"</span><span class="p">,</span><span class="w"> </span><span class="nt">"outcome"</span><span class="p">:</span><span class="w"> </span><span class="s2">"still_failed"</span><span class="p">,</span><span class="w"> </span><span class="nt">"reason"</span><span class="p">:</span><span class="w"> </span><span class="s2">"failed"</span><span class="p">,</span><span class="w"> </span><span class="nt">"detail"</span><span class="p">:</span><span class="w"> </span><span class="s2">"it came up, then failed within 5 s (result: exit-code)"</span><span class="p">}</span>
+</code></pre></div>
+<p><code>result</code> has the same three values it always had, so code that reads only
+<code>result</code> still reads every entry correctly: only a verified fix is <code>Fixed</code>.
+<code>outcome</code> says which of three states the attempt ended in, and <code>reason</code> why:</p>
+<table>
+<thead>
+<tr>
+<th><code>result</code></th>
+<th><code>outcome</code></th>
+<th><code>reason</code></th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Fixed</code></td>
+<td><code>fixed</code></td>
+<td><code>stayed_active</code></td>
+<td>Active after the restart and still on the same run after the stability window</td>
+</tr>
+<tr>
+<td><code>Fixed</code></td>
+<td><code>fixed</code></td>
+<td><code>ran_successfully</code></td>
+<td>A <code>Type=oneshot</code> unit without <code>RemainAfterExit=yes</code> that ended <code>inactive</code> with <code>Result=success</code>: it ran to completion. Such a unit is inactive when it succeeds, so there is no stability window to apply</td>
+</tr>
+<tr>
+<td><code>Failed to Fix</code></td>
+<td><code>still_failed</code></td>
+<td><code>failed</code></td>
+<td>Failed again: at once, within the stability window, or because its start job failed and the restart command reported it (<code>detail</code> then says so)</td>
+</tr>
+<tr>
+<td><code>Failed to Fix</code></td>
+<td><code>still_failed</code></td>
+<td><code>restarted_during_check</code></td>
+<td>Active at both looks, but systemd restarted it in between: it crashed and its <code>Restart=</code> policy brought it back</td>
+</tr>
+<tr>
+<td><code>Manual Intervention Required</code></td>
+<td><code>still_failed</code></td>
+<td><code>restart_error</code></td>
+<td>The restart command failed without leaving a failed unit behind -- the unit was not found, or its state could not be read. <code>detail</code> carries the error</td>
+</tr>
+<tr>
+<td><code>Manual Intervention Required</code></td>
+<td><code>still_failed</code></td>
+<td><code>inactive</code></td>
+<td>It is not running after the restart, but did not fail either -- a long-running unit whose process exited, or a oneshot that did not end in <code>Result=success</code></td>
+</tr>
+<tr>
+<td><code>Manual Intervention Required</code></td>
+<td><code>unknown</code></td>
+<td><code>not_settled</code></td>
+<td>Still activating, deactivating or reloading when the settle budget ran out</td>
+</tr>
+<tr>
+<td><code>Manual Intervention Required</code></td>
+<td><code>unknown</code></td>
+<td><code>check_failed</code></td>
+<td>Its state could not be read after the restart</td>
+</tr>
+<tr>
+<td><code>Manual Intervention Required</code></td>
+<td><code>unknown</code></td>
+<td><code>restart_timeout</code></td>
+<td>The restart did not return within <code>linux_vitals_heal_restart_timeout</code>, so the role stopped waiting. systemd was left running the start job, so nobody knows how it ended</td>
+</tr>
+</tbody>
+</table>
+<p><code>unknown</code> means the check could not complete, so nobody knows whether the
+restart worked. It is never reported as <code>Fixed</code>, and its
+<code>service_manual_followup</code> finding has <code>status: unknown</code> with <code>detail</code> as its
+<code>reason</code>. <code>detail</code> is a sentence for a human and may be reworded in any
+release; join on <code>reason</code>. An entry written before 2.2.0 has only <code>service</code>
+and <code>result</code>.</p>
+<p><code>result</code> and <code>outcome</code> keep the three values each that they have always had.
+<code>reason</code> can gain a value in a minor release -- <code>ran_successfully</code> and
+<code>restart_timeout</code> arrived that way -- always inside one of those existing
+<code>outcome</code> values, so a consumer that joins on a <code>reason</code> it does not know
+still reads the entry correctly from <code>result</code> and <code>outcome</code>.</p>
+<p><code>auto_fixed_count</code> and <code>services_healed</code> count <code>Fixed</code> entries only.</p>
+<h3 id="units-self-healing-did-not-attempt">Units self-healing did not attempt<a class="headerlink" href="#units-self-healing-did-not-attempt" title="Permanent link">&para;</a></h3>
+<p><code>self_healing.skipped_by_policy</code> lists the units that were failed and enabled
+at boot -- so a restart would otherwise have been attempted -- but that a
+guardrail ruled out
+(<a href="https://github.com/sameeralam3127/linux-vitals/issues/148">#148</a>). They have
+no <code>healing_results</code> entry, because nothing was attempted and there is no
+outcome to report.</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"service"</span><span class="p">:</span><span class="w"> </span><span class="s2">"postgresql.service"</span><span class="p">,</span><span class="w"> </span><span class="nt">"reason"</span><span class="p">:</span><span class="w"> </span><span class="s2">"excluded"</span><span class="p">,</span><span class="w"> </span><span class="nt">"detail"</span><span class="p">:</span><span class="w"> </span><span class="s2">"it matches linux_vitals_heal_exclude_services"</span><span class="p">}</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th><code>reason</code></th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>excluded</code></td>
+<td>It matches <code>linux_vitals_heal_exclude_services</code></td>
+</tr>
+<tr>
+<td><code>not_included</code></td>
+<td>It matches nothing in <code>linux_vitals_heal_include_services</code></td>
+</tr>
+<tr>
+<td><code>outside_window</code></td>
+<td>The managed host's clock was outside <code>linux_vitals_heal_window_start</code>-<code>linux_vitals_heal_window_end</code>. Decided per host, so every in-scope unit on it is skipped</td>
+</tr>
+<tr>
+<td><code>window_unknown</code></td>
+<td>A window is configured but the host's clock could not be read, so the host was left alone</td>
+</tr>
+<tr>
+<td><code>over_max_restarts</code></td>
+<td>More units were in scope than <code>linux_vitals_heal_max_restarts</code> allows, so none was restarted -- not the first N</td>
+</tr>
+</tbody>
+</table>
+<p>This is what tells "self-healing tried and could not" from "self-healing never
+tried", which the absence of a <code>healing_results</code> entry cannot. <code>detail</code> is a
+sentence for a human and may be reworded in any release; join on <code>reason</code>.
+The field is always present from schema 2.3 and is an empty list on a run that
+set no policy. A skipped unit keeps whatever findings the scan raised for it --
+a guardrail suppresses the restart, not the report, so it is still in
+<code>failed_units</code> and still fails its required-service check if it is one.</p>
+<h2 id="failed-units">Failed units<a class="headerlink" href="#failed-units" title="Permanent link">&para;</a></h2>
+<p><code>failed_units.units</code> lists every systemd unit <code>service_facts</code> reports as
+failed, not just the required services this collection names by default
+(<a href="https://github.com/sameeralam3127/linux-vitals/issues/32">#32</a>). Units
+that are disabled, masked, static, or missing a unit file are excluded --
+those are intentionally not running, so they would otherwise make the count
+"every stopped unit on the host" rather than something operational.</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"payments-api.service"</span><span class="p">,</span><span class="w"> </span><span class="nt">"enabled"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">}</span>
+</code></pre></div>
+<p><code>enabled</code> is <code>true</code> only for a unit <code>service_facts</code> could affirmatively
+confirm is enabled, enabled at runtime, or indirectly enabled. A unit that
+crashed into systemd's <code>failed</code> state can lose its own unit-file
+enabled/disabled information in <code>service_facts</code> -- that is still listed in
+<code>failed_units.units</code> and counted in <code>failed_units.count</code>, but with
+<code>enabled: false</code>, since it could not be confirmed. The <code>failed_units_present</code>
+finding fires on the count of entries with <code>enabled: true</code>, so a fleet of
+disabled-but-stopped units never drowns out the ones worth paging on.</p>
+<h2 id="findings">Findings<a class="headerlink" href="#findings" title="Permanent link">&para;</a></h2>
+<p>What to <em>do</em> about each of these is in the <a href="../runbook/">Operator Runbook</a>.</p>
+<p>Every finding is an object with a stable <code>id</code>, a human <code>message</code>, a
+<code>severity</code>, a <code>status</code>, and a <code>references</code> list:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"reboot_required"</span><span class="p">,</span><span class="w"> </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"System reboot is required"</span><span class="p">,</span><span class="w"> </span><span class="nt">"severity"</span><span class="p">:</span><span class="w"> </span><span class="s2">"warning"</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fail"</span><span class="p">,</span><span class="w"> </span><span class="nt">"references"</span><span class="p">:</span><span class="w"> </span><span class="p">[]}</span>
+</code></pre></div>
+<p>The <code>id</code> is the durable one. It is what severity is keyed on and what an
+external system should join against -- <code>message</code> wording can change in any
+release without that being a breaking change.</p>
+<p><code>references</code> (<a href="https://github.com/sameeralam3127/linux-vitals/issues/43">#43</a>)
+names the exact external control identifiers this finding maps to, such as a
+CIS or STIG rule number, for example <code>["CIS-DIL-&lt;section&gt;"]</code>. It is populated
+only where a mapping is exact; most findings carry an empty list, and that is
+the correct, intended outcome, not a gap -- an approximate control number is
+worse than none on something an audit might quote. No mapping is published
+with this release; the field exists so a consumer can join on it once one is.</p>
+<p>A finding that can occur more than once on a host also carries <code>subject</code>: the
+unit for the self-healing finding, the path or <code>host:port</code> for certificate
+findings. An id alone is therefore not unique within a host -- join on
+<code>(id, subject)</code>, treating a missing <code>subject</code> as empty. That pair is what the
+baseline/postcheck comparison diffs on, so a service that newly fails while
+another was already failing is reported as new.</p>
+<h3 id="status-when-a-check-could-not-run">Status: when a check could not run<a class="headerlink" href="#status-when-a-check-could-not-run" title="Permanent link">&para;</a></h3>
+<p>A finding's <code>status</code> says which of two things it records:</p>
+<table>
+<thead>
+<tr>
+<th><code>status</code></th>
+<th>Means</th>
+<th>Extra field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fail</code></td>
+<td>The check ran and found something wrong</td>
+<td>--</td>
+</tr>
+<tr>
+<td><code>unknown</code></td>
+<td>The check could not run, so nothing is known either way</td>
+<td><code>reason</code>: why, e.g. <code>reading /var/log/btmp was denied; this check needs become</code></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"failed_logins"</span><span class="p">,</span><span class="w"> </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Failed login attempts could not be inspected"</span><span class="p">,</span><span class="w"> </span><span class="nt">"severity"</span><span class="p">:</span><span class="w"> </span><span class="s2">"info"</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"unknown"</span><span class="p">,</span><span class="w"> </span><span class="nt">"reason"</span><span class="p">:</span><span class="w"> </span><span class="s2">"reading /var/log/btmp was denied; this check needs become"</span><span class="p">}</span>
+</code></pre></div>
+<p>A check that ran and found nothing raises no finding at all, so there is no
+<code>pass</code> status. A finding without a <code>status</code> -- from a snapshot written
+before 2.2.0 -- means <code>fail</code>.</p>
+<p>An <code>unknown</code> finding is classified and counted like any other, so under the
+default <code>linux_vitals_fail_on_severity</code> it fails the host: a host nobody
+could fully check is not reported as clean. Each host's <code>unknown_count</code> says
+how many of its checks could not run, and the summary's <code>unknown_host_count</code>
+how many hosts had at least one. Those hosts never count towards the health
+score, even when a raised threshold lets them pass. A host that produced no
+result at all is a separate case --
+see <a href="#hosts-that-were-not-checked">Hosts that were not checked</a>.</p>
+<h3 id="severity">Severity<a class="headerlink" href="#severity" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Severity</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>critical</code></td>
+<td>Something is broken now, or you are blind to it</td>
+</tr>
+<tr>
+<td><code>warning</code></td>
+<td>Something will break, or a control you rely on is off</td>
+</tr>
+<tr>
+<td><code>info</code></td>
+<td>Worth seeing, too noisy to page on</td>
+</tr>
+</tbody>
+</table>
+<p>A host's <code>severity</code> is the highest severity among its findings, or <code>none</code>
+when it has none. <code>severity_counts</code> breaks the same findings down by level,
+and the report <code>summary</code> carries <code>hosts_by_severity</code> (each host counted once,
+at its highest level, so the numbers partition the fleet) and
+<code>findings_by_severity</code> (every finding counted).</p>
+<h3 id="what-each-finding-means-and-how-it-is-classified">What each finding means, and how it is classified<a class="headerlink" href="#what-each-finding-means-and-how-it-is-classified" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>id</th>
+<th>Severity</th>
+<th>Fires when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ram_critical</code></td>
+<td>critical</td>
+<td>RAM usage at or above <code>linux_vitals_ram_critical_threshold</code></td>
+</tr>
+<tr>
+<td><code>journald_inactive</code></td>
+<td>critical</td>
+<td><code>systemd-journald</code> is not running -- the host's own logging is down</td>
+</tr>
+<tr>
+<td><code>service_manual_followup</code></td>
+<td>critical</td>
+<td>A self-healing attempt did not end in <code>Fixed</code>. <code>unknown</code> when the restart could not be verified -- see <a href="#self-healing-outcomes">Self-healing outcomes</a></td>
+</tr>
+<tr>
+<td><code>sssd_inactive</code></td>
+<td>warning</td>
+<td><code>sssd</code> is not running</td>
+</tr>
+<tr>
+<td><code>time_sync_absent</code></td>
+<td>warning</td>
+<td>No <code>chronyd</code>/<code>ntp</code> service is installed</td>
+</tr>
+<tr>
+<td><code>time_sync_inactive</code></td>
+<td>warning</td>
+<td>The resolved time-sync service is not running</td>
+</tr>
+<tr>
+<td><code>reboot_required</code></td>
+<td>warning</td>
+<td>Per-distro reboot detection fired -- see <a href="../kernel-reboot-detection/">kernel-reboot-detection.md</a></td>
+</tr>
+<tr>
+<td><code>kernel_not_latest</code></td>
+<td>warning</td>
+<td>The running kernel is not the latest installed one. <code>unknown</code> when the latest-kernel probe produced no answer (<code>/lib/modules</code> unreadable or empty); then no reboot is inferred from the comparison either (#150)</td>
+</tr>
+<tr>
+<td><code>bootloader_mismatch</code></td>
+<td>warning</td>
+<td>The default boot entry does not select the latest installed kernel. <code>unknown</code> when the boot environment is present but unreadable (e.g. no privileges to read it), with the tools' stderr as the reason; nothing on a host with no boot configuration at all (#150)</td>
+</tr>
+<tr>
+<td><code>boot_space_low</code></td>
+<td>warning</td>
+<td>Boot partition free space below <code>linux_vitals_boot_warning_threshold</code></td>
+</tr>
+<tr>
+<td><code>filesystem_space_low</code></td>
+<td>warning or critical</td>
+<td>One per in-scope mount (<code>subject</code>: the mount path) whose used space is at or above <code>linux_vitals_disk_warning_threshold</code> / <code>_critical_threshold</code></td>
+</tr>
+<tr>
+<td><code>filesystem_inodes_low</code></td>
+<td>warning or critical</td>
+<td>One per in-scope mount (<code>subject</code>: the mount path) whose used inodes are at or above <code>linux_vitals_disk_inode_warning_threshold</code> / <code>_critical_threshold</code></td>
+</tr>
+<tr>
+<td><code>filesystem_read_only</code></td>
+<td>critical</td>
+<td>One per in-scope mount (<code>subject</code>: the mount path) that is mounted read-only and not listed in <code>linux_vitals_disk_expected_readonly_mounts</code></td>
+</tr>
+<tr>
+<td><code>filesystem_unavailable</code></td>
+<td>warning</td>
+<td>One per in-scope mount (<code>subject</code>: the mount path) whose capacity could not be read; <code>status: unknown</code> with <code>reason</code></td>
+</tr>
+<tr>
+<td><code>filesystem_probe_degraded</code></td>
+<td>warning</td>
+<td>Host-level, no <code>subject</code>, fires at most once: one or more mount entries returned unreadable facts; <code>status: unknown</code> with <code>reason</code></td>
+</tr>
+<tr>
+<td><code>kernel_install_failures</code></td>
+<td>warning</td>
+<td>Kernel/bootloader failures in the audit log window</td>
+</tr>
+<tr>
+<td><code>selinux_disabled</code></td>
+<td>warning</td>
+<td>SELinux disabled/unavailable on a RedHat-family host. <code>unknown</code> when <code>getenforce</code> is missing or failed to report a mode (#150)</td>
+</tr>
+<tr>
+<td><code>apparmor_disabled</code></td>
+<td>warning</td>
+<td>AppArmor is disabled on a Debian-family host. <code>unknown</code>, with a <code>reason</code>, when <code>aa-status</code> is not installed or could not read AppArmor's state; <code>apparmor_status</code> is then <code>not-installed</code> or <code>unknown</code></td>
+</tr>
+<tr>
+<td><code>firewall_inactive</code></td>
+<td>critical</td>
+<td>No active firewall was detected (<code>firewalld</code>, <code>ufw</code>, or a non-empty <code>nft</code>/<code>iptables</code> ruleset). <code>unknown</code> when a firewall tool was present but could not be asked, e.g. a permission error</td>
+</tr>
+<tr>
+<td><code>ssh_permit_root_login_insecure</code></td>
+<td>warning</td>
+<td><code>sshd -T</code> reports <code>PermitRootLogin</code> is not <code>no</code>/<code>prohibit-password</code>/<code>without-password</code>. <code>unknown</code> when the effective config could not be read</td>
+</tr>
+<tr>
+<td><code>ssh_password_authentication_enabled</code></td>
+<td>warning</td>
+<td><code>sshd -T</code> reports <code>PasswordAuthentication yes</code>. A shop may run this intentionally -- see <a href="https://github.com/sameeralam3127/linux-vitals/issues/8">#8</a></td>
+</tr>
+<tr>
+<td><code>ssh_permit_empty_passwords_enabled</code></td>
+<td>critical</td>
+<td><code>sshd -T</code> reports <code>PermitEmptyPasswords yes</code></td>
+</tr>
+<tr>
+<td><code>kernel_tainted</code></td>
+<td>warning</td>
+<td><code>/proc/sys/kernel/tainted</code> is non-zero; the message decodes the common taint bits</td>
+</tr>
+<tr>
+<td><code>reboot_blocking_deleted_libs</code></td>
+<td>warning</td>
+<td>A process is still holding a deleted shared library open (<code>lsof +L1</code>-style). <code>unknown</code> when <code>lsof</code> is not installed</td>
+</tr>
+<tr>
+<td><code>cpu_load_high</code></td>
+<td>warning or critical</td>
+<td>5-minute load average per online CPU at or above <code>linux_vitals_load_warning_threshold</code> (warning) or <code>linux_vitals_load_critical_threshold</code> (critical). <code>unknown</code> when the load or CPU count could not be read</td>
+</tr>
+<tr>
+<td><code>pressure_stall_high</code></td>
+<td>warning or critical</td>
+<td>One per resource (<code>subject</code>: <code>cpu</code>, <code>memory</code> or <code>io</code>) whose PSI <code>some avg60</code> is at or above <code>linux_vitals_psi_warning_threshold</code> / <code>linux_vitals_psi_critical_threshold</code>. Nothing on a kernel without PSI; <code>unknown</code> when the probe could not run</td>
+</tr>
+<tr>
+<td><code>swap_paging_high</code></td>
+<td>warning or critical</td>
+<td>Pages swapped in plus out per second, over <code>linux_vitals_swap_sample_seconds</code>, at or above <code>linux_vitals_swap_rate_warning_threshold</code> / <code>linux_vitals_swap_rate_critical_threshold</code>. <code>unknown</code> when the counters could not be read</td>
+</tr>
+<tr>
+<td><code>required_service_inactive</code></td>
+<td>warning</td>
+<td>A unit named in <code>linux_vitals_required_services</code> is not running (<code>subject</code>: the unit name) -- additive to <code>sssd_inactive</code>/<code>time_sync_inactive</code>, not a replacement for them</td>
+</tr>
+<tr>
+<td><code>failed_units_present</code></td>
+<td>warning</td>
+<td>At least one unit <code>failed_units.units</code> could confirm is enabled is in systemd's failed state -- see <a href="#failed-units">Failed units</a></td>
+</tr>
+<tr>
+<td><code>log_errors</code></td>
+<td>info</td>
+<td>The journal has entries at priority <code>linux_vitals_log_priority</code> (default <code>err</code>) or worse in the log window</td>
+</tr>
+<tr>
+<td><code>failed_logins</code></td>
+<td>info</td>
+<td>Recent failed login attempts were detected. <code>unknown</code>, with a <code>reason</code>, when the check could not run: <code>lastb</code> not installed, <code>/var/log/btmp</code> absent, <code>/var/log/btmp</code> unreadable (a run without <code>become</code>), or <code>lastb</code> failing. <code>last_failed_login</code> then reads <code>Not checked: &lt;reason&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<p>The three saturation findings (<a href="https://github.com/sameeralam3127/linux-vitals/issues/34">#34</a>) also carry their own severity,
+from the threshold the value crossed. The map entry for each (<code>warning</code>) is
+only what an <code>unknown</code> one gets, and <code>linux_vitals_finding_severity_overrides</code>
+still overrides both. <code>filesystem_space_low</code> and <code>filesystem_inodes_low</code>
+(<a href="https://github.com/sameeralam3127/linux-vitals/issues/30">#30</a>) work the
+same way: their severity map entry is only what the <code>unknown</code> case gets, and
+the warning/critical case comes from whichever threshold the mount's usage
+crossed.</p>
+<p>Certificate findings, from the opt-in <code>vitals_certs</code> role. Their severity is
+computed rather than looked up, because it depends on the certificate rather
+than on the finding type:</p>
+<table>
+<thead>
+<tr>
+<th>id</th>
+<th>Severity</th>
+<th>Fires when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cert_expired</code></td>
+<td>critical</td>
+<td>A certificate's <code>notAfter</code> is in the past</td>
+</tr>
+<tr>
+<td><code>cert_expiring</code></td>
+<td>critical / warning</td>
+<td>Days remaining at or below <code>linux_vitals_cert_critical_days</code> / <code>..._warning_days</code></td>
+</tr>
+<tr>
+<td><code>cert_weak_signature</code></td>
+<td>warning</td>
+<td>The signature algorithm matches <code>linux_vitals_cert_weak_signature_algorithms</code></td>
+</tr>
+<tr>
+<td><code>cert_self_signed</code></td>
+<td>warning</td>
+<td>A <strong>served</strong> certificate is self-signed (self-signed files on disk are not flagged; CA roots are self-signed by definition)</td>
+</tr>
+<tr>
+<td><code>cert_weak_tls_version</code></td>
+<td>warning</td>
+<td>An endpoint negotiated below <code>linux_vitals_cert_minimum_tls_version</code></td>
+</tr>
+<tr>
+<td><code>cert_served_not_on_disk</code></td>
+<td>warning</td>
+<td>The served certificate's fingerprint matches nothing on disk -- typically a service that was never reloaded after renewal</td>
+</tr>
+<tr>
+<td><code>cert_endpoint_unreachable</code></td>
+<td>warning</td>
+<td>An endpoint could not be reached or did not complete a handshake</td>
+</tr>
+<tr>
+<td><code>cert_scan_unavailable</code></td>
+<td>info</td>
+<td>No <code>openssl</code> binary on the host, so nothing could be parsed</td>
+</tr>
+</tbody>
+</table>
+<p>A host that ran <code>vitals_certs</code> also carries a <code>certificates</code> object
+(<code>certificates_found</code>, <code>endpoints_checked</code>, <code>expired</code>, <code>soonest_expiry_days</code>,
+<code>openssl_available</code>, <code>scanned_paths</code>). It is <strong>omitted entirely</strong> when the role
+did not run, so a consumer can tell "no certificate scan" from "scanned, found
+nothing".</p>
+<p><code>log_errors</code> and <code>failed_logins</code> are <code>info</code> because both occur on healthy
+hosts as a matter of course; they are counts worth seeing, not events worth
+paging on.</p>
+<p>The counts behind <code>log_errors</code> and <code>kernel_install_failures</code>
+(<code>logs.error_count</code> and <code>kernel.install_failures</code> in the JSON) stop at
+<code>linux_vitals_log_max_lines</code> (default <code>2000</code>): each journal scan returns at
+most that many lines, the newest ones, so a count equal to the cap means at
+least that many. Each excerpt is the first five of those lines, oldest first.</p>
+<p><code>kernel_install_failures</code> does not count Ansible's own module-invocation log
+lines -- the <code>ansible-&lt;module&gt; Invoked with &lt;args&gt;</code> entry every module writes
+to the target journal as it starts, this collection's probes included
+(<a href="https://github.com/sameeralam3127/linux-vitals/issues/133">#133</a>). Such a
+line records a module starting, never a failure, and two of the scan's own
+probes put text in their arguments that the pattern matches, so counting them
+grew the finding by one per run per probe on every host whose journal receives
+them. Everything a kernel install, dracut, initramfs or bootloader tool logs
+is still counted.</p>
+<h3 id="retuning-severity-and-what-makes-a-host-fail">Retuning severity, and what makes a host fail<a class="headerlink" href="#retuning-severity-and-what-makes-a-host-fail" title="Permanent link">&para;</a></h3>
+<p>Severity is a judgement about your estimate, so it is configurable. Override
+individual findings rather than replacing the whole map -- a replaced map
+means findings added in a later release have no entry and fall back to
+<code>warning</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">linux_vitals_finding_severity_overrides</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">apparmor_disabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">info</span><span class="w">       </span><span class="c1"># we do not run AppArmor</span>
+<span class="w">  </span><span class="nt">reboot_required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">critical</span><span class="w">     </span><span class="c1"># our change window is tight</span>
+</code></pre></div>
+<p><code>final_status</code> is <code>Fail</code> when a host has at least one finding at or above
+<code>linux_vitals_fail_on_severity</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">linux_vitals_fail_on_severity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">warning</span>
+</code></pre></div>
+<p>The default is <code>info</code>, which means <strong>any</strong> finding fails the host -- the
+behaviour of every release before severity existed. Raising it is what turns
+severity into triage: the host still reports every finding, and its
+<code>severity</code> still reflects the worst of them, but only findings at or above
+the threshold count against it. Because <code>final_status</code> drives the fleet
+health score, raising the threshold raises the score -- except for hosts
+with an unknown check, which never count as healthy.</p>
+<p>An unrecognised value falls back to failing on anything, so a typo in
+<code>group_vars</code> cannot silently pass a broken fleet.</p>
+<h2 id="the-slack-message">The Slack message<a class="headerlink" href="#the-slack-message" title="Permanent link">&para;</a></h2>
+<p>Sent as <a href="https://api.slack.com/block-kit">Block Kit</a> whenever a Slack webhook
+URL resolves. The shape, top to bottom:</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Preview line</td>
+<td>One short line above the card: <code>LinuxVitals: FAIL -- 3 host(s) checked, 1 failing host, 0 auto-fixed</code></td>
+</tr>
+<tr>
+<td>Colour bar</td>
+<td>Green when everything passed, amber when the worst host severity is <code>warning</code>, red when any host fails or has a critical-severity finding</td>
+</tr>
+<tr>
+<td>Header</td>
+<td><code>linux_vitals_slack_message_header</code> (default <code>LinuxVitals Health Check</code>)</td>
+</tr>
+<tr>
+<td>Verdict</td>
+<td><code>PASS</code>/<code>FAIL</code> with an emoji, then the one-line snippet</td>
+</tr>
+<tr>
+<td>Not checked</td>
+<td>Only when a targeted host produced no result: the count and every host by inventory name, above everything else in the card</td>
+</tr>
+<tr>
+<td>Counters</td>
+<td>Servers checked, auto-fixed, failing hosts, health score, and <em>not checked</em> when it is above zero -- laid out in two columns</td>
+</tr>
+<tr>
+<td>Findings roll-up</td>
+<td>Counts by severity, for findings and for hosts</td>
+</tr>
+<tr>
+<td>Needs attention first</td>
+<td>Up to 5 critical hosts, each with up to 3 of its critical findings</td>
+</tr>
+<tr>
+<td>Host breakdown</td>
+<td>A fixed-width table: host, status, severity, kernel, bootloader, reboot, <code>/boot</code>, failed logins</td>
+</tr>
+<tr>
+<td><code>+ N more</code></td>
+<td>Shown whenever the host cap applied</td>
+</tr>
+<tr>
+<td>Footer</td>
+<td><code>LinuxVitals · N host(s) scanned</code>, plus <code>linux_vitals_slack_message_footer</code> if set</td>
+</tr>
+</tbody>
+</table>
+<p>The breakdown is a table in a code block:</p>
+<div class="highlight"><pre><span></span><code>HOST          STATUS  SEV   KERNEL         BOOTLDR  REBOOT  /BOOT    LOGINS
+------------  ------  ----  -------------  -------  ------  -------  ------
+web-01        Fail    CRIT  6.8.0-generic  latest   yes     Low      0
+db-04         Pass    WARN  6.8.0-generic  latest   no      Healthy  2
+</code></pre></div>
+<p>Slack has no table primitive, so a code block is the only way to get columns
+that line up. It is also one block rather than one per host, which is what
+keeps a large fleet inside the 50-block limit. <code>BOOTLDR</code> collapses the
+bootloader state to <code>latest</code>, <code>NOT latest</code>, <code>unresolved</code>, or <code>n/a</code>; the full
+detail is in the HTML dashboard and the JSON report.</p>
+<p><strong>Why the preview line is short.</strong> Slack renders the top-level <code>text</code> field
+<em>above</em> the attachment -- it is only a silent fallback when <code>blocks</code> sit at the
+top level, which they do not here because the colour bar needs an attachment.
+Putting the full plain-text summary there printed the entire old-style message
+above the new card. The preview is also what the mobile push shows, which is
+why it leads with the verdict.</p>
+<p>The verdict word is <code>summary.overall_status</code>, which <code>render.yml</code> derives once
+for every consumer, so this message, the plain-text one, the generic webhook
+and the JSON report can never disagree. It is <code>FAIL</code> when any host failed or
+any targeted host produced no result. Severity only chooses the colour.</p>
+<p><strong>Ordering and the cap.</strong> Hosts are sorted worst-first -- critical, warning,
+info, then everything else -- and only the first <code>linux_vitals_slack_max_hosts</code>
+(default 10) are rendered. The cap therefore drops the hosts with nothing
+wrong. This is not cosmetic: Slack rejects a message over 50 blocks or 40,000
+characters, and it rejects it with a bare HTTP 400 that names no cause, which
+<code>no_log</code> then makes harder to diagnose. The cap is clamped to 30 at render
+time regardless of what the variable is set to.</p>
+<p><strong>The plain-text message still exists.</strong> <code>slack_message.txt.j2</code> is unchanged
+and is still what the generic webhook's <code>message</code> field carries. It is no
+longer sent to Slack, because Slack would render it above the card, and the
+email has its own templates (below).</p>
+<h2 id="email">Email<a class="headerlink" href="#email" title="Permanent link">&para;</a></h2>
+<p>The email has templates of its own
+(<a href="https://github.com/sameeralam3127/linux-vitals/issues/145">#145</a>):
+<code>email_message.html.j2</code>, an inline-styled HTML body that is the default, and
+<code>email_message.txt.j2</code>, the same content as plain text for
+<code>linux_vitals_email_format: text</code>. Top to bottom:</p>
+<ol>
+<li>the verdict and the counts, once;</li>
+<li><strong>Not checked</strong> -- targeted hosts that produced no result, with the reason;</li>
+<li><strong>Needs attention</strong> -- every host that failed, has a critical or warning
+   finding, or has a check that could not run. Worst first, as in Slack, and
+   each with the findings that put it there: severity and message, and for a
+   check that could not run, the reason;</li>
+<li><strong>Since the baseline</strong>, on a postcheck -- hosts that regressed (with their
+   new findings), improved (with their resolved findings), or had no baseline;</li>
+<li><strong>All hosts</strong> -- inventory name, address, status, severity, kernel and
+   reboot, worst first. Left out when
+   <code>linux_vitals_slack_include_host_breakdown</code> is <code>false</code>.</li>
+</ol>
+<p>The HTML uses no <code>&lt;style&gt;</code> block and no <code>&lt;script&gt;</code>: several mail clients strip
+the first and none run the second. Every value from a host is escaped.</p>
+<p>The subject carries the result, so an inbox can tell PASS from FAIL and a
+baseline from a postcheck:</p>
+<div class="highlight"><pre><span></span><code>[LinuxVitals] FAIL · 7 hosts · 2 failing · 1 critical · postcheck lab-2026-10-16
+</code></pre></div>
+<p><code>linux_vitals_email_subject</code> replaces it when set.</p>
+<p>The HTML dashboard is attached by default
+(<code>linux_vitals_email_attach_report: true</code>), as the file at
+<code>linux_vitals_output_path</code>. It is not attached when that file does not exist
+or when <code>linux_vitals_slack_include_host_breakdown</code> is <code>false</code>; the body then
+names the dashboard's path on the controller instead. <code>community.general.mail</code>
+sends the attachment as <code>application/octet-stream</code>; mail clients open it by
+its <code>.html</code> name.</p>
+<h2 id="generic-webhook-payload">Generic webhook payload<a class="headerlink" href="#generic-webhook-payload" title="Permanent link">&para;</a></h2>
+<p>Sent as a JSON POST body when <code>linux_vitals_generic_webhook_enabled: true</code>
+and a URL resolves. <code>hosts</code> is a deliberate per-host subset of the JSON
+report, not a mirror of it; a host that produced no result has no fields to
+subset, so it is named in <code>summary.unreported_hosts</code> instead:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"summary"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"header"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"overall_status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"FAIL"</span><span class="p">,</span><span class="w"> </span><span class="nt">"servers_checked"</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="nt">"auto_fixed_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"critical_error_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"failing_host_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"unknown_host_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"unreported_host_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"missing_postcheck_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"unreported_hosts"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"inventory_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"db03"</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Unknown"</span><span class="p">,</span><span class="w"> </span><span class="nt">"reason"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"baseline_available"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">}],</span><span class="w"> </span><span class="nt">"snippet"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;the same text sent to Slack&gt;"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"hosts"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"hostname"</span><span class="p">:</span><span class="w"> </span><span class="s2">"web01"</span><span class="p">,</span><span class="w"> </span><span class="nt">"ip_address"</span><span class="p">:</span><span class="w"> </span><span class="s2">"192.0.2.11"</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Pass"</span><span class="p">,</span><span class="w"> </span><span class="nt">"platform_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Virtual Machine"</span><span class="p">,</span><span class="w"> </span><span class="nt">"uptime"</span><span class="p">:</span><span class="w"> </span><span class="s2">"12d 4h 21m"</span><span class="p">,</span><span class="w"> </span><span class="nt">"running_kernel"</span><span class="p">:</span><span class="w"> </span><span class="s2">"6.8.0-60-generic"</span><span class="p">,</span><span class="w"> </span><span class="nt">"latest_kernel_selected"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"reboot_required"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"boot_space_status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Healthy"</span><span class="p">,</span><span class="w"> </span><span class="nt">"filesystem_worst_status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"OK"</span><span class="p">,</span><span class="w"> </span><span class="nt">"failed_login_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"unknown_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"findings"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+<h2 id="snapshots">Snapshots<a class="headerlink" href="#snapshots" title="Permanent link">&para;</a></h2>
+<p><code>reports/snapshots/&lt;maintenance_id&gt;/&lt;phase&gt;/&lt;hostname&gt;.json</code> -- one file
+per host per phase, written whenever <code>linux_vitals_phase</code> is <code>baseline</code> or
+<code>postcheck</code>. Each file is exactly that host's <code>linux_vitals_result</code> object
+at snapshot time, with an additive <code>captured_at</code> UTC ISO 8601 timestamp
+(schema matches a single entry in the JSON report's <code>hosts</code> array, minus the
+top-level <code>comparison</code> enrichment). These aren't
+pruned automatically -- clean them up per your own retention policy if you
+run many maintenance windows.</p>
+<p>Beside them, <code>.shards/&lt;shard&gt;.json</code> records which hosts each run of that
+phase covered: <code>maintenance_id</code>, <code>phase</code>, <code>shard</code> (<code>default</code> when
+<code>linux_vitals_snapshot_shard</code> is empty), the sorted <code>hosts</code>, and
+<code>recorded_at</code>. It is written once, by the first run of that shard, and is
+what lets a later run reusing the shard id for other hosts be refused. See
+<a href="../performance/#sharding-a-large-fleet">Sharding a large fleet</a>.</p>
+<h2 id="unreadable-system-journals">Unreadable system journals<a class="headerlink" href="#unreadable-system-journals" title="Permanent link">&para;</a></h2>
+<p><code>log_errors</code> and <code>kernel_install_failures</code> report <code>status: unknown</code> with a
+<code>reason</code> when the system journal cannot be inspected: journal access is denied,
+<code>journalctl</code> fails (including an invalid time window), or the host does not use
+systemd. An empty successful system-journal read remains clean. These scans use
+<code>--system</code>; a user's partial journal is not evidence of a clean host.</p>
+<p>Without <code>become</code>, grant the automation user access to the system journal or
+expect unknown findings. Unknown findings contribute to <code>unknown_count</code> and are
+excluded from the healthy-host score even when a raised severity threshold lets
+the host pass. Legacy log-count fields count matched lines only; zero is not a
+successful check when the corresponding finding is unknown.</p>
+<h2 id="unreadable-boot-environment-and-selinux-probes">Unreadable boot environment and SELinux probes<a class="headerlink" href="#unreadable-boot-environment-and-selinux-probes" title="Permanent link">&para;</a></h2>
+<p>Three more probes tell "could not run" from "ran and found nothing" (#150):</p>
+<ul>
+<li><code>bootloader_mismatch</code> is <code>unknown</code> when a boot environment exists but
+  <code>grubby</code>/<code>grub2-editenv</code> cannot read it -- the usual unprivileged-scan case.
+  The finding's <code>reason</code> is the tools' own stderr. A host with no boot
+  configuration at all (container, EFI-stub, cloud boot) still raises nothing:
+  there is nothing to check, and that is expected there.</li>
+<li><code>kernel_not_latest</code> is <code>unknown</code> when the latest-kernel probe printed no
+  <code>latest=</code> at all (<code>/lib/modules</code> unreadable or empty). While that probe is
+  unanswered, no reboot is inferred from the kernel comparison either; the
+  <code>reboot_reason</code> on such a host carries both the distro probe's detail (the
+  <code>needs-restarting</code> error, if any) and a note that the comparison could not
+  run.</li>
+<li><code>selinux_disabled</code> is <code>unknown</code> on a RedHat-family host whose <code>getenforce</code> is
+  missing or fails to report a mode (e.g. <code>libselinux-utils</code> trimmed from the
+  image). A <code>getenforce</code> that ran and said <code>Disabled</code> is still a plain failure:
+  the check ran and found the control off.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../runbook/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Operator runbook">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Operator runbook
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../troubleshooting/" class="md-footer__link md-footer__link--next" aria-label="Next: Troubleshooting">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Troubleshooting
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      MIT licensed
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "search.highlight", "search.suggest", "content.code.copy", "content.action.edit", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

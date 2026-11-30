@@ -1,0 +1,1851 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Agentless health checks for a mixed Linux fleet, as an Ansible collection.">
+      
+      
+      
+        <link rel="canonical" href="https://sameeralam3127.github.io/linux-vitals/docs/architecture/">
+      
+      
+        <link rel="prev" href="../compatibility/">
+      
+      
+        <link rel="next" href="../threat-model/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Architecture - LinuxVitals documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="red" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#architecture" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="LinuxVitals documentation" class="md-header__button md-logo" aria-label="LinuxVitals documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            LinuxVitals documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Architecture
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="red" data-md-color-accent="red"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="red" data-md-color-accent="red"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/sameeralam3127/linux-vitals" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sameeralam3127/linux-vitals
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="LinuxVitals documentation" class="md-nav__button md-logo" aria-label="LinuxVitals documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    LinuxVitals documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sameeralam3127/linux-vitals" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sameeralam3127/linux-vitals
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operate
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Operate
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../runbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operator runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../report-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Report guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../variable-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Variables
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kernel-reboot-detection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kernel and reboot detection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compatibility policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#why-four-roles-one-variable-namespace" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why four roles, one variable namespace
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security boundaries
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#data-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data flow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vitals_scan-task-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vitals_scan task layout
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-finding-object-and-the-finding-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The finding object, and the finding contract
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-paths-resolve-from-inventory_dir-not-playbook_dir" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why paths resolve from inventory_dir, not playbook_dir
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#runs-that-share-a-directory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Runs that share a directory
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tags
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fact-cache-lifetime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fact cache lifetime
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../threat-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Threat model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance and scale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../state-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Collected state schema
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribute
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contribute
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#why-four-roles-one-variable-namespace" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why four roles, one variable namespace
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security boundaries
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#data-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data flow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vitals_scan-task-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vitals_scan task layout
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-finding-object-and-the-finding-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The finding object, and the finding contract
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-paths-resolve-from-inventory_dir-not-playbook_dir" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why paths resolve from inventory_dir, not playbook_dir
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#runs-that-share-a-directory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Runs that share a directory
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tags
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fact-cache-lifetime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fact cache lifetime
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/sameeralam3127/linux-vitals/edit/main/docs/architecture.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h1>
+<h2 id="why-four-roles-one-variable-namespace">Why four roles, one variable namespace<a class="headerlink" href="#why-four-roles-one-variable-namespace" title="Permanent link">&para;</a></h2>
+<p>LinuxVitals is a single logical pipeline -- scan a host, optionally heal it,
+optionally check its certificates, report on the fleet -- split into four
+roles so each stage can be reused,
+disabled, or run independently:</p>
+<pre class="mermaid"><code>flowchart TB
+    CN(["Ansible control node&lt;br/&gt;playbooks/healthcheck.yml"])
+
+    CN -. "SSH · agentless · nothing installed on targets" .-&gt; FLEET
+
+    subgraph FLEET["Managed fleet"]
+        direction LR
+        U["Ubuntu / Debian&lt;br/&gt;apt · reboot-required file"]
+        R["RHEL / Rocky / Alma&lt;br/&gt;dnf · needs-restarting"]
+        F["Fedora&lt;br/&gt;dnf5 · needs-restarting"]
+        S["openSUSE / SLES&lt;br/&gt;zypper · needs-rebooting"]
+        U ~~~ R ~~~ F ~~~ S
+    end
+
+    FLEET ==&gt; SCAN
+
+    SCAN["&lt;b&gt;vitals_scan&lt;/b&gt; — read-only&lt;br/&gt;facts · services · memory · journal&lt;br/&gt;kernel · bootloader · boot space · security"]
+    HEAL["&lt;b&gt;vitals_heal&lt;/b&gt; — opt-in, off by default&lt;br/&gt;one restart per enabled failed unit"]
+    CERTS["&lt;b&gt;vitals_certs&lt;/b&gt; — opt-in, off by default&lt;br/&gt;TLS expiry · weak signatures · served vs on disk"]
+    REPORT["&lt;b&gt;vitals_report&lt;/b&gt;&lt;br/&gt;snapshot · compare · render · notify"]
+
+    SCAN ==&gt;|"linux_vitals_result per host"| HEAL
+    HEAL ==&gt;|"rebuilt result"| CERTS
+    CERTS ==&gt;|"findings merged"| REPORT
+
+    REPORT --&gt; HTML["HTML dashboard&lt;br/&gt;self-contained, no CDN"]
+    REPORT --&gt; JSON["JSON report&lt;br/&gt;schema 2.0"]
+    REPORT --&gt; NOTIFY["Slack · email · webhook&lt;br/&gt;summary only"]
+
+    classDef stage fill:#0b7285,stroke:#095c6b,color:#ffffff
+    classDef out fill:#f1f3f5,stroke:#adb5bd,color:#212529
+    classDef host fill:#e7f5ff,stroke:#4dabf7,color:#0b3d5c
+    class SCAN,HEAL,CERTS,REPORT stage
+    class HTML,JSON,NOTIFY out
+    class U,R,F,S host</code></pre>
+<ul>
+<li><strong><code>vitals_scan</code></strong> gathers facts, journal/log posture, kernel and bootloader
+  state, boot-partition health, security controls, and failed-login data,
+  then builds one <code>linux_vitals_result</code> fact per host with a <code>final_status</code>
+  (<code>Pass</code>/<code>Fail</code>) and a list of <code>findings</code>. It never changes anything on the
+  managed host.</li>
+<li><strong><code>vitals_heal</code></strong> is entirely gated by <code>linux_vitals_heal_enabled</code>
+  (default <code>false</code>). When enabled, it attempts exactly one restart per
+  systemd-enabled service found in a <code>failed</code> state <em>and</em> allowed by the
+  guardrails in <code>tasks/policy.yml</code> -- the include/exclude lists, the
+  maintenance window and the restart cap, all off by default
+  (<a href="https://github.com/sameeralam3127/linux-vitals/issues/148">#148</a>). It
+  verifies each restart held (polled until the unit settles, then checked
+  again after a stability window), then re-checks the required-service status
+  and rebuilds
+  <code>vitals_scan</code>'s <code>linux_vitals_result</code> so the report reflects the verified
+  outcome -- the result object is built before this role runs, so without
+  that rebuild the healing outcomes would never reach the dashboard. A
+  restart whose outcome could not be verified becomes an <code>unknown</code>
+  <code>service_manual_followup</code> finding, so remediation follows the same finding
+  contract as detection.
+  When disabled, its tasks are skipped but its role defaults still load, so
+  <code>linux_vitals_heal_enabled</code> is always defined regardless of whether the
+  role is present in a given play.</li>
+<li><strong><code>vitals_certs</code></strong> is gated by <code>linux_vitals_certs_enabled</code>
+  (default <code>false</code>) and is the only role that opens an outbound network
+  connection: it checks TLS certificate expiry, weak signature algorithms,
+  and whether what a host <em>serves</em> matches what is on its disk. It appends
+  its findings to the host result <code>vitals_scan</code> already built, then
+  re-includes <code>vitals_scan</code>'s <code>tasks/severity.yml</code> to recompute the host
+  severity and <code>final_status</code> over the combined list -- sharing that file
+  rather than reimplementing it is what keeps the two roles from drifting on
+  what "critical" means. What it connects to, and why that is a trust
+  boundary the other roles do not cross, is in
+  <a href="../threat-model/#vitals_certs-the-only-role-that-opens-a-connection">threat-model.md</a>.</li>
+<li><strong><code>vitals_report</code></strong> loads notification config (<code>.env</code> + inventory
+  overrides), persists baseline/postcheck snapshots, computes the
+  before/after comparison, renders the HTML dashboard and JSON report,
+  archives historical reports, and sends Slack/email/generic-webhook
+  summaries.</li>
+</ul>
+<p>Unlike a typical Ansible Galaxy role, these four are deliberately <strong>not</strong>
+independent -- they share one <code>linux_vitals_*</code> variable and fact namespace
+instead of each having its own prefix (<code>vitals_scan_*</code>, <code>vitals_heal_*</code>,
+...). That's a conscious tradeoff, not an oversight: <code>vitals_heal</code> needs to
+read and overwrite fields <code>vitals_scan</code> produced (<code>healing_results</code>,
+<code>services_healed</code>), <code>vitals_certs</code> appends to the same <code>findings</code> list and
+recomputes the <code>final_status</code> built from it, and <code>vitals_report</code> needs to
+read the full <code>linux_vitals_result</code> object as-is. A per-role prefix would
+require a translation/mapping layer between every stage for no real benefit, since
+the roles are always meant to be composed together (as
+<code>playbooks/healthcheck.yml</code>, <code>baseline.yml</code>, and <code>postcheck.yml</code> all do).
+<code>.ansible-lint</code> explicitly skips <code>var-naming[no-role-prefix]</code> for this
+reason.</p>
+<p>If you're consuming just <code>vitals_scan</code> in your own playbook (for example,
+to build a different reporting pipeline), be aware that its
+<code>linux_vitals_result</code> fact assumes <code>vitals_heal</code> either ran first or its
+defaults are loaded -- <code>linux_vitals_healing_results</code>,
+<code>linux_vitals_services_healed</code> and <code>linux_vitals_heal_skipped</code> are read with
+<code>| default([])</code> specifically so <code>vitals_scan</code> stays safe to run standalone.</p>
+<h2 id="security-boundaries">Security boundaries<a class="headerlink" href="#security-boundaries" title="Permanent link">&para;</a></h2>
+<p>The trust boundaries this pipeline crosses -- managed host to control node,
+control node to managed host, and control node to Slack/SMTP -- are documented
+in <a href="../threat-model/">threat-model.md</a>, along with what each stage is permitted
+to modify.</p>
+<h2 id="data-flow">Data flow<a class="headerlink" href="#data-flow" title="Permanent link">&para;</a></h2>
+<ol>
+<li><code>vitals_scan</code> sets <code>linux_vitals_result</code> (a per-host fact) with a fixed
+   schema: identity, kernel/bootloader, security, boot space, memory, logs,
+   self-healing summary, <code>asset_serial</code>, <code>final_status</code>, <code>findings</code>,
+   <code>unknown_count</code>, and a default <code>comparison: {baseline_available: false}</code>
+   placeholder.</li>
+<li><code>vitals_heal</code>, if enabled, updates the self-healing-related facts that
+   feed back into that same <code>linux_vitals_result</code> (rebuilt by <code>vitals_scan</code>
+   in <code>tasks/result.yml</code>, which runs after <code>vitals_heal</code> in every shipped
+   playbook).</li>
+<li><code>vitals_certs</code>, if enabled, runs after that rebuild and appends its own
+   findings to <code>linux_vitals_result.findings</code>, then recomputes
+   <code>final_status</code>, <code>unknown_count</code> and the host severity over the merged
+   list by including
+   <code>vitals_scan/tasks/severity.yml</code>. It is last in the scanning half for a
+   reason: it is the only stage that can block on the network, so anything
+   that must run regardless of a slow or unreachable TLS endpoint runs
+   before it.</li>
+<li><code>vitals_report</code>:</li>
+<li><code>config.yml</code> resolves notification secrets/URLs from inventory,
+     <code>group_vars</code>, extra vars, or a local <code>.env</code> (highest to lowest
+     precedence in that order).</li>
+<li><code>snapshot.yml</code> persists <code>linux_vitals_result</code> as JSON under
+     <code>linux_vitals_snapshot_dir/&lt;maintenance_id&gt;/&lt;phase&gt;/&lt;host&gt;.json</code> when
+     <code>linux_vitals_phase</code> is <code>baseline</code> or <code>postcheck</code>. Before it writes any,
+     it records the run's hosts in that directory's
+     <code>.shards/&lt;shard&gt;.json</code> and checks them against what the shard was
+     recorded with (see <a href="#runs-that-share-a-directory">below</a>). The names that
+     make up that path -- the maintenance id, the shard id, and each host's
+     <code>inventory_hostname</code> -- are asserted to be single path components first,
+     so no snapshot is written outside the phase directory and <code>compare.yml</code>
+     can rebuild the same path to read a baseline back
+     (<a href="../threat-model/#paths-built-from-names-you-supply">threat model</a>).</li>
+<li><code>compare.yml</code>, only in the <code>postcheck</code> phase, loads the matching
+     baseline snapshot per host and merges a <code>comparison</code> object into
+     <code>linux_vitals_result</code>. Findings are matched on <code>(id, subject)</code>, and a
+     baseline written by 1.x -- plain-string findings -- is translated to
+     ids first, so a window spanning the upgrade still compares correctly.</li>
+<li><code>render.yml</code> aggregates all per-host results (delegated to
+     <code>localhost</code>, <code>run_once</code>) into <code>linux_vitals_summary</code>, then renders
+     <code>dashboard.html.j2</code> and <code>report.json.j2</code>, and manages archive
+     retention. It also compares the hosts the play targeted
+     (<code>ansible_play_hosts_all</code>) against the hosts that produced a result, and
+     carries the difference in <code>summary.unreported_hosts</code> -- each with a
+     status of <code>Unknown</code> and a reason, in the shape the finding contract uses
+     for a check that could not run. A host nobody could scan is in the health
+     score's denominator and never in its numerator, so it lowers the score
+     instead of leaving the report
+     (<a href="https://github.com/sameeralam3127/linux-vitals/issues/147">#147</a>).</li>
+<li><code>notify.yml</code> sends the same summary through whichever channels are
+     configured.</li>
+</ol>
+<p>Today collection and evaluation both happen inside step 1: the discovery tasks
+gather raw state and also decide several statuses from it (RAM, boot space,
+kernel selection, AppArmor, bootloader match, reboot fallback); see
+<a href="#vitals_scan-task-layout">the task layout</a> for where. The raw state
+on its own is specified as a separate, independently versioned document,
+<code>state_schema: 1</code>, in <a href="../state-schema/">state-schema.md</a>. Nothing emits it
+yet; it is the contract the collection/evaluation split
+(<a href="https://github.com/sameeralam3127/linux-vitals/issues/98">#98</a>) builds
+against. What step 1 produces for a given state is pinned by the golden-file
+tests described in <a href="../testing/#golden-file-tests">testing.md</a>.</p>
+<h2 id="vitals_scan-task-layout"><code>vitals_scan</code> task layout<a class="headerlink" href="#vitals_scan-task-layout" title="Permanent link">&para;</a></h2>
+<p><code>vitals_scan/tasks/main.yml</code> is three tasks: the check-mode gate, an
+<code>include_tasks</code> of <code>discovery.yml</code>, and an <code>include_tasks</code> of <code>result.yml</code>,
+which turns the discovered facts into findings and <code>linux_vitals_result</code>.</p>
+<p><code>discovery.yml</code> holds no checks of its own. It is the ordered list of the
+files that do, one per concern, each brought in with <code>import_tasks</code>
+(<a href="https://github.com/sameeralam3127/linux-vitals/issues/27">#27</a>). An import
+is inlined when <code>discovery.yml</code> loads, so its tasks run exactly as if they
+were written in <code>discovery.yml</code>: same order, same tags and conditions, and no
+extra task per host. Anything written on an import itself, a tag or a <code>when</code>,
+would be passed on to every task in its file, which is why none of the
+imports carry any. <code>reboot_facts.yml</code> and <code>services.yml</code> predate the split
+and are still dynamic <code>include_tasks</code>; <code>vitals_heal</code> also runs <code>services.yml</code>
+after a restart.</p>
+<p>The files run in three phases, in this order:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>File</th>
+<th>What it does</th>
+<th>Tags besides <code>discovery</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>facts.yml</code></td>
+<td><code>setup</code>, <code>service_facts</code>, the distro context, the time-sync unit</td>
+<td>--</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>log_errors.yml</code></td>
+<td>probe: journal entries at <code>linux_vitals_log_priority</code> or worse</td>
+<td>--</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>login_records.yml</code></td>
+<td>probes: <code>lastb</code>, <code>who -b</code></td>
+<td><code>security</code>; <code>boot</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>kernel.yml</code></td>
+<td>probe: latest installed kernel</td>
+<td><code>kernel</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>bootloader.yml</code></td>
+<td>probe: bootloader default entry</td>
+<td><code>kernel</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>reboot_probes.yml</code></td>
+<td>probes: the Debian, RedHat and SUSE reboot checks (one runs)</td>
+<td><code>kernel</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>security.yml</code></td>
+<td>probes: <code>getenforce</code>, <code>aa-status</code></td>
+<td><code>security</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>rescue_image.yml</code></td>
+<td>probe: rescue images in <code>/boot</code></td>
+<td><code>boot</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>kernel_install_failures.yml</code></td>
+<td>probe: kernel/bootloader failures in the journal</td>
+<td><code>kernel</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>pressure.yml</code></td>
+<td>probe: load average, CPU count, PSI, swap use and paging rate</td>
+<td><code>kernel</code>, <code>security</code>, <code>boot</code></td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>journal_facts.yml</code></td>
+<td>whether each journal probe could read; counts and excerpts</td>
+<td><code>kernel</code>; <code>kernel</code>, <code>security</code>, <code>boot</code></td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>memory.yml</code></td>
+<td>RAM usage</td>
+<td><code>kernel</code>, <code>security</code>, <code>boot</code></td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>pressure_facts.yml</code></td>
+<td>CPU load, pressure stalls and swap: values and statuses</td>
+<td><code>kernel</code>, <code>security</code>, <code>boot</code></td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>extended_facts.yml</code></td>
+<td>parses every probe into <code>linux_vitals_*</code> facts</td>
+<td><code>kernel</code>, <code>security</code>, <code>boot</code></td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>reboot_facts.yml</code> (include)</td>
+<td>whether a reboot is required, and why</td>
+<td><code>kernel</code></td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>bootloader_facts.yml</code></td>
+<td>whether the default entry boots the latest kernel</td>
+<td><code>kernel</code></td>
+</tr>
+<tr>
+<td>17</td>
+<td><code>boot_space.yml</code></td>
+<td>the <code>/boot</code> mount and its free space</td>
+<td><code>boot</code></td>
+</tr>
+<tr>
+<td>18</td>
+<td><code>filesystems.yml</code></td>
+<td>capacity, inodes and read-only state across every scoped mount; the findings each raises</td>
+<td><code>boot</code></td>
+</tr>
+<tr>
+<td>19</td>
+<td><code>services.yml</code> (include)</td>
+<td>the required-service status map</td>
+<td>--</td>
+</tr>
+</tbody>
+</table>
+<p>Where a file holds tasks with different tags, they are separated by <code>;</code> in
+the order of the tasks. Every task also carries <code>discovery</code>, applied by
+<code>main.yml</code> (see <a href="#tags">Tags</a>).</p>
+<p><strong>The order is load-bearing.</strong> What each step needs to have run first:</p>
+<ul>
+<li><strong>Facts (1)</strong> come first: everything after reads <code>ansible_facts</code>. Inside
+  <code>facts.yml</code>, the time-sync unit is resolved from the service list the
+  previous task builds.</li>
+<li><strong>Probes (2-10)</strong> are read-only commands that register raw output and
+  derive nothing. They read only <code>ansible_facts</code> and role variables, never
+  another probe's result, so their relative order is not a dependency; it is
+  kept as it was before the split.</li>
+<li><strong>Derived facts (11-19)</strong> each read facts set above them:</li>
+<li><code>journal_facts.yml</code> reads both journal probes (2 and 9).</li>
+<li><code>pressure_facts.yml</code> reads the pressure probe (10), in three tasks:
+    parse, values, then statuses.</li>
+<li><code>filesystems.yml</code> reads <code>ansible_facts.mounts</code> directly -- it needs no
+    probe of its own, since the facts are already gathered -- and raises its
+    own findings in a dedicated task rather than in <code>result.yml</code>, to stay
+    under the per-file size ratchet (see below).</li>
+<li><code>extended_facts.yml</code> reads <code>linux_vitals_ram_used_pct</code> from
+    <code>memory.yml</code> and the output of probes 3 to 8.</li>
+<li><code>reboot_facts.yml</code> reads <code>linux_vitals_reboot_probe_output</code> and
+    <code>linux_vitals_latest_kernel_selected</code>, and <code>bootloader_facts.yml</code> reads
+    <code>linux_vitals_bootloader_default_*</code> and
+    <code>linux_vitals_latest_installed_kernel</code>. <code>extended_facts.yml</code> sets all of
+    them, so both run after it.</li>
+<li><code>services.yml</code> reads <code>linux_vitals_time_sync_service</code> from <code>facts.yml</code>.</li>
+<li><code>result.yml</code>, from <code>main.yml</code>, reads all of the above.</li>
+<li><strong>A <code>set_fact</code> cannot read a fact it sets itself.</strong> Every value in the
+  task is templated before any is set. So a fact that needs another fact is
+  set by a later task: the two <code>set_fact</code> tasks in <code>facts.yml</code>, <code>memory.yml</code> before
+  <code>extended_facts.yml</code>, the two in <code>bootloader_facts.yml</code> and in
+  <code>boot_space.yml</code>, and the three in <code>reboot_facts.yml</code>. Merging any of these
+  pairs into one task breaks it.</li>
+</ul>
+<p>A new check belongs in its own file, imported from <code>discovery.yml</code> at the
+point its inputs exist. <code>tests/test_scan_task_size.py</code> fails if a task file
+in the role grows past 250 lines, and nothing is exempt any more.
+<code>bootloader.yml</code> was the last exception, pinned while its single task
+embedded a ~350-line shell script, until that script moved to
+<code>files/bootloader_probe.sh</code>
+(<a href="https://github.com/sameeralam3127/linux-vitals/issues/150">#150</a>).</p>
+<p>A probe whose script outgrows its task file belongs in <code>files/</code>, read with
+<code>lookup('ansible.builtin.file', ...)</code> and still handed to <code>sh -c</code> as text.
+Not <code>ansible.builtin.script</code>: that transfers and executes a file on the
+managed host, so it needs an exec bit and a writable, non-noexec temporary
+directory there, and would fail on exactly the hardened hosts most likely to
+run this collection. Reading the file on the controller changes where the
+text comes from and nothing about how it runs -- and a script in <code>files/</code> is
+covered by the repo's shellcheck hook, which it is not while embedded in
+YAML.</p>
+<h2 id="the-finding-object-and-the-finding-contract">The finding object, and the finding contract<a class="headerlink" href="#the-finding-object-and-the-finding-contract" title="Permanent link">&para;</a></h2>
+<p>Every check that has something to report appends a finding. Since
+<a href="https://github.com/sameeralam3127/linux-vitals/issues/8">#8</a> and
+<a href="https://github.com/sameeralam3127/linux-vitals/issues/62">#62</a> the shape is:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"boot_space_low"</span><span class="p">,</span><span class="w"> </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"severity"</span><span class="p">:</span><span class="w"> </span><span class="s2">"warning"</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fail"</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>The <code>id</code> is the stable join key -- the runbook, the severity map
+(<code>linux_vitals_finding_severities</code>), operator overrides
+(<code>linux_vitals_finding_severity_overrides</code>), and any future export all key off
+it, which is why rewording a <code>message</code> is a safe change and renaming an <code>id</code>
+is not. Severity is resolved in one place, <code>vitals_scan/tasks/severity.yml</code>,
+which <code>vitals_certs</code> includes rather than reimplements.</p>
+<p>A check ends in one of three states, and the contract gives each exactly one
+representation:</p>
+<table>
+<thead>
+<tr>
+<th>The check...</th>
+<th>It raises</th>
+<th>Read as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ran and found nothing wrong</td>
+<td>no finding</td>
+<td>clean</td>
+</tr>
+<tr>
+<td>ran and found something wrong</td>
+<td>a finding with <code>status: fail</code> (the default)</td>
+<td>a problem</td>
+</tr>
+<tr>
+<td>could not run -- a command missing, a file unreadable, a probe that timed out</td>
+<td>a finding with <code>status: unknown</code> and a <code>reason</code></td>
+<td>nobody looked</td>
+</tr>
+</tbody>
+</table>
+<p>There is deliberately no <code>pass</code> finding. A finding is a record of something
+needing attention, and every consumer -- the severity counts, the Slack
+"needs attention" list, the comparison, anything downstream counting
+<code>findings</code> -- would otherwise have to learn to skip passing ones.</p>
+<p><code>severity.yml</code> enforces the contract: it rejects any other status, and an
+<code>unknown</code> finding without a <code>reason</code>. It then writes <code>status</code> onto every
+finding, and counts the unknowns into the host's <code>unknown_count</code>. An unknown
+finding is classified and counted against <code>linux_vitals_fail_on_severity</code>
+like any other, so under the default threshold a check that could not run
+fails the host. <code>final_status</code> stays <code>Pass</code> or <code>Fail</code>. Under a raised
+threshold a host with an unknown check can pass, so the fleet health score
+counts a host as healthy only if it passes <strong>and</strong> its <code>unknown_count</code> is
+zero.</p>
+<p>A <code>references</code> field -- a list of exact external control identifiers a
+finding maps to, such as a CIS or STIG rule number
+(<a href="https://github.com/sameeralam3127/linux-vitals/issues/43">#43</a>) -- is added
+at the report-template layer, not here: every finding gets <code>[]</code> unless
+<code>report.json.j2</code> is given one to carry through. No check in <code>vitals_scan</code> or
+<code>vitals_certs</code> sets it, so this layer's contract above is unchanged.</p>
+<p><strong>The rule for new checks.</strong> A check that shells out must tell "ran and found
+nothing" from "could not run", and raise an <code>unknown</code> finding with a reason
+for the second. <code>failed_when: false</code> on a probe, or <code>2&gt;/dev/null</code> on its
+command, is exactly how the two get conflated: the probe's failure becomes an
+empty result, and an empty result reads as clean. That was the bug in
+<a href="https://github.com/sameeralam3127/linux-vitals/issues/39">#39</a>, where a
+<code>lastb</code> that could not read <code>/var/log/btmp</code> reported a host with no failed
+logins; <code>login_records.yml</code> now gives each way the check can fail its own
+exit code, and each becomes an <code>unknown</code> finding with its own reason.
+<code>tests/test_finding_contract.py</code> lists every scan probe that sets
+<code>failed_when: false</code>, and fails when a new one appears, so the rule is
+checked in review rather than remembered. The probes on that list predate
+the contract and are audited against it one at a time.
+The journals [#118] and, via
+<a href="https://github.com/sameeralam3127/linux-vitals/issues/150">#150</a>, the
+latest-kernel, bootloader and RedHat reboot probes and <code>getenforce</code> have been
+through it: an unanswered probe raises its finding as <code>unknown</code> with a reason,
+and no downstream verdict (the reboot fallback in particular) is inferred from
+an answer nobody could give. Failed logins and <code>aa-status</code> went through it in
+<a href="https://github.com/sameeralam3127/linux-vitals/issues/39">#39</a>.</p>
+<h2 id="why-paths-resolve-from-inventory_dir-not-playbook_dir">Why paths resolve from <code>inventory_dir</code>, not <code>playbook_dir</code><a class="headerlink" href="#why-paths-resolve-from-inventory_dir-not-playbook_dir" title="Permanent link">&para;</a></h2>
+<p>Early in development, report output and the <code>.env</code> lookup were anchored to
+<code>playbook_dir</code>. That works when you clone this repo and run
+<code>playbooks/healthcheck.yml</code> directly, but breaks once the collection is
+installed and invoked via FQCN
+(<code>ansible-playbook sameeralam3127.linux_vitals.healthcheck</code>): <code>playbook_dir</code>
+then resolves to wherever the collection package is installed, not the
+operator's own project. Reports would try to write inside the installed
+package (often read-only, and not where anyone would look for them), and
+<code>.env</code> would never be found.</p>
+<p>Every path that should live in <em>your</em> project -- <code>linux_vitals_output_path</code>,
+<code>linux_vitals_json_output_path</code>, <code>linux_vitals_snapshot_dir</code>, and the <code>.env</code>
+lookup -- is anchored to <code>inventory_dir</code> instead, since your inventory file
+is reliably wherever your project actually is, regardless of how the
+playbook was invoked.</p>
+<h2 id="runs-that-share-a-directory">Runs that share a directory<a class="headerlink" href="#runs-that-share-a-directory" title="Permanent link">&para;</a></h2>
+<p>Two runs often write to the same place: a cron schedule overlapping a manual
+run, two inventories in CI, or a large fleet sharded into many runs
+(<a href="../performance/#sharding-a-large-fleet">performance.md</a>). There is no lock.
+What keeps them apart is which files each run writes, and how it writes them
+(<a href="https://github.com/sameeralam3127/linux-vitals/issues/26">#26</a>).</p>
+<ul>
+<li><strong>Every write replaces the file.</strong> Reports, archives, snapshots and shard
+  manifests are all written by the <code>template</code> or <code>copy</code> module. Both write a
+  temporary file in the destination directory and <code>rename()</code> it into place, so
+  a reader, or another run, sees the old file or the new one, never a partial
+  one. A run killed mid-write can leave a <code>tmp*</code> or <code>.ansible_tmp*</code> file in
+  that directory. It is never at a report's path and is never pruned as an
+  archive. Delete it if you find one. Keep it that way: a task that writes a
+  report with <code>shell</code>, <code>lineinfile</code> or <code>unsafe_writes</code> breaks this, and
+  <code>tests/test_concurrent_runs.py</code> fails on it.</li>
+<li><strong>Each run archives the report it rendered.</strong> The archive is rendered from
+  the template, not copied from <code>linux_vitals_output_path</code>, which may by then
+  hold another run's report.</li>
+<li><strong>Retention pruning only matches this report's own archives:</strong>
+  <code>&lt;stem&gt;-&lt;timestamp&gt;&lt;ext&gt;</code>, where the timestamp has the same shape as this
+  run's. Another report's archives in the same directory are never matched,
+  even when its name starts with this one's. Two runs pruning the same
+  archives at once both succeed and leave the same newest
+  <code>linux_vitals_report_retention_count</code>: deleting a file that is already gone
+  is not an error, and an archive is only pruned when that many newer ones of
+  the same report exist.</li>
+<li><strong>Each snapshot set records who wrote it.</strong> A maintenance window's snapshot
+  set (<code>&lt;snapshot_dir&gt;/&lt;maintenance_id&gt;/&lt;phase&gt;/</code>) can be written by several
+  runs. Each records its hosts, once, in a manifest of its own,
+  <code>.shards/&lt;linux_vitals_snapshot_shard&gt;.json</code>, or <code>.shards/default.json</code> when
+  no shard id is set. Manifests are never rewritten, so no run ever modifies a
+  file another run reads. A run whose hosts are all in its shard's manifest is
+  a re-run, whole or <code>--limit</code>ed. A run that brings in hosts its shard was not
+  recorded with fails before writing any snapshot if it named its shard, and
+  warns if it did not.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Shared by concurrent runs</th>
+<th>Safe?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One report and archive directory, a different <code>linux_vitals_output_path</code> and <code>linux_vitals_json_output_path</code> per run</td>
+<td>Yes.</td>
+</tr>
+<tr>
+<td>One <code>linux_vitals_output_path</code></td>
+<td>The latest report is the last run's, and always complete. Each run archives its own report, but two runs that start rendering in the same second get the same archive name and only the later is kept. Give concurrent runs their own output paths.</td>
+</tr>
+<tr>
+<td>One snapshot directory and maintenance id, a different <code>linux_vitals_snapshot_shard</code> per run</td>
+<td>Yes. A shard id reused for other hosts fails the run. Shards may overlap; a host in two shards keeps the snapshot of whichever wrote it last.</td>
+</tr>
+<tr>
+<td>One snapshot directory and maintenance id, no shard ids</td>
+<td>Nothing is corrupted, since snapshots are per host, but the runs cannot be told apart: a run with hosts the first run did not record gets a warning, not an error. This is how every release before shard ids behaved, apart from the warning, and sequential per-group runs rely on it.</td>
+</tr>
+<tr>
+<td>One shard id, two runs recording it at the same moment</td>
+<td>Both can find no manifest and write one, and the later write wins. The earlier run reads the manifest back in its next task, sees the other run's hosts and reports the conflict. Neither notices only if the later run stalls between its existence check and its rename, a few lines apart in one module call, for longer than the earlier run takes to read the manifest back.</td>
+</tr>
+</tbody>
+</table>
+<p>A snapshot set written before shard manifests existed has host snapshots and
+no <code>.shards/</code>. Which run wrote them cannot be checked, so the first run to
+reach it records its own manifest, goes ahead, and names any of those
+snapshots it does not overwrite.</p>
+<h2 id="tags">Tags<a class="headerlink" href="#tags" title="Permanent link">&para;</a></h2>
+<p><code>vitals_scan</code> and <code>vitals_report</code>'s task files are included with
+<code>include_tasks: ... apply: tags: [...]</code>. The <code>tags</code> on the include decide
+whether the file is loaded at all, and are not inherited; <code>apply: tags</code> adds
+its tags to every task in the file, alongside the task's own. So every
+discovery task, whichever file <code>discovery.yml</code> imports it from, carries
+<code>discovery</code>, while specific tasks additionally carry <code>kernel</code>, <code>security</code>, or
+<code>boot</code>. The
+<code>always</code> tag on <code>vitals_report</code>'s <code>config.yml</code> ensures notification
+configuration loads even when you run a narrowly-tagged subset.</p>
+<p>A tagged run has only the facts set by tasks that ran. A task that reads a
+fact set by a task without the same tag fails on an undefined variable, which
+is the bug <a href="https://github.com/sameeralam3127/linux-vitals/pull/16">#16</a> fixed
+for the bootloader facts. <code>result.yml</code> reads facts from every part of the
+scan, so <code>kernel</code>, <code>security</code> or <code>boot</code> without <code>discovery</code> cannot build a
+result: each stopped partway through, on whichever fact its part left unset
+(<a href="https://github.com/sameeralam3127/linux-vitals/issues/138">#138</a>). The first
+task after the check-mode gate in <code>vitals_scan</code>'s <code>main.yml</code>, tagged with those
+three only, now refuses such a selection before any probe runs and names
+the command that works: <code>--tags discovery,kernel,reporting</code>.
+<code>tests/test_tagged_scan.py</code> checks both sides: a full selection reproduces
+the golden results, and each focused one stops at that guard.</p>
+<p>Running one part of the scan on its own is what #138 tracks. It needs a
+result that can tell a check that was not selected apart from one that could
+not run, because an <code>unknown</code> finding fails the host at the default
+<code>linux_vitals_fail_on_severity: info</code>, and a missing one reads as clean.</p>
+<h2 id="fact-cache-lifetime">Fact cache lifetime<a class="headerlink" href="#fact-cache-lifetime" title="Permanent link">&para;</a></h2>
+<p>The checkout keeps platform facts in <code>.facts/</code> for up to one hour
+(<code>fact_caching_timeout = 3600</code>). This lets nearby runs reuse facts without
+falling back to Ansible's 24-hour default. Discovery still refreshes its
+<code>min</code>, <code>hardware</code>, <code>network</code>, and <code>virtual</code> subsets and reruns health probes.
+A report-only run does not perform a fresh scan.</p>
+<p>Expiry is checked when entries are read; it does not remove files for retired
+hosts on a schedule. See <a href="../troubleshooting/#cached-facts">cached facts</a> for
+cold runs and cleanup. This <code>ansible.cfg</code> is not shipped in the Galaxy
+collection, so Galaxy users keep their own cache settings.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../compatibility/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Compatibility policy">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Compatibility policy
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../threat-model/" class="md-footer__link md-footer__link--next" aria-label="Next: Threat model">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Threat model
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      MIT licensed
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "search.highlight", "search.suggest", "content.code.copy", "content.action.edit", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

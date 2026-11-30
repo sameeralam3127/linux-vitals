@@ -1,0 +1,1962 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Agentless health checks for a mixed Linux fleet, as an Ansible collection.">
+      
+      
+      
+        <link rel="canonical" href="https://sameeralam3127.github.io/linux-vitals/docs/variable-reference/">
+      
+      
+        <link rel="prev" href="../configuration-reference/">
+      
+      
+        <link rel="next" href="../kernel-reboot-detection/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Variables - LinuxVitals documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="red" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#variable-reference" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="LinuxVitals documentation" class="md-header__button md-logo" aria-label="LinuxVitals documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            LinuxVitals documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Variables
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="red" data-md-color-accent="red"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="red" data-md-color-accent="red"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/sameeralam3127/linux-vitals" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sameeralam3127/linux-vitals
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="LinuxVitals documentation" class="md-nav__button md-logo" aria-label="LinuxVitals documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    LinuxVitals documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sameeralam3127/linux-vitals" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sameeralam3127/linux-vitals
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operate
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Operate
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../runbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operator runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../report-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Report guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Variables
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Variables
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#vitals_scan----thresholds-and-windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vitals_scan -- thresholds and windows
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vitals_heal----self-healing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vitals_heal -- self-healing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vitals_certs----tls-certificate-checks-opt-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vitals_certs -- TLS certificate checks (opt-in)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vitals_report----maintenance-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vitals_report -- maintenance workflow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vitals_report----output-and-archiving" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vitals_report -- output and archiving
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vitals_report----slack" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vitals_report -- Slack
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vitals_report----email" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vitals_report -- email
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vitals_report----generic-webhook" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vitals_report -- generic webhook
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#facts-computed-at-runtime-not-overridable-defaults" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Facts computed at runtime (not overridable defaults)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#env-variables-not-ansible-variables" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .env variables (not Ansible variables)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kernel-reboot-detection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kernel and reboot detection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compatibility policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../threat-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Threat model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance and scale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../state-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Collected state schema
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribute
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contribute
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#vitals_scan----thresholds-and-windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vitals_scan -- thresholds and windows
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vitals_heal----self-healing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vitals_heal -- self-healing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vitals_certs----tls-certificate-checks-opt-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vitals_certs -- TLS certificate checks (opt-in)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vitals_report----maintenance-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vitals_report -- maintenance workflow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vitals_report----output-and-archiving" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vitals_report -- output and archiving
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vitals_report----slack" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vitals_report -- Slack
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vitals_report----email" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vitals_report -- email
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vitals_report----generic-webhook" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vitals_report -- generic webhook
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#facts-computed-at-runtime-not-overridable-defaults" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Facts computed at runtime (not overridable defaults)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#env-variables-not-ansible-variables" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .env variables (not Ansible variables)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/sameeralam3127/linux-vitals/edit/main/docs/variable-reference.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="variable-reference">Variable Reference<a class="headerlink" href="#variable-reference" title="Permanent link">&para;</a></h1>
+<p>Every <code>linux_vitals_*</code> variable, grouped by the role whose <code>defaults/main.yml</code>
+defines it. All three roles share one flat namespace by design -- see
+<a href="../architecture/#why-four-roles-one-variable-namespace">architecture.md</a>.
+Override any of these in inventory, <code>group_vars</code>, or <code>-e</code> extra vars.</p>
+<h2 id="vitals_scan----thresholds-and-windows"><code>vitals_scan</code> -- thresholds and windows<a class="headerlink" href="#vitals_scan----thresholds-and-windows" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>linux_vitals_log_window</code></td>
+<td><code>"30 minutes ago"</code></td>
+<td>How far back <code>journalctl</code> is scanned for entries at <code>linux_vitals_log_priority</code> or worse, which feed <code>log_errors</code>. Until <a href="https://github.com/sameeralam3127/linux-vitals/issues/23">#23</a> it matched lines containing <code>error</code> or <code>failed</code> instead.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_audit_log_window</code></td>
+<td><code>"7 days ago"</code></td>
+<td>How far back <code>journalctl</code> is scanned for kernel/grub/dracut/initramfs failure lines. They are matched on the managed host, so the whole window is read there but only matching lines reach the control node.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_log_priority</code></td>
+<td><code>err</code></td>
+<td>The journal priority <code>log_errors</code> counts, passed to <code>journalctl --priority</code>. One level means that level or worse, so <code>err</code> counts <code>err</code>, <code>crit</code>, <code>alert</code> and <code>emerg</code>. A range (<code>warning..emerg</code>) or a number (<code>0</code>-<code>7</code>) also works. Set <code>warning</code> to count warnings too. Errors a service writes to stdout/stderr without a priority prefix are stored at <code>info</code>, which only <code>info</code> (every entry) would count.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_log_max_lines</code></td>
+<td><code>2000</code></td>
+<td>The most journal lines either scan returns per host: the newest entries for <code>log_errors</code>, the newest matching lines for <code>kernel_install_failures</code>. Bounds what each host sends to the control node however large its journal is. A count equal to it means at least that many. Below <code>1</code>, both journal findings are <code>unknown</code>.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_ram_warning_threshold</code></td>
+<td><code>80</code></td>
+<td>RAM used % at or above which <code>ram_status</code> becomes <code>Warning</code>.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_ram_critical_threshold</code></td>
+<td><code>95</code></td>
+<td>RAM used % at or above which <code>ram_status</code> becomes <code>Critical</code> (and the host fails).</td>
+</tr>
+<tr>
+<td><code>linux_vitals_boot_warning_threshold</code></td>
+<td><code>20</code></td>
+<td>Boot partition free % below which <code>boot_space_status</code> becomes <code>Low</code> (and the host fails).</td>
+</tr>
+<tr>
+<td><code>linux_vitals_disk_warning_threshold</code></td>
+<td><code>80</code></td>
+<td>Filesystem used % at or above which <code>filesystem_space_low</code> is raised as <code>warning</code>, for every mount in scope.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_disk_critical_threshold</code></td>
+<td><code>95</code></td>
+<td>Filesystem used % at or above which <code>filesystem_space_low</code> is raised as <code>critical</code>.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_disk_inode_warning_threshold</code></td>
+<td><code>80</code></td>
+<td>Inode used % at or above which <code>filesystem_inodes_low</code> is raised as <code>warning</code>. Checked independently of space: a filesystem can have gigabytes free and still fail writes with an exhausted inode table.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_disk_inode_critical_threshold</code></td>
+<td><code>95</code></td>
+<td>Inode used % at or above which <code>filesystem_inodes_low</code> is raised as <code>critical</code>.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_disk_exclude_fstypes</code></td>
+<td>kernel pseudo-filesystems, <code>squashfs</code>, <code>nfs</code>/<code>nfs3</code>/<code>nfs4</code>/<code>cifs</code> -- see <a href="https://github.com/sameeralam3127/linux-vitals/blob/main/roles/vitals_scan/defaults/main.yml">defaults</a></td>
+<td>Filesystem types excluded from capacity and inode checks by default. <code>tmpfs</code> and <code>overlay</code> are deliberately not excluded, since both can back a real, capacity-constrained mount (<code>tmpfs</code> for <code>/tmp</code> or <code>/dev/shm</code>, <code>overlay</code> for a container's own root).</td>
+</tr>
+<tr>
+<td><code>linux_vitals_disk_include_mounts</code></td>
+<td><code>[]</code></td>
+<td>Mount points checked even though their filesystem type is excluded.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_disk_exclude_mounts</code></td>
+<td><code>/etc/hostname</code>, <code>/etc/hosts</code>, <code>/etc/resolv.conf</code></td>
+<td>Mount points never checked. Wins over <code>linux_vitals_disk_include_mounts</code> for a mount named in both. The default excludes the individual files container runtimes commonly bind-mount over these exact paths, which report the underlying host filesystem's size and inodes rather than a filesystem of their own.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_disk_expected_readonly_mounts</code></td>
+<td><code>[]</code></td>
+<td>Mount points allowed to be read-only without raising <code>filesystem_read_only</code>.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_load_warning_threshold</code></td>
+<td><code>1.5</code></td>
+<td>5-minute load average <strong>per online CPU</strong> at or above which <code>cpu_load_high</code> is raised as <code>warning</code>. <code>1.0</code> means every CPU was busy on average, which a healthy batch host reaches routinely, so the default sits above it. <a href="https://github.com/sameeralam3127/linux-vitals/issues/34">#34</a></td>
+</tr>
+<tr>
+<td><code>linux_vitals_load_critical_threshold</code></td>
+<td><code>3.0</code></td>
+<td>5-minute load average per online CPU at or above which <code>cpu_load_high</code> is raised as <code>critical</code>.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_psi_warning_threshold</code></td>
+<td><code>25</code></td>
+<td>Pressure stall % (PSI <code>some avg60</code>: the share of the last minute in which at least one task waited) at or above which <code>pressure_stall_high</code> is raised as <code>warning</code> for that resource: CPU, memory or I/O. PSI needs kernel 4.20+ with PSI enabled; elsewhere it is reported as unsupported and raises nothing.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_psi_critical_threshold</code></td>
+<td><code>50</code></td>
+<td>Pressure stall % at or above which <code>pressure_stall_high</code> is raised as <code>critical</code>.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_swap_rate_warning_threshold</code></td>
+<td><code>100</code></td>
+<td>Pages swapped in plus out per second, over the sample below, at or above which <code>swap_paging_high</code> is raised as <code>warning</code>.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_swap_rate_critical_threshold</code></td>
+<td><code>1000</code></td>
+<td>Pages swapped per second at or above which <code>swap_paging_high</code> is raised as <code>critical</code>.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_swap_sample_seconds</code></td>
+<td><code>2</code></td>
+<td>Seconds between the two <code>/proc/vmstat</code> reads the swap rate is measured over. Every host waits this long once per scan. <code>0</code> skips the measurement and <code>swap_paging_high</code>; values above <code>60</code> are treated as <code>60</code>.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_required_services</code></td>
+<td><code>[]</code></td>
+<td>Extra must-run systemd units, checked by exact unit name exactly like <code>sssd</code>, <code>systemd-journald</code> and the resolved time-sync unit always are: a <code>required_service_inactive</code> finding when one is not running. Additive, not a replacement -- the built-in three are always checked regardless, which is why the empty default reproduces every earlier release's behaviour exactly (<a href="https://github.com/sameeralam3127/linux-vitals/issues/32">#32</a>). E.g. <code>[nginx.service, postgresql.service, docker.service]</code>.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_fail_on_severity</code></td>
+<td><code>info</code></td>
+<td>Severity at or above which a finding fails the host. <code>info</code> means any finding fails it, which is the pre-severity behaviour. Raise to <code>warning</code>/<code>critical</code> to triage. Also moves the fleet health score.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_finding_severity_overrides</code></td>
+<td><code>{}</code></td>
+<td>Per-finding severity overrides, merged over the shipped map. E.g. <code>{apparmor_disabled: info}</code>.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_finding_severities</code></td>
+<td>see <a href="https://github.com/sameeralam3127/linux-vitals/blob/main/roles/vitals_scan/defaults/main.yml">defaults</a></td>
+<td>The shipped finding-id to severity map. Prefer the overrides variable above; replacing this map means findings added later fall back to <code>warning</code>.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_severity_order</code></td>
+<td><code>[info, warning, critical]</code></td>
+<td>The severity ladder, least to most severe. Extend rather than reorder.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="vitals_heal----self-healing"><code>vitals_heal</code> -- self-healing<a class="headerlink" href="#vitals_heal----self-healing" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>linux_vitals_heal_enabled</code></td>
+<td><code>false</code></td>
+<td>Opt-in switch. When <code>false</code>, <code>vitals_heal</code>'s tasks are skipped entirely -- no service restarts are attempted.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_heal_settle_retries</code></td>
+<td><code>10</code></td>
+<td>After the restarts, how many more times a unit still activating, deactivating or reloading is polled with <code>systemctl show</code> before the role stops waiting. A unit that has not settled by then is reported <code>Manual Intervention Required</code> with outcome <code>unknown</code>, never <code>Fixed</code>.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_heal_settle_delay</code></td>
+<td><code>3</code></td>
+<td>Seconds between those polls. With the retries above, a unit that has not settled is waited on for up to 30 s. A unit that has already settled costs one poll.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_heal_stability_seconds</code></td>
+<td><code>5</code></td>
+<td>How long a restarted unit that came up must stay active, on the same run, to be reported <code>Fixed</code>. A unit that fails or is restarted by systemd inside the window is <code>Failed to Fix</code>. Waited out once per host, and only on hosts where a restarted unit came up. A unit that dies later than this is still reported <code>Fixed</code>.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_heal_restart_timeout</code></td>
+<td><code>120</code></td>
+<td>Seconds one restart may block the run before the role stops waiting and lets the settle poll judge the unit. The only other bound is the unit's own <code>TimeoutStartSec=</code>, which systemd disables by default for <code>Type=oneshot</code>, so one hung start job otherwise blocks the role -- and, under the linear strategy, every other host with it. The default is above systemd's own 90 s default, so a unit with a finite start timeout still reaches its own verdict first. A restart cut short is reported <code>Manual Intervention Required</code> with outcome <code>unknown</code> and reason <code>restart_timeout</code>; the start job itself is not cancelled. <code>0</code> waits as long as it takes. <a href="https://github.com/sameeralam3127/linux-vitals/issues/151">#151</a></td>
+</tr>
+<tr>
+<td><code>linux_vitals_heal_include_services</code></td>
+<td><code>["*"]</code></td>
+<td>Which failed units are in scope for a restart. Globs (<code>*</code>, <code>?</code>) matched against the unit name as <code>service_facts</code> reports it, with <code>.service</code> optional -- <code>nginx</code>, <code>nginx.service</code> and <code>nginx*</code> all match <code>nginx.service</code>. The default puts every failed, enabled unit in scope, which is the pre-guardrail behaviour. An empty list puts nothing in scope. <a href="https://github.com/sameeralam3127/linux-vitals/issues/148">#148</a></td>
+</tr>
+<tr>
+<td><code>linux_vitals_heal_exclude_services</code></td>
+<td><code>[]</code></td>
+<td>Units never to restart, whatever the include list says. Matched the same way. For anything you would not restart unattended: a database or clustered service, where an automatic restart can trigger recovery or failover at the wrong moment, or a <code>Type=oneshot</code> job, which a restart runs again from the start. An excluded unit gets no <code>healing_results</code> entry and is reported under <code>self_healing.skipped_by_policy</code> with reason <code>excluded</code>. <a href="https://github.com/sameeralam3127/linux-vitals/issues/148">#148</a></td>
+</tr>
+<tr>
+<td><code>linux_vitals_heal_max_restarts</code></td>
+<td><code>0</code></td>
+<td>The most units one run may restart on one host; <code>0</code> means no limit. Over the limit the host is left <strong>entirely</strong> alone -- every in-scope unit is skipped with reason <code>over_max_restarts</code> -- rather than restarting an arbitrary first N. Many units failing at once usually has one cause a restart will not fix. <a href="https://github.com/sameeralam3127/linux-vitals/issues/148">#148</a></td>
+</tr>
+<tr>
+<td><code>linux_vitals_heal_window_start</code></td>
+<td><code>""</code></td>
+<td>Start of the time of day, on the managed host's own clock, when self-healing may act, as 24-hour <code>HH:MM</code>. Empty means any time. Must be set together with the end; one alone fails the role with a message. The clock is read on the host at the moment of the decision, not from gathered facts. A host whose clock cannot be read is skipped with reason <code>window_unknown</code>. <a href="https://github.com/sameeralam3127/linux-vitals/issues/148">#148</a></td>
+</tr>
+<tr>
+<td><code>linux_vitals_heal_window_end</code></td>
+<td><code>""</code></td>
+<td>End of that window, as 24-hour <code>HH:MM</code>. An end before the start spans midnight, so <code>22:00</code>-<code>02:00</code> is the four hours around it. Outside the window every in-scope unit is skipped with reason <code>outside_window</code>. Unrelated to <code>linux_vitals_heal_stability_seconds</code>, which is how long a restart must hold rather than when one is allowed. <a href="https://github.com/sameeralam3127/linux-vitals/issues/148">#148</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="vitals_certs----tls-certificate-checks-opt-in"><code>vitals_certs</code> -- TLS certificate checks (opt-in)<a class="headerlink" href="#vitals_certs----tls-certificate-checks-opt-in" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>linux_vitals_certs_enabled</code></td>
+<td><code>false</code></td>
+<td>Opt-in switch. When <code>false</code> the role's tasks are skipped entirely -- no filesystem scan, no TLS connection.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_cert_warning_days</code></td>
+<td><code>30</code></td>
+<td>Days remaining at or below which a certificate produces a <code>warning</code> finding.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_cert_critical_days</code></td>
+<td><code>7</code></td>
+<td>Days remaining at or below which it produces <code>critical</code> instead. An already-expired certificate is always <code>critical</code>.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_cert_fs_paths</code></td>
+<td>see <a href="https://github.com/sameeralam3127/linux-vitals/blob/main/roles/vitals_certs/defaults/main.yml">defaults</a></td>
+<td>Directories and files searched on each host. Missing paths are skipped.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_cert_file_patterns</code></td>
+<td><code>["*.crt", "*.pem", "*.cer"]</code></td>
+<td>Filename globs treated as certificates. A matching file holding no certificate (a <code>privkey.pem</code>) is skipped, not reported as broken.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_cert_max_depth</code></td>
+<td><code>3</code></td>
+<td>How far below each directory to descend. <code>2</code> covers <code>letsencrypt/live/&lt;domain&gt;/cert.pem</code>.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_cert_trust_store_paths</code></td>
+<td><code>[/etc/ssl/certs, /etc/pki/tls/certs, /etc/pki/ca-trust]</code></td>
+<td>Still scanned, but only report when already expired. The system CA bundle is hundreds of certificates that are not yours; reporting their expiry would bury every real finding. Set to <code>[]</code> to report on everything.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_cert_endpoints</code></td>
+<td><code>[]</code></td>
+<td>Live TLS endpoints, as <code>{host, port, server_name}</code>. Connections are made <strong>from the managed host</strong>, so <code>localhost</code> means what that host serves. Empty by default -- enabling the role must not start scanning the network.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_cert_timeout</code></td>
+<td><code>5</code></td>
+<td>Seconds to wait for a handshake before recording the endpoint as unreachable.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_cert_weak_signature_algorithms</code></td>
+<td><code>[md5, sha1]</code></td>
+<td>Matched case-insensitively as a substring, so <code>sha1</code> catches <code>ecdsa-with-SHA1</code>.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_cert_minimum_tls_version</code></td>
+<td><code>"TLSv1.2"</code></td>
+<td>Minimum acceptable negotiated version at an endpoint.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="vitals_report----maintenance-workflow"><code>vitals_report</code> -- maintenance workflow<a class="headerlink" href="#vitals_report----maintenance-workflow" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>linux_vitals_phase</code></td>
+<td><code>"adhoc"</code></td>
+<td>One of <code>adhoc</code>, <code>baseline</code>, <code>postcheck</code>. Set by <code>playbooks/baseline.yml</code> / <code>postcheck.yml</code>; <code>healthcheck.yml</code> leaves it at <code>adhoc</code>.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_maintenance_id</code></td>
+<td><code>""</code></td>
+<td>Required (non-empty) when phase is <code>baseline</code> or <code>postcheck</code>. Correlates a baseline snapshot with its postcheck. Leading/trailing spaces are trimmed; <code>/</code>, <code>\</code>, control characters (including tabs and newlines), and a leading <code>.</code> are refused because this value names a directory under the snapshot root. Internal spaces remain valid.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_snapshot_dir</code></td>
+<td><code>"{{ inventory_dir }}/reports/snapshots"</code></td>
+<td>Root directory for per-host, per-phase JSON snapshots.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_baseline_max_age_hours</code></td>
+<td><code>72</code></td>
+<td>Warn during <code>postcheck</code> when a dated baseline is older than this many hours. Set to <code>0</code> to disable stale-baseline warnings; undated snapshots remain marked as age unknown.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_snapshot_shard</code></td>
+<td><code>""</code></td>
+<td>Names this run's part of a snapshot set shared by several runs of one maintenance id (a <a href="../performance/#sharding-a-large-fleet">sharded fleet</a>). Each run records its hosts in <code>&lt;maintenance_id&gt;/&lt;phase&gt;/.shards/&lt;shard&gt;.json</code>; a run that reuses a shard id for hosts it was not recorded with fails before writing any snapshot. Re-running all or some of a shard's hosts is allowed. Empty records the run as shard <code>default</code> and only warns on a different host set. Letters, digits, <code>.</code>, <code>_</code>, <code>-</code>, starting with a letter or digit.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_fail_on_status</code></td>
+<td><code>""</code></td>
+<td>Optional final pipeline gate. Empty never fails the run; <code>any_fail</code> fails when failed hosts exceed the threshold; <code>regression</code> considers only Pass → Fail hosts during a <code>postcheck</code>. Reports and notifications are produced before the gate runs.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_fail_threshold_count</code></td>
+<td><code>0</code></td>
+<td>Number of failed/regressed hosts tolerated before the optional fleet gate returns non-zero.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="vitals_report----output-and-archiving"><code>vitals_report</code> -- output and archiving<a class="headerlink" href="#vitals_report----output-and-archiving" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>linux_vitals_output_path</code></td>
+<td><code>"{{ inventory_dir }}/reports/linux_vitals_report.html"</code></td>
+<td>Where the HTML dashboard is written.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_report_file_mode</code></td>
+<td><code>"0644"</code></td>
+<td>Mode for generated HTML/JSON reports, optional metrics/CSV exports, archives, and per-host snapshots. Use <code>"0600"</code> to restrict reading to the automation user.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_report_dir_mode</code></td>
+<td><code>"0755"</code></td>
+<td>Mode for report, optional export, archive, and snapshot directories created by the role. Use <code>"0700"</code> to restrict traversal to the automation user.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_json_output_path</code></td>
+<td><code>"{{ inventory_dir }}/reports/linux_vitals_report.json"</code></td>
+<td>Where the JSON report is written. Set to <code>""</code> to skip JSON generation.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_metrics_output_path</code></td>
+<td><code>""</code></td>
+<td>Optional controller-side Prometheus text 0.0.4 file (use <code>.prom</code> for node_exporter's textfile collector). Empty disables generation; does not delete an old file. Must differ from CSV/HTML/JSON paths.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_csv_output_path</code></td>
+<td><code>""</code></td>
+<td>Optional controller-side 22-column fleet CSV. Empty disables generation; does not delete an old file. Must differ from metrics/HTML/JSON paths. See the <a href="../report-guide/#optional-prometheus-textfile-and-csv-exports">export guide</a>.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_report_title</code></td>
+<td><code>"LinuxVitals Health Check Dashboard"</code></td>
+<td>Title shown in the dashboard <code>&lt;title&gt;</code> and hero heading.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_archive_html_reports</code></td>
+<td><code>true</code></td>
+<td>Copy the HTML dashboard into <code>linux_vitals_report_archive_dir</code> with a UTC timestamp on every run.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_archive_json_reports</code></td>
+<td><code>false</code></td>
+<td>Same, for the JSON report.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_report_archive_dir</code></td>
+<td><code>"{{ linux_vitals_output_path \| dirname }}/archive"</code></td>
+<td>Where archived, timestamped copies are stored.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_report_retention_count</code></td>
+<td><code>10</code></td>
+<td>Keep only the newest N archived HTML/JSON files (per type) of this report; <code>0</code> disables pruning. Archives of other reports in the same directory are never counted or pruned.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_archive_timestamp</code></td>
+<td><code>""</code></td>
+<td>Override the UTC timestamp used for this run's archive filenames (mainly for testing); blank means "now". Pruning matches archives whose timestamp has the same shape, digits where this one has digits, so keep one format.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="vitals_report----slack"><code>vitals_report</code> -- Slack<a class="headerlink" href="#vitals_report----slack" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>linux_vitals_slack_webhook_url</code></td>
+<td><code>""</code></td>
+<td>Slack incoming webhook URL. Falls back to <code>.env</code>'s <code>SLACK_WEBHOOK_URL</code> if blank. Empty means Slack is skipped.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_slack_message_header</code></td>
+<td><code>"LinuxVitals Health Check"</code></td>
+<td>Heading at the top of the Slack message. The footer names LinuxVitals regardless, so the message stays identifiable when this is customised.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_slack_message_footer</code></td>
+<td><code>""</code></td>
+<td>Optional last line of the Slack message.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_slack_include_host_breakdown</code></td>
+<td><code>true</code></td>
+<td>Include the per-host breakdown table in the Slack message and the email. <code>false</code> also stops the email attaching the dashboard.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_slack_max_hosts</code></td>
+<td><code>20</code></td>
+<td>Maximum rows in the Slack host-breakdown table. Hosts are ordered worst-first, so the cap drops the least interesting ones and the message gains a <code>+ N more host(s) not shown</code> note. Clamped to 25 at render time: the table is one text object and Slack caps those at 3000 characters.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="vitals_report----email"><code>vitals_report</code> -- email<a class="headerlink" href="#vitals_report----email" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>linux_vitals_email_enabled</code></td>
+<td><code>false</code></td>
+<td>Must be <code>true</code>, with at least one recipient, for email to send.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_email_to</code></td>
+<td><code>[]</code></td>
+<td>Recipient list.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_email_cc</code></td>
+<td><code>[]</code></td>
+<td>CC list.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_email_from</code></td>
+<td><code>"linux-vitals@example.com"</code></td>
+<td>From address.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_email_host</code></td>
+<td><code>"localhost"</code></td>
+<td>SMTP host. Falls back to <code>.env</code>'s <code>EMAIL_SMTP_HOST</code> unless explicitly set to something other than <code>"localhost"</code>.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_email_port</code></td>
+<td><code>25</code></td>
+<td>SMTP port.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_email_secure</code></td>
+<td><code>"never"</code></td>
+<td><code>community.general.mail</code>'s <code>secure</code> mode (<code>never</code>, <code>starttls</code>, <code>always</code>).</td>
+</tr>
+<tr>
+<td><code>linux_vitals_email_username</code></td>
+<td><code>""</code></td>
+<td>SMTP username. Falls back to <code>.env</code>'s <code>EMAIL_SMTP_USERNAME</code>.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_email_password</code></td>
+<td><code>""</code></td>
+<td>SMTP password. Falls back to <code>.env</code>'s <code>EMAIL_SMTP_PASSWORD</code>.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_email_subject</code></td>
+<td><code>""</code></td>
+<td>Email subject line. Empty generates one that carries the result, for example <code>[LinuxVitals] FAIL · 7 hosts · 2 failing · 1 critical · postcheck lab-2026-10-16</code>. Any other value replaces it. Control characters, newlines among them, become spaces either way.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_email_format</code></td>
+<td><code>"html"</code></td>
+<td><code>html</code> sends an inline-styled HTML body; <code>text</code> sends a plain-text body with the same content, one short block per host.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_email_attach_report</code></td>
+<td><code>true</code></td>
+<td>Attach the HTML dashboard (<code>linux_vitals_output_path</code>) to the email. Skipped when the dashboard file does not exist, and when <code>linux_vitals_slack_include_host_breakdown</code> is <code>false</code>. The dashboard is every host's detail, so this puts it in every recipient's mailbox; see <a href="../threat-model/#what-leaves-your-network">threat-model.md</a>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="vitals_report----generic-webhook"><code>vitals_report</code> -- generic webhook<a class="headerlink" href="#vitals_report----generic-webhook" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>linux_vitals_generic_webhook_enabled</code></td>
+<td><code>false</code></td>
+<td>Must be <code>true</code>, with a resolved URL, for the webhook to send.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_generic_webhook_url</code></td>
+<td><code>""</code></td>
+<td>Webhook URL. Falls back to <code>.env</code>'s <code>GENERIC_WEBHOOK_URL</code> if blank.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_generic_webhook_headers</code></td>
+<td><code>{}</code></td>
+<td>Extra HTTP headers (e.g. <code>Authorization</code>).</td>
+</tr>
+<tr>
+<td><code>linux_vitals_generic_webhook_status_code</code></td>
+<td><code>200</code></td>
+<td>Expected HTTP status code for a successful POST.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_paging_min_severity</code></td>
+<td><code>critical</code></td>
+<td>Lowest severity of a <code>fail</code> finding that pages (<code>info</code>, <code>warning</code>, <code>critical</code>). A host is paged when it has at least one at or above this; the page's severity is the worst one. An <code>unknown</code> finding never pages and never raises a page's severity, whatever severity it carries -- it is listed under <code>unknown_checks</code> in the details of a page sent for the same host. <a href="https://github.com/sameeralam3127/linux-vitals/issues/65">#65</a></td>
+</tr>
+<tr>
+<td><code>linux_vitals_paging_retry_delay</code></td>
+<td><code>5</code></td>
+<td>Seconds before an event the service answered with 429 or a 5xx, or that never connected, is re-sent. At most three more attempts. Any other refusal is not retried.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_pagerduty_enabled</code></td>
+<td><code>false</code></td>
+<td>Send a PagerDuty Events API v2 event for each host that warrants a page. A routing key is then required; a missing one fails the run rather than silently paging nobody.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_pagerduty_routing_key</code></td>
+<td><code>""</code></td>
+<td>The integration (routing) key. Falls back to <code>.env</code>'s <code>PAGERDUTY_ROUTING_KEY</code> if blank. A credential.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_pagerduty_events_url</code></td>
+<td><code>https://events.pagerduty.com/v2/enqueue</code></td>
+<td>Events API v2 endpoint. Change it for a PagerDuty region that uses a different host.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_opsgenie_enabled</code></td>
+<td><code>false</code></td>
+<td>Send an Opsgenie alert for each host that warrants a page. An API key is then required. Atlassian ended Opsgenie sales on 4 June 2025 and ends support on 5 April 2027.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_opsgenie_api_key</code></td>
+<td><code>""</code></td>
+<td>The Opsgenie API integration key. Falls back to <code>.env</code>'s <code>OPSGENIE_API_KEY</code> if blank. A credential.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_opsgenie_alerts_url</code></td>
+<td><code>https://api.opsgenie.com/v2/alerts</code></td>
+<td>Create Alert endpoint. Change it for the EU instance or another region.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="facts-computed-at-runtime-not-overridable-defaults">Facts computed at runtime (not overridable defaults)<a class="headerlink" href="#facts-computed-at-runtime-not-overridable-defaults" title="Permanent link">&para;</a></h2>
+<p>These are set by role tasks, not <code>defaults/main.yml</code>, but are useful to
+know when writing custom templates or downstream automation against
+<code>linux_vitals_result</code> / the JSON report:</p>
+<table>
+<thead>
+<tr>
+<th>Fact</th>
+<th>Set by</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>linux_vitals_result</code></td>
+<td><code>vitals_scan</code> (built), <code>vitals_heal</code> (partially updates), <code>vitals_report</code> (adds <code>comparison</code>)</td>
+<td>The full per-host result object rendered into the dashboard/JSON.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_summary</code></td>
+<td><code>vitals_report/tasks/render.yml</code></td>
+<td>Fleet-wide rollup: <code>servers_checked</code>, <code>critical_error_count</code>, <code>failing_host_count</code> (an additive alias), <code>auto_fixed_count</code>, <code>health_score_pct</code>, <code>health_score_band</code>, <code>comparison_active</code>, <code>regressed_count</code>, <code>improved_count</code>, <code>new_hosts_count</code>, <code>snippet</code>.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_result.comparison</code></td>
+<td><code>vitals_scan</code> (default <code>{baseline_available: false}</code>), <code>vitals_report/tasks/compare.yml</code> (enriched during postcheck)</td>
+<td>Before/after comparison for this host; see <a href="../report-guide/#json-report">report-guide.md</a>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="env-variables-not-ansible-variables"><code>.env</code> variables (not Ansible variables)<a class="headerlink" href="#env-variables-not-ansible-variables" title="Permanent link">&para;</a></h2>
+<p>Read from <code>{{ inventory_dir }}/.env</code> by <code>vitals_report/tasks/config.yml</code>.
+See <a href="https://github.com/sameeralam3127/linux-vitals/blob/main/.env.example">.env.example</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Maps to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SLACK_WEBHOOK_URL</code></td>
+<td><code>linux_vitals_slack_webhook_url</code> fallback</td>
+</tr>
+<tr>
+<td><code>GENERIC_WEBHOOK_URL</code></td>
+<td><code>linux_vitals_generic_webhook_url</code> fallback</td>
+</tr>
+<tr>
+<td><code>PAGERDUTY_ROUTING_KEY</code></td>
+<td><code>linux_vitals_pagerduty_routing_key</code> fallback</td>
+</tr>
+<tr>
+<td><code>OPSGENIE_API_KEY</code></td>
+<td><code>linux_vitals_opsgenie_api_key</code> fallback</td>
+</tr>
+<tr>
+<td><code>EMAIL_SMTP_HOST</code></td>
+<td><code>linux_vitals_email_host</code> fallback</td>
+</tr>
+<tr>
+<td><code>EMAIL_SMTP_USERNAME</code></td>
+<td><code>linux_vitals_email_username</code> fallback</td>
+</tr>
+<tr>
+<td><code>EMAIL_SMTP_PASSWORD</code></td>
+<td><code>linux_vitals_email_password</code> fallback</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../configuration-reference/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Configuration">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Configuration
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../kernel-reboot-detection/" class="md-footer__link md-footer__link--next" aria-label="Next: Kernel and reboot detection">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Kernel and reboot detection
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      MIT licensed
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "search.highlight", "search.suggest", "content.code.copy", "content.action.edit", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

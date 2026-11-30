@@ -1,0 +1,1852 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Agentless health checks for a mixed Linux fleet, as an Ansible collection.">
+      
+      
+      
+        <link rel="canonical" href="https://sameeralam3127.github.io/linux-vitals/docs/testing/">
+      
+      
+        <link rel="prev" href="../state-schema/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Testing - LinuxVitals documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="red" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#testing" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="LinuxVitals documentation" class="md-header__button md-logo" aria-label="LinuxVitals documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            LinuxVitals documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Testing
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="red" data-md-color-accent="red"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="red" data-md-color-accent="red"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/sameeralam3127/linux-vitals" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sameeralam3127/linux-vitals
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="LinuxVitals documentation" class="md-nav__button md-logo" aria-label="LinuxVitals documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    LinuxVitals documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sameeralam3127/linux-vitals" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sameeralam3127/linux-vitals
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operate
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Operate
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../runbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operator runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../report-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Report guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../variable-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Variables
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kernel-reboot-detection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kernel and reboot detection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compatibility policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../threat-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Threat model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance and scale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../state-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Collected state schema
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribute
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contribute
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#when-tests-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When tests run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#distribution-coverage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Distribution coverage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#golden-file-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Golden-file tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notification-delivery-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notification delivery tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ansible-core-versions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ansible-core versions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ansible-core versions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#running-the-floor-locally" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running the floor locally
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#molecule-scenarios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Molecule scenarios
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Molecule scenarios">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#running-them" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running them
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-a-scenario-does" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a scenario does
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-suse-image-fallback-strategy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The SUSE image (fallback strategy)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-containers-cannot-prove" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What containers cannot prove
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#when-tests-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When tests run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#distribution-coverage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Distribution coverage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#golden-file-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Golden-file tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notification-delivery-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notification delivery tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ansible-core-versions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ansible-core versions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ansible-core versions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#running-the-floor-locally" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running the floor locally
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#molecule-scenarios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Molecule scenarios
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Molecule scenarios">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#running-them" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running them
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-a-scenario-does" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a scenario does
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-suse-image-fallback-strategy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The SUSE image (fallback strategy)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-containers-cannot-prove" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What containers cannot prove
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/sameeralam3127/linux-vitals/edit/main/docs/testing.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="testing">Testing<a class="headerlink" href="#testing" title="Permanent link">&para;</a></h1>
+<p>LinuxVitals has two layers of automated tests:</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Command</th>
+<th>What it proves</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit / template</td>
+<td><code>pytest -q</code></td>
+<td>Report templates render, reboot/kernel detection logic derives the right facts, the embedded discovery shell scripts are POSIX-clean, fixture host state produces the findings recorded in <code>tests/golden/</code>, and notifications are resolved and delivered to listeners on 127.0.0.1. No hosts involved.</td>
+</tr>
+<tr>
+<td>Molecule scenarios</td>
+<td><code>molecule test -s &lt;scenario&gt;</code></td>
+<td>The roles actually run end to end against a live systemd host of each supported distribution.</td>
+</tr>
+</tbody>
+</table>
+<p>Plus <code>ansible-lint roles/ playbooks/ molecule/ demo/</code> and
+<code>ansible-playbook playbooks/healthcheck.yml --syntax-check</code>.</p>
+<h2 id="when-tests-run">When tests run<a class="headerlink" href="#when-tests-run" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>When</th>
+<th>Workflow</th>
+<th>What runs</th>
+<th>Blocks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Every push to a pull request, forks included</td>
+<td><code>ci.yml</code></td>
+<td>Syntax check, ansible-lint and pytest, on the latest ansible-core and on 2.16</td>
+<td>Merging: <code>validate</code> is the required check</td>
+</tr>
+<tr>
+<td>A maintainer adds the <code>run-molecule</code> label to a pull request</td>
+<td><code>molecule-on-label.yml</code>, which calls <code>molecule.yml</code></td>
+<td>Every Molecule scenario against that pull request</td>
+<td>Nothing; the maintainer reads the result</td>
+</tr>
+<tr>
+<td>Saturday 03:17 UTC, on <code>main</code></td>
+<td><code>weekly.yml</code></td>
+<td>All of <code>ci.yml</code> and <code>molecule.yml</code></td>
+<td>Nothing; a failure opens an issue</td>
+</tr>
+<tr>
+<td>A <code>v*</code> tag</td>
+<td><code>release.yml</code></td>
+<td>Every Molecule scenario, then the fast checks, against the tagged commit</td>
+<td>Publishing to Galaxy</td>
+</tr>
+<tr>
+<td>Before each release, by the maintainer</td>
+<td>none (local)</td>
+<td>The roles against real VMs (<a href="https://github.com/sameeralam3127/linux-vitals/issues/156">#156</a>)</td>
+<td>The release</td>
+</tr>
+</tbody>
+</table>
+<p>A push to a branch with no pull request runs nothing, and merging does not
+re-run what the pull request already ran. Each push to a pull request
+cancels the run it replaces. <code>ci.yml</code>, <code>molecule.yml</code> and <code>weekly.yml</code> can
+also be started by hand from the Actions tab, or with
+<code>gh workflow run &lt;file&gt; --ref &lt;branch&gt;</code> for a branch in this repository.</p>
+<p><strong>Why Molecule is not on every pull request.</strong> It made every pull request wait
+an extra 4 minutes. In 100 CI runs its failures were container artefacts,
+one stale assertion in <code>verify.yml</code> and one HTTP 504. None of them was the only
+sign of a bug in the pull request. pytest and the 2.16 leg are what caught bugs
+before merge, so they stay blocking. <code>tests/test_molecule_scenarios.py</code> still
+checks every scenario's configuration on each pull request, and ansible-lint
+still lints <code>molecule/</code>.</p>
+<p><strong>Pull requests from forks</strong> run <code>ci.yml</code> under the <code>pull_request</code> event, with a
+read-only token and no secrets. A first-time contributor's run waits for a
+maintainer to approve it. Molecule, by label or by hand, runs the same way.
+Nothing in this repository uses <code>pull_request_target</code>.</p>
+<p><strong><code>validate</code> is a gate.</strong> It needs both lint-and-test legs and fails unless
+both succeeded. A job whose dependency failed would otherwise be skipped, and
+branch protection treats a skipped check as passed.
+<code>tests/test_ci_floor.py</code> pins these rules.</p>
+<h2 id="distribution-coverage">Distribution coverage<a class="headerlink" href="#distribution-coverage" title="Permanent link">&para;</a></h2>
+<p>The Molecule scenarios exercise these container images in CI:</p>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Distribution in the image</th>
+<th>Image</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ubuntu</td>
+<td>Ubuntu 24.04</td>
+<td><code>geerlingguy/docker-ubuntu2404-ansible:latest</code></td>
+</tr>
+<tr>
+<td>debian</td>
+<td>Debian 12</td>
+<td><code>geerlingguy/docker-debian12-ansible:latest</code></td>
+</tr>
+<tr>
+<td>rocky</td>
+<td>Rocky Linux 9</td>
+<td><code>geerlingguy/docker-rockylinux9-ansible:latest</code></td>
+</tr>
+<tr>
+<td>fedora</td>
+<td>Fedora 44</td>
+<td><code>geerlingguy/docker-fedora44-ansible:latest</code></td>
+</tr>
+<tr>
+<td>amazonlinux</td>
+<td>Amazon Linux 2023</td>
+<td><code>geerlingguy/docker-amazonlinux2023-ansible:latest</code></td>
+</tr>
+<tr>
+<td>opensuse</td>
+<td>openSUSE Leap 16.0</td>
+<td><code>dokken/opensuse-leap-16.0:latest</code></td>
+</tr>
+</tbody>
+</table>
+<p>The image tags are mutable. Other distribution versions, including
+Ubuntu 22.04, Debian 11, RHEL/AlmaLinux 8, openSUSE Leap 15 and SLES 15, have
+no coverage in this matrix. Fedora 42 and Leap 15.6 were replaced in November
+2026, after both reached end of life.</p>
+<p>The oldest supported ansible-core (2.16) runs the <strong>rocky</strong> scenario only.
+The other scenarios use the current development toolchain.</p>
+<p>Containers share the runner's kernel. These runs cannot validate a real
+kernel upgrade, bootloader state or a host's actual <code>/boot</code> filesystem.
+Real-VM coverage is tracked in <a href="https://github.com/sameeralam3127/linux-vitals/issues/156">#156</a>.</p>
+<p>When changing a Molecule image or the CI scenario matrix, update this table
+in the same pull request. Before each release, compare it with
+<code>molecule/*/molecule.yml</code> and <code>.github/workflows/molecule.yml</code>.</p>
+<h2 id="golden-file-tests">Golden-file tests<a class="headerlink" href="#golden-file-tests" title="Permanent link">&para;</a></h2>
+<p><code>tests/test_golden_findings.py</code> is the regression net for what the scan
+concludes about a host (<a href="https://github.com/sameeralam3127/linux-vitals/issues/98">#98</a>).
+Each file in <code>tests/fixtures/state/</code> is one host's collected state, in the
+shape <a href="../state-schema/">state-schema.md</a> specifies. The test runs every
+fixture through the real <code>vitals_scan</code> tasks -- <code>discovery.yml</code> and the files
+it imports, <code>reboot_facts.yml</code>, <code>services.yml</code>, <code>result.yml</code> and
+<code>severity.yml</code>, unmodified -- and compares the per-host result object with
+<code>tests/golden/&lt;fixture&gt;.json</code>.
+All fixtures run as hosts of one <code>ansible-playbook</code> invocation, so the suite
+takes seconds.</p>
+<p>Only collection is replaced. <code>setup</code> and <code>service_facts</code> become one <code>set_fact</code>
+of <code>ansible_facts</code>, and each <code>command</code> probe becomes a <code>set_fact</code> of the
+variable it registers. Each probe keeps its production <code>when:</code>, and the test
+fails if a fixture says a probe ran that the scan would have skipped on that
+platform (or the reverse). A task the adapter does not recognise -- a new
+module, a new probe -- fails the suite rather than being silently skipped, so a
+change that adds a probe also has to teach the adapter and the schema about it.</p>
+<p>The fixtures cover four distribution families in three conditions each
+(<code>healthy</code>, <code>degraded</code>, <code>critical</code>), and every finding in
+<code>linux_vitals_finding_severities</code> except <code>service_manual_followup</code> fires in at
+least one of them; a test enforces that, so a new finding needs a fixture that
+fires it. <code>service_manual_followup</code> depends on what <code>vitals_heal</code> did, not on
+collected state, and is covered by <code>tests/test_self_healing.py</code>.
+<code>vitals_certs</code> findings are out of scope while that role is frozen.</p>
+<p><strong><code>known_bug_*</code> fixtures</strong> snapshot output that is known to be wrong -- a
+mistyped severity override that passes a host with a finding, a <code>lastb</code> that
+could not run reported as no failed logins
+(<a href="https://github.com/sameeralam3127/linux-vitals/issues/39">#39</a>). They are
+there so that the fix produces a visible golden diff. When a fix lands, update
+the golden file and rename the fixture if it no longer describes a bug.</p>
+<p><strong>Regenerating.</strong> A golden diff is a behaviour change. When one is intended:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">LINUX_VITALS_UPDATE_GOLDEN</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>pytest<span class="w"> </span>tests/test_golden_findings.py
+git<span class="w"> </span>diff<span class="w"> </span>tests/golden/
+</code></pre></div>
+<p>Regenerate only in a pull request that means to change what the scan reports,
+and put the diff in it -- the diff is what the reviewer checks. A refactor that
+needs regenerated golden files is not a refactor. Never regenerate to make an
+unexplained failure go away.</p>
+<p><strong>Types are normalised.</strong> On ansible-core 2.16 a scalar template result is a
+string (<code>"85.0"</code>) where newer cores keep the number, so the comparison turns
+numeric and boolean strings back into values first. One set of golden files
+then passes on both the floor and the newest core. The types themselves are
+asserted by <code>test_numeric_coercion.py</code> and <code>test_core216_compat.py</code>.</p>
+<p><strong>Adding a fixture.</strong> Copy the closest existing one, keep its first line a
+one-sentence comment saying what the host represents, and give every probe
+<code>ran</code> and <code>rc</code>. Generate its golden file with the command above and read it
+before committing: the golden file records whatever the scan does, so a
+fixture that does not trigger what its comment claims would freeze the wrong
+thing.</p>
+<p><strong>Tagged runs.</strong> The golden run flattens the tasks into one untagged play, so
+it exercises neither tags nor the role's include and import structure.
+<code>tests/test_tagged_scan.py</code> runs the same fixtures through the role itself --
+<code>main.yml</code>'s includes with <code>apply: tags</code>, <code>discovery.yml</code>'s imports -- with
+collection swapped out the same way but every task keeping its tags. A run
+that executes every scan task (untagged, or <code>--tags discovery,kernel,reporting</code>)
+must reproduce the golden files exactly. Each focused selection
+(<code>--tags kernel,reporting</code> and so on, without <code>discovery</code>) must stop at the
+guard in <code>main.yml</code> before any probe runs, and name the command that works,
+as described under <em>Tags</em> in <a href="../architecture/">architecture.md</a>.</p>
+<p><strong>Finding a task.</strong> Tests that read a task's production text look it up by
+name with <code>tests/scan_tasks.py</code> (<code>scan_task()</code>, <code>discovery_tasks()</code>) rather
+than by file, so moving a task between the role's task files does not break
+them. <code>tests/test_scan_task_size.py</code> keeps each of those files at 250 lines
+or fewer, except <code>bootloader.yml</code>, a single task, which is pinned at its
+current length and may only shrink.</p>
+<h2 id="notification-delivery-tests">Notification delivery tests<a class="headerlink" href="#notification-delivery-tests" title="Permanent link">&para;</a></h2>
+<p><code>tests/test_notification_delivery.py</code> runs the real <code>vitals_report</code>
+<code>config.yml</code> and <code>notify.yml</code> and checks what actually arrives
+(<a href="https://github.com/sameeralam3127/linux-vitals/issues/29">#29</a>). An HTTP
+listener stands in for Slack and the generic webhook, and a small SMTP sink
+for the mail server. Both run in the test process on 127.0.0.1 with ephemeral
+ports. Nothing leaves the machine.</p>
+<p>Each scenario is one host in its own generated inventory directory, because
+<code>.env</code> is read from <code>inventory_dir</code>. All scenarios run as <code>serial: 1</code> batches
+of one <code>ansible-playbook</code> invocation, driven by
+<code>tests/fixtures/notification_delivery.yml</code>. Extra-vars apply to every host, so
+the extra-vars precedence case gets a second, one-host run. The tests cover:</p>
+<ul>
+<li><strong><code>.env</code> precedence</strong>: an inventory or extra-vars value wins over <code>.env</code>,
+  <code>.env</code> is used when inventory is unset, and a channel set in neither is
+  skipped. This covers both webhook URLs and the SMTP host, username and
+  password.</li>
+<li><strong>The send path</strong>: the Slack and webhook posts are <code>POST</code>s of
+  <code>application/json</code> whose parsed bodies equal what
+  <code>slack_message.json.j2</code> and <code>generic_webhook_payload.json.j2</code> render. The
+  webhook carries its configured headers. The email's body is what
+  <code>slack_message.txt.j2</code> renders.</li>
+<li><strong>Every skip condition</strong>: an empty Slack URL, the generic webhook disabled,
+  email disabled, and email with no recipients. Each must report the send
+  task as skipped, with nothing arriving for that channel. In the same
+  scenario another channel must arrive, so a dead listener cannot pass for a
+  skip.</li>
+</ul>
+<p><strong>Your <code>.env</code> is never read.</strong> A checkout usually holds a <code>.env</code> with real
+credentials, so the playbook never runs from it. It runs from a temporary
+copy of <code>ansible.cfg</code>, <code>galaxy.yml</code>, <code>meta/</code>, <code>plugins/</code> and <code>roles/</code>. This is
+an allowlist, so a <code>.env</code> cannot be copied. Every <code>ANSIBLE_*</code> and proxy
+variable is removed from the playbook's environment. The copy is then seeded
+with decoy <code>.env</code> files: at its root, next to the playbook, in the role
+directory, and above the inventory directories. They point at a second
+listener, which must receive nothing. If <code>config.yml</code> ever reads <code>.env</code> from
+anywhere but <code>inventory_dir</code>, these tests fail rather than post with your
+credentials.</p>
+<p>A failing scenario does not stop the others. Its block is rescued, and the
+test names the failed task and its message.</p>
+<h2 id="ansible-core-versions">ansible-core versions<a class="headerlink" href="#ansible-core-versions" title="Permanent link">&para;</a></h2>
+<p><code>meta/runtime.yml</code> declares <code>requires_ansible: "&gt;=2.16.0"</code>, and CI tests both
+ends of that range rather than only the newest core. Two total failures on
+2.16 (<a href="https://github.com/sameeralam3127/linux-vitals/issues/45">#45</a>,
+<a href="https://github.com/sameeralam3127/linux-vitals/issues/49">#49</a>) reached users
+through a CI that never ran it, and two more
+(<a href="https://github.com/sameeralam3127/linux-vitals/issues/81">#81</a>,
+<a href="https://github.com/sameeralam3127/linux-vitals/issues/85">#85</a>) were found the
+first time the suite did.</p>
+<table>
+<thead>
+<tr>
+<th>Job</th>
+<th>ansible-core</th>
+<th>Python</th>
+<th>Collections</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lint and test (latest ansible-core)</code></td>
+<td>latest (<code>requirements-dev.txt</code>)</td>
+<td>3.12</td>
+<td><code>requirements.yml</code></td>
+</tr>
+<tr>
+<td><code>lint and test (ansible-core 2.16)</code></td>
+<td>2.16.x</td>
+<td>3.10</td>
+<td><code>.github/constraints/collections-floor.yml</code></td>
+</tr>
+<tr>
+<td><code>molecule (&lt;scenario&gt;)</code>, all six</td>
+<td>latest</td>
+<td>3.12</td>
+<td><code>requirements.yml</code> + <code>molecule/collections.yml</code></td>
+</tr>
+<tr>
+<td><code>molecule (rocky, ansible-core 2.16)</code></td>
+<td>2.16.x</td>
+<td>3.10</td>
+<td><code>.github/constraints/collections-floor.yml</code></td>
+</tr>
+</tbody>
+</table>
+<p>The floor runs the whole pull-request check (syntax check, ansible-lint,
+pytest) but Molecule on one distribution only. Every 2.16 failure so far has been a core
+failure rather than a distribution one, so one scenario catches that class,
+and Rocky stands in for the RHEL estates most likely to sit on an older core.
+Python 3.10 is the oldest Python the README supports, so the floor job tests
+that claim too.</p>
+<p><strong>How the floor is pinned.</strong> <code>.github/constraints/ansible-core-floor.txt</code>
+pins the <code>2.16.x</code> series. <code>.github/scripts/install-tooling.sh floor</code> installs
+<code>requirements-dev.txt</code> without its own <code>ansible-core</code> line, under that
+constraint, then refuses to continue unless the installed core really is
+<code>2.16.x</code>. The pin in <code>requirements-dev.txt</code> is left alone because a
+constraints file can narrow a requirement but not contradict it, and a widened
+pin would be raised straight back by Dependabot.</p>
+<p><strong>Floor collections.</strong> <code>community.general</code> 12 and <code>community.docker</code> 5 require
+ansible-core 2.17 or later, so the floor jobs install the newest majors that
+still support 2.16 (<code>collections-floor.yml</code>). See
+<a href="https://github.com/sameeralam3127/linux-vitals/issues/86">#86</a> for what this
+means for users on 2.16.</p>
+<p><strong>Raising the floor</strong> is a change to <code>meta/runtime.yml</code> and
+<code>ansible-core-floor.txt</code> together, plus the floor job names in <code>ci.yml</code> and
+<code>molecule.yml</code>. <code>tests/test_ci_floor.py</code> fails if the constraint and
+<code>meta/runtime.yml</code> disagree, or if <code>validate</code>, the check branch protection
+requires, disappears.</p>
+<h3 id="running-the-floor-locally">Running the floor locally<a class="headerlink" href="#running-the-floor-locally" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>python3.10<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv-floor<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>.<span class="w"> </span>.venv-floor/bin/activate
+./.github/scripts/install-tooling.sh<span class="w"> </span>floor
+pytest<span class="w"> </span>-q
+</code></pre></div>
+<p>That runs the suite on 2.16 against whatever collections you already have
+installed, which is what catches core failures such as #81 and #85. To match
+CI exactly, also install the floor collections:</p>
+<div class="highlight"><pre><span></span><code>ansible-galaxy<span class="w"> </span>collection<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>.github/constraints/collections-floor.yml<span class="w"> </span>--force
+</code></pre></div>
+<p><code>--force</code> is needed because <code>ansible-galaxy</code> will not downgrade an installed
+collection. The collections path is shared with your usual environment, so
+switch back afterwards with
+<code>ansible-galaxy collection install -r requirements.yml --force</code>.</p>
+<h2 id="molecule-scenarios">Molecule scenarios<a class="headerlink" href="#molecule-scenarios" title="Permanent link">&para;</a></h2>
+<p>One scenario per supported distribution:</p>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Image</th>
+<th>Stands in for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ubuntu</code></td>
+<td><code>geerlingguy/docker-ubuntu2404-ansible</code></td>
+<td>Ubuntu</td>
+</tr>
+<tr>
+<td><code>debian</code></td>
+<td><code>geerlingguy/docker-debian12-ansible</code></td>
+<td>Debian</td>
+</tr>
+<tr>
+<td><code>rocky</code></td>
+<td><code>geerlingguy/docker-rockylinux9-ansible</code></td>
+<td>RHEL-compatible (RHEL, AlmaLinux, CentOS Stream)</td>
+</tr>
+<tr>
+<td><code>fedora</code></td>
+<td><code>geerlingguy/docker-fedora44-ansible</code></td>
+<td>Fedora, and the newest dnf5/systemd behaviour ahead of RHEL</td>
+</tr>
+<tr>
+<td><code>amazonlinux</code></td>
+<td><code>geerlingguy/docker-amazonlinux2023-ansible</code></td>
+<td>Amazon Linux 2023</td>
+</tr>
+<tr>
+<td><code>opensuse</code></td>
+<td><code>dokken/opensuse-leap-16.0</code></td>
+<td>SUSE family (openSUSE Leap, SLES)</td>
+</tr>
+</tbody>
+</table>
+<p>Each one boots a container with <strong>systemd as PID 1</strong> (privileged, host cgroup
+namespace) -- <code>vitals_scan</code> reads <code>service_facts</code> and <code>journalctl</code>, so a
+sleep-forever container would exercise none of the paths worth testing.</p>
+<h3 id="running-them">Running them<a class="headerlink" href="#running-them" title="Permanent link">&para;</a></h3>
+<p>Requires a working Docker daemon. Everything else is installed by
+<code>pip install -r requirements-dev.txt</code>.</p>
+<div class="highlight"><pre><span></span><code>molecule<span class="w"> </span><span class="nb">test</span><span class="w"> </span>-s<span class="w"> </span>ubuntu<span class="w">          </span><span class="c1"># one distribution, full create/converge/verify/destroy</span>
+molecule<span class="w"> </span><span class="nb">test</span><span class="w"> </span>--all<span class="w">              </span><span class="c1"># every scenario, sequentially</span>
+
+molecule<span class="w"> </span>converge<span class="w"> </span>-s<span class="w"> </span>rocky<span class="w">       </span><span class="c1"># leave the container up for debugging</span>
+molecule<span class="w"> </span>login<span class="w"> </span>-s<span class="w"> </span>rocky<span class="w">          </span><span class="c1"># shell into it</span>
+molecule<span class="w"> </span>verify<span class="w"> </span>-s<span class="w"> </span>rocky<span class="w">         </span><span class="c1"># re-run only the assertions</span>
+molecule<span class="w"> </span>destroy<span class="w"> </span>-s<span class="w"> </span>rocky<span class="w">        </span><span class="c1"># clean up</span>
+</code></pre></div>
+<p>The generated dashboard, JSON report, and archive for a run land in that
+scenario's ephemeral directory (<code>molecule converge</code> prints the path; it is
+<code>~/.ansible/tmp/molecule.*.&lt;scenario&gt;/reports/</code>).</p>
+<h3 id="what-a-scenario-does">What a scenario does<a class="headerlink" href="#what-a-scenario-does" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>create</strong> -- starts the container and ensures
+   <code>.dev-collections/ansible_collections/sameeralam3127/linux_vitals</code> links back
+   to the repo, so <code>converge.yml</code>'s FQCN roles resolve from a fresh clone.</li>
+<li><strong>prepare</strong> -- bootstraps a Python interpreter Ansible can use, installs the
+   packages the checks look for (chrony, and <code>yum-utils</code> on Rocky so
+   <code>needs-restarting</code> exists), then plants four systemd units:</li>
+<li><code>molecule-flaky.service</code>, which fails on first start and succeeds on
+     restart -- a service <code>vitals_heal</code> can genuinely fix;</li>
+<li><code>molecule-broken.service</code> (<code>ExecStart=/bin/false</code>), which can never be
+     fixed;</li>
+<li><code>molecule-slow-start.service</code> (<code>Type=notify</code>), which takes about 5 s to
+     report ready after its restart -- slow, but fixed
+     (<a href="https://github.com/sameeralam3127/linux-vitals/issues/24">#24</a>);</li>
+<li><code>molecule-unstable.service</code>, which is running when its restart returns
+     and exits non-zero about 3 s later -- the case a single post-restart look
+     reports as <code>Fixed</code> (#24). It is named to sort last, because units are
+     restarted in name order and nothing slow may run between its restart and
+     the check.
+   All four are enabled and left in a failed state. The last two are planted
+   by <code>molecule/resources/tasks/heal_settle_prepare.yml</code>.</li>
+<li><strong>converge</strong> -- runs <code>vitals_scan</code> -&gt; <code>vitals_heal</code> -&gt; <code>vitals_report</code> with
+   <code>linux_vitals_heal_enabled: true</code>, writing reports into the scenario's
+   ephemeral directory instead of <code>inventory_dir</code>.</li>
+<li><strong>verify</strong> -- asserts against the generated JSON report, the HTML dashboard,
+   and the container itself:</li>
+<li><strong>discovery</strong>: OS family, package manager, log source, uptime, memory,
+     running kernel, boot-space status, security-control status, and that the
+     installed time-sync unit was resolved (and, where a container can run it,
+     that it is active);</li>
+<li><strong>reboot detection</strong>: the source is one this distribution can actually
+     provide, so a regression that silently degrades to the kernel-comparison
+     fallback fails the scenario (see
+     <a href="../kernel-reboot-detection/">kernel-reboot-detection.md</a>);</li>
+<li><strong>self-healing</strong>: <code>molecule-flaky.service</code> is reported <code>Fixed</code>, is counted
+     in <code>auto_fixed_count</code>, and is genuinely <code>active</code> on the host;
+     <code>molecule-broken.service</code> is <em>not</em> fixed and raises a
+     "requires manual follow-up" finding; <code>molecule-slow-start.service</code> is
+     <code>Fixed</code> and <code>molecule-unstable.service</code> is <code>Failed to Fix</code>, and every
+     outcome carries an <code>outcome</code>, <code>reason</code> and <code>detail</code>
+     (<code>molecule/resources/tasks/heal_settle_verify.yml</code>);</li>
+<li><strong>reporting</strong>: the JSON summary, the rendered dashboard, and the
+     timestamped archive copy;</li>
+<li><strong>bounded journal scans</strong>
+     (<a href="https://github.com/sameeralam3127/linux-vitals/issues/23">#23</a>): last,
+     because it floods the journal. It writes 5,000 <code>err</code> entries with
+     <code>systemd-cat</code>, confirms the journal kept them all, scans again with
+     <code>linux_vitals_log_max_lines: 200</code>, and asserts that both probes returned
+     at most 200 lines, both counts stopped at exactly 200, both excerpts come
+     from the flood (so the newest entries were the ones kept), and no full
+     match list was kept
+     (<code>molecule/resources/tasks/journal_bound.yml</code>).</li>
+</ol>
+<p>Each distribution reaches reboot detection by a different route, which is the
+point of running all six:</p>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th><code>reboot_required_source</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ubuntu</code></td>
+<td><code>reboot-required-file</code></td>
+</tr>
+<tr>
+<td><code>debian</code></td>
+<td><code>reboot-required-file</code></td>
+</tr>
+<tr>
+<td><code>rocky</code></td>
+<td><code>needs-restarting</code></td>
+</tr>
+<tr>
+<td><code>amazonlinux</code></td>
+<td><code>needs-restarting</code></td>
+</tr>
+<tr>
+<td><code>fedora</code></td>
+<td><code>dnf-needs-restarting</code> (dnf5)</td>
+</tr>
+<tr>
+<td><code>opensuse</code></td>
+<td><code>zypper-needs-rebooting</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-suse-image-fallback-strategy">The SUSE image (fallback strategy)<a class="headerlink" href="#the-suse-image-fallback-strategy" title="Permanent link">&para;</a></h3>
+<p>There is no systemd + Ansible-ready openSUSE image from the same publisher as
+the others, so the SUSE scenario uses Chef's <code>dokken/opensuse-leap-16.0</code>,
+which runs systemd as PID 1 but does not promise a Python interpreter.
+<code>prepare.yml</code> installs <code>python313</code>, Leap 16.0's system Python, over <code>raw</code> when
+<code>/usr/bin/python3.13</code> is missing, and the scenario pins
+<code>ansible_python_interpreter</code> to that path. This is per-scenario configuration
+(<code>vitals_python_package</code> / <code>vitals_python_interpreter</code> in
+<code>molecule/opensuse/molecule.yml</code>), so swapping in a different SUSE image later
+means changing two lines.</p>
+<p>If the dokken image ever becomes unavailable, the fallbacks in order of
+preference are: build a small <code>Dockerfile</code> from <code>opensuse/leap:16.0</code> that
+installs <code>systemd</code> and <code>python313</code>; or drop to <code>opensuse/tumbleweed</code>, accepting
+that it tracks a rolling release rather than the SLES-aligned Leap.</p>
+<h3 id="what-containers-cannot-prove">What containers cannot prove<a class="headerlink" href="#what-containers-cannot-prove" title="Permanent link">&para;</a></h3>
+<p>Containers share the host kernel and have no bootloader, so some findings fire
+in every scenario and are deliberately not asserted against:</p>
+<ul>
+<li><code>Latest installed kernel is not currently running</code> -- <code>/lib/modules</code> is empty
+  in a container, so no installed kernel can match <code>uname -r</code>.</li>
+<li>Bootloader validation reports <code>unavailable</code> -- there is no <code>/boot</code> content,
+  no GRUB, and no systemd-boot loader configuration.</li>
+<li><code>boot_space_status</code> is <code>Not Available</code> -- <code>/boot</code> is not a separate mount.</li>
+<li><code>RAM usage is critical</code> can fire depending on the Docker host's memory
+  pressure at the time.</li>
+<li><code>chronyd</code> does not start in the openSUSE image on GitHub's runners, so that
+  scenario sets <code>vitals_expect_time_sync_active: false</code>. It still asserts the
+  installed unit was <em>resolved</em> -- what the scan is responsible for -- just not
+  that chrony can discipline a clock it does not own.</li>
+</ul>
+<p>Bootloader resolution and latest-kernel filtering are covered instead by the
+synthetic-root unit tests in <code>tests/test_reboot_detection.py</code>, which run the
+real discovery shell scripts against a fabricated <code>/boot</code> layout.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../state-schema/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Collected state schema">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Collected state schema
+              </div>
+            </div>
+          </a>
+        
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      MIT licensed
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "search.highlight", "search.suggest", "content.code.copy", "content.action.edit", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

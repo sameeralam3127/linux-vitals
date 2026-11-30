@@ -1,0 +1,2881 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Agentless health checks for a mixed Linux fleet, as an Ansible collection.">
+      
+      
+      
+        <link rel="canonical" href="https://sameeralam3127.github.io/linux-vitals/docs/runbook/">
+      
+      
+        <link rel="prev" href="../getting-started/">
+      
+      
+        <link rel="next" href="../report-guide/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Operator runbook - LinuxVitals documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="red" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#operator-runbook" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="LinuxVitals documentation" class="md-header__button md-logo" aria-label="LinuxVitals documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            LinuxVitals documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Operator runbook
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="red" data-md-color-accent="red"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="red" data-md-color-accent="red"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/sameeralam3127/linux-vitals" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sameeralam3127/linux-vitals
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="LinuxVitals documentation" class="md-nav__button md-logo" aria-label="LinuxVitals documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    LinuxVitals documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sameeralam3127/linux-vitals" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sameeralam3127/linux-vitals
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operate
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Operate
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operator runbook
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operator runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#contents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contents
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#triage-reading-a-report-in-the-right-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Triage: reading a report in the right order
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#critical-findings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Critical findings
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Critical findings">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ram_critical----ram-usage-is-critical" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ram_critical -- RAM usage is critical
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#journald_inactive----systemd-journald-is-not-active" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        journald_inactive -- systemd-journald is not active
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#service_manual_followup----a-service-requires-manual-follow-up" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        service_manual_followup -- a service requires manual follow-up
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cert_expired----a-certificate-has-already-expired" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cert_expired -- a certificate has already expired
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#firewall_inactive----no-active-firewall-was-detected" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        firewall_inactive -- no active firewall was detected
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ssh_permit_empty_passwords_enabled----sshd-allows-empty-passwords" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ssh_permit_empty_passwords_enabled -- sshd allows empty passwords
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#filesystem_read_only----a-filesystem-unexpectedly-became-read-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        filesystem_read_only -- a filesystem unexpectedly became read-only
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#warning-findings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Warning findings
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Warning findings">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#reboot_required----system-reboot-is-required" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reboot_required -- system reboot is required
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#kernel_not_latest--bootloader_mismatch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        kernel_not_latest / bootloader_mismatch
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#boot_space_low----boot-partition-free-space-is-low" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        boot_space_low -- boot partition free space is low
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#filesystem_space_low----a-filesystem-is-running-out-of-space" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        filesystem_space_low -- a filesystem is running out of space
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#filesystem_inodes_low----a-filesystem-is-running-out-of-inodes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        filesystem_inodes_low -- a filesystem is running out of inodes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#filesystem_unavailable----a-filesystems-capacity-could-not-be-read" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        filesystem_unavailable -- a filesystem's capacity could not be read
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#filesystem_probe_degraded----some-filesystem-facts-could-not-be-read" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        filesystem_probe_degraded -- some filesystem facts could not be read
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sssd_inactive--time_sync_absent--time_sync_inactive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sssd_inactive / time_sync_absent / time_sync_inactive
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#required_service_inactive----an-operator-declared-required-service-is-not-active" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        required_service_inactive -- an operator-declared required service is not active
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#failed_units_present----enabled-units-are-in-a-failed-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        failed_units_present -- enabled units are in a failed state
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#selinux_disabled--apparmor_disabled" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        selinux_disabled / apparmor_disabled
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ssh_permit_root_login_insecure----sshd-allows-root-login" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ssh_permit_root_login_insecure -- sshd allows root login
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ssh_password_authentication_enabled----sshd-allows-password-authentication" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ssh_password_authentication_enabled -- sshd allows password authentication
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ssh_password_authentication_enabled -- sshd allows password authentication">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#sshd--t-could-not-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sshd -T could not run
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#kernel_tainted----the-kernel-is-tainted" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        kernel_tainted -- the kernel is tainted
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reboot_blocking_deleted_libs----a-process-is-holding-a-deleted-library-open" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reboot_blocking_deleted_libs -- a process is holding a deleted library open
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#kernel_install_failures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        kernel_install_failures
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cpu_load_high----cpu-load-is-high-for-the-number-of-cpus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cpu_load_high -- CPU load is high for the number of CPUs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pressure_stall_high----tasks-are-stalled-waiting-for-cpu-memory-or-io" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pressure_stall_high -- tasks are stalled waiting for CPU, memory or I/O
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#swap_paging_high----the-host-is-actively-swapping" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        swap_paging_high -- the host is actively swapping
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#informational-findings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Informational findings
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Informational findings">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#log_errors----recent-logs-contain-error-entries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        log_errors -- recent logs contain error entries
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#failed_logins----recent-failed-login-attempts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        failed_logins -- recent failed login attempts
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#certificate-findings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Certificate findings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#procedures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Procedures
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Procedures">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#procedure-a-maintenance-window" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Procedure: a maintenance window
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#procedure-responding-to-a-fleet-wide-alert" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Procedure: responding to a fleet-wide alert
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#procedure-onboarding-a-host-into-the-fleet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Procedure: onboarding a host into the fleet
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#procedure-paging-on-call-from-a-scheduled-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Procedure: paging on-call from a scheduled run
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#procedure-enabling-self-healing-safely" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Procedure: enabling self-healing safely
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-linuxvitals-is-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When LinuxVitals is wrong
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#unreadable-system-journals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unreadable system journals
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../report-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Report guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../variable-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Variables
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kernel-reboot-detection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kernel and reboot detection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compatibility policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../threat-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Threat model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance and scale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../state-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Collected state schema
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribute
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contribute
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#contents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contents
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#triage-reading-a-report-in-the-right-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Triage: reading a report in the right order
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#critical-findings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Critical findings
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Critical findings">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ram_critical----ram-usage-is-critical" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ram_critical -- RAM usage is critical
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#journald_inactive----systemd-journald-is-not-active" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        journald_inactive -- systemd-journald is not active
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#service_manual_followup----a-service-requires-manual-follow-up" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        service_manual_followup -- a service requires manual follow-up
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cert_expired----a-certificate-has-already-expired" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cert_expired -- a certificate has already expired
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#firewall_inactive----no-active-firewall-was-detected" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        firewall_inactive -- no active firewall was detected
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ssh_permit_empty_passwords_enabled----sshd-allows-empty-passwords" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ssh_permit_empty_passwords_enabled -- sshd allows empty passwords
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#filesystem_read_only----a-filesystem-unexpectedly-became-read-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        filesystem_read_only -- a filesystem unexpectedly became read-only
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#warning-findings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Warning findings
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Warning findings">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#reboot_required----system-reboot-is-required" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reboot_required -- system reboot is required
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#kernel_not_latest--bootloader_mismatch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        kernel_not_latest / bootloader_mismatch
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#boot_space_low----boot-partition-free-space-is-low" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        boot_space_low -- boot partition free space is low
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#filesystem_space_low----a-filesystem-is-running-out-of-space" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        filesystem_space_low -- a filesystem is running out of space
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#filesystem_inodes_low----a-filesystem-is-running-out-of-inodes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        filesystem_inodes_low -- a filesystem is running out of inodes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#filesystem_unavailable----a-filesystems-capacity-could-not-be-read" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        filesystem_unavailable -- a filesystem's capacity could not be read
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#filesystem_probe_degraded----some-filesystem-facts-could-not-be-read" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        filesystem_probe_degraded -- some filesystem facts could not be read
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sssd_inactive--time_sync_absent--time_sync_inactive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sssd_inactive / time_sync_absent / time_sync_inactive
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#required_service_inactive----an-operator-declared-required-service-is-not-active" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        required_service_inactive -- an operator-declared required service is not active
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#failed_units_present----enabled-units-are-in-a-failed-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        failed_units_present -- enabled units are in a failed state
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#selinux_disabled--apparmor_disabled" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        selinux_disabled / apparmor_disabled
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ssh_permit_root_login_insecure----sshd-allows-root-login" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ssh_permit_root_login_insecure -- sshd allows root login
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ssh_password_authentication_enabled----sshd-allows-password-authentication" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ssh_password_authentication_enabled -- sshd allows password authentication
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ssh_password_authentication_enabled -- sshd allows password authentication">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#sshd--t-could-not-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sshd -T could not run
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#kernel_tainted----the-kernel-is-tainted" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        kernel_tainted -- the kernel is tainted
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reboot_blocking_deleted_libs----a-process-is-holding-a-deleted-library-open" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reboot_blocking_deleted_libs -- a process is holding a deleted library open
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#kernel_install_failures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        kernel_install_failures
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cpu_load_high----cpu-load-is-high-for-the-number-of-cpus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cpu_load_high -- CPU load is high for the number of CPUs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pressure_stall_high----tasks-are-stalled-waiting-for-cpu-memory-or-io" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pressure_stall_high -- tasks are stalled waiting for CPU, memory or I/O
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#swap_paging_high----the-host-is-actively-swapping" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        swap_paging_high -- the host is actively swapping
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#informational-findings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Informational findings
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Informational findings">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#log_errors----recent-logs-contain-error-entries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        log_errors -- recent logs contain error entries
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#failed_logins----recent-failed-login-attempts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        failed_logins -- recent failed login attempts
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#certificate-findings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Certificate findings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#procedures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Procedures
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Procedures">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#procedure-a-maintenance-window" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Procedure: a maintenance window
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#procedure-responding-to-a-fleet-wide-alert" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Procedure: responding to a fleet-wide alert
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#procedure-onboarding-a-host-into-the-fleet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Procedure: onboarding a host into the fleet
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#procedure-paging-on-call-from-a-scheduled-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Procedure: paging on-call from a scheduled run
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#procedure-enabling-self-healing-safely" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Procedure: enabling self-healing safely
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-linuxvitals-is-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When LinuxVitals is wrong
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#unreadable-system-journals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unreadable system journals
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/sameeralam3127/linux-vitals/edit/main/docs/runbook.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="operator-runbook">Operator runbook<a class="headerlink" href="#operator-runbook" title="Permanent link">&para;</a></h1>
+<p>What to do when LinuxVitals reports something. One section per finding, each
+with what it actually means, how to confirm it independently, and what to do
+about it.</p>
+<p><a href="../troubleshooting/">Troubleshooting</a> is the companion to this: it covers the
+tool misbehaving. This covers the <em>fleet</em> misbehaving.</p>
+<h2 id="contents">Contents<a class="headerlink" href="#contents" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="#triage-reading-a-report-in-the-right-order">Triage: reading a report in the right order</a></li>
+<li><a href="#critical-findings">Critical findings</a></li>
+<li><a href="#warning-findings">Warning findings</a></li>
+<li><a href="#informational-findings">Informational findings</a></li>
+<li><a href="#certificate-findings">Certificate findings</a></li>
+<li><a href="#procedures">Procedures</a></li>
+<li><a href="#when-linuxvitals-is-wrong">When LinuxVitals is wrong</a></li>
+</ul>
+<h2 id="triage-reading-a-report-in-the-right-order">Triage: reading a report in the right order<a class="headerlink" href="#triage-reading-a-report-in-the-right-order" title="Permanent link">&para;</a></h2>
+<p>The dashboard is a queue, not a list. Work it in this order:</p>
+<ol>
+<li><strong>Critical hosts tile.</strong> These have at least one finding that means
+   something is broken now, or that you are blind to it. Filter to them with
+   the <strong>Critical</strong> severity chip.</li>
+<li><strong>Regressed</strong> (postcheck runs only). A host that was passing before your
+   maintenance window and is failing after it is the window's fault until
+   proven otherwise.</li>
+<li><strong>Warning hosts.</strong> Work these in a batch, not one at a time -- most warning
+   findings are fleet-wide patterns (a missed reboot wave, a config drift),
+   not individual incidents.</li>
+<li><strong>Info.</strong> Read weekly. Never page on these.</li>
+</ol>
+<p>A few numbers worth checking before you start:</p>
+<ul>
+<li><code>summary.unreported_host_count</code> (the <em>Not checked</em> tile). A host that
+  could not be scanned is named in <code>summary.unreported_hosts</code>, with a status of
+  <code>Unknown</code> and a reason. Read these first: nothing else in the report says
+  anything about them, and the health score and <code>overall_status</code> already count
+  them against you.</li>
+<li><code>summary.servers_checked</code> against your expected host count. It counts the
+  hosts that produced a result; add <code>unreported_host_count</code> for what the play
+  targeted.</li>
+<li><code>summary.fail_on_severity</code>. If someone raised it, hosts with warnings are
+  reported as <code>Pass</code>. The severity column still tells the truth; the status
+  column is answering a different question.</li>
+<li><code>summary.unknown_host_count</code> (the <em>Hosts with unknown checks</em> tile). A
+  finding marked <code>unknown</code> means the check could not run on that host, so
+  nothing is known about what it covers. Read its <code>reason</code>, which usually
+  names a missing tool or an unreadable file, and fix that first: until it
+  runs, the absence of a problem there is not evidence of anything.</li>
+</ul>
+<h2 id="critical-findings">Critical findings<a class="headerlink" href="#critical-findings" title="Permanent link">&para;</a></h2>
+<h3 id="ram_critical----ram-usage-is-critical"><code>ram_critical</code> -- RAM usage is critical<a class="headerlink" href="#ram_critical----ram-usage-is-critical" title="Permanent link">&para;</a></h3>
+<p><strong>Means:</strong> used memory is at or above <code>linux_vitals_ram_critical_threshold</code>
+(default 95%). The next allocation spike is an OOM kill.</p>
+<p><strong>Confirm:</strong>
+<div class="highlight"><pre><span></span><code>free<span class="w"> </span>-m
+ps<span class="w"> </span>-eo<span class="w"> </span>pid,ppid,rss,comm<span class="w"> </span>--sort<span class="o">=</span>-rss<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-15
+journalctl<span class="w"> </span>-k<span class="w"> </span>--since<span class="w"> </span><span class="s2">"24 hours ago"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"out of memory\|oom_kill"</span>
+</code></pre></div></p>
+<p><strong>Do:</strong> if the journal already shows OOM kills, this is an incident, not a
+warning -- find what was killed and whether it restarted. If not, identify the
+top consumer. A steadily climbing RSS on one process across several runs is a
+leak; compare against the previous archived report rather than guessing.</p>
+<p><strong>Do not</strong> simply raise the threshold to clear the finding. If 95% is genuinely
+normal for this host class, set <code>linux_vitals_ram_critical_threshold</code> in that
+group's <code>group_vars</code> and write down why.</p>
+<h3 id="journald_inactive----systemd-journald-is-not-active"><code>journald_inactive</code> -- systemd-journald is not active<a class="headerlink" href="#journald_inactive----systemd-journald-is-not-active" title="Permanent link">&para;</a></h3>
+<p><strong>Means:</strong> the host's own logging is down. Every other log-derived finding on
+this host is now unreliable, including the absence of findings.</p>
+<p><strong>Confirm:</strong>
+<div class="highlight"><pre><span></span><code>systemctl<span class="w"> </span>status<span class="w"> </span>systemd-journald
+journalctl<span class="w"> </span>--disk-usage
+df<span class="w"> </span>-h<span class="w"> </span>/var/log
+</code></pre></div></p>
+<p><strong>Do:</strong> most often this is a full <code>/var/log</code> or a corrupt journal file.
+<code>journalctl --verify</code> identifies a bad file; <code>systemctl restart
+systemd-journald</code> recovers after you have made space. <strong>Treat any other finding
+on this host as unproven until logging is back.</strong></p>
+<h3 id="service_manual_followup----a-service-requires-manual-follow-up"><code>service_manual_followup</code> -- a service requires manual follow-up<a class="headerlink" href="#service_manual_followup----a-service-requires-manual-follow-up" title="Permanent link">&para;</a></h3>
+<p><strong>Means:</strong> <code>vitals_heal</code> restarted an enabled service that was in a failed
+state, and the restart did not hold. The <code>subject</code> field names the unit; the
+matching entry in <code>self_healing.healing_results</code> says why in <code>reason</code> and
+<code>detail</code> (see <a href="../report-guide/#self-healing-outcomes">Self-healing outcomes</a>):</p>
+<table>
+<thead>
+<tr>
+<th><code>reason</code></th>
+<th>What happened</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>failed</code></td>
+<td>It failed again: its start job failed (<code>detail</code> then quotes the restart's error), or it came up and failed within the stability window</td>
+</tr>
+<tr>
+<td><code>restarted_during_check</code></td>
+<td>It came up, crashed, and systemd's <code>Restart=</code> brought it back -- it is flapping</td>
+</tr>
+<tr>
+<td><code>restart_error</code></td>
+<td><code>systemctl start</code> failed without leaving a failed unit -- the unit is missing, or its state could not be read; <code>detail</code> has the error</td>
+</tr>
+<tr>
+<td><code>inactive</code></td>
+<td>It is not running, but did not fail either -- often a unit whose process exited cleanly. A <code>Type=oneshot</code> unit that ran to completion is <strong>not</strong> in this group: it is reported <code>Fixed</code> with reason <code>ran_successfully</code> and raises no finding</td>
+</tr>
+<tr>
+<td><code>not_settled</code></td>
+<td>Still starting or stopping when the polling budget ran out (finding <code>status: unknown</code>)</td>
+</tr>
+<tr>
+<td><code>check_failed</code></td>
+<td>Its state could not be read after the restart (finding <code>status: unknown</code>)</td>
+</tr>
+<tr>
+<td><code>restart_timeout</code></td>
+<td>The restart did not return within <code>linux_vitals_heal_restart_timeout</code> (120 s by default), so the role stopped waiting; systemd was left running the start job (finding <code>status: unknown</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Confirm:</strong>
+<div class="highlight"><pre><span></span><code>systemctl<span class="w"> </span>status<span class="w"> </span>&lt;unit&gt;
+journalctl<span class="w"> </span>-u<span class="w"> </span>&lt;unit&gt;<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span><span class="w"> </span>--no-pager
+systemctl<span class="w"> </span>list-dependencies<span class="w"> </span>--failed<span class="w"> </span>&lt;unit&gt;
+</code></pre></div></p>
+<p><strong>Do:</strong> a unit that fails a clean restart has a real cause -- a config it
+cannot parse, a port already bound, a dependency that is itself down, a
+filesystem it cannot write. Read the journal from the restart attempt forward.
+For <code>not_settled</code>, check whether the unit came up after the run: if it did,
+it is slow to start, and <code>linux_vitals_heal_settle_retries</code> /
+<code>linux_vitals_heal_settle_delay</code> can give it longer.</p>
+<p>For <code>restart_timeout</code>, the start job was still running when the role stopped
+waiting, so start with <code>systemctl status &lt;unit&gt;</code> and the journal from the
+restart forward. A unit that is still <code>activating</code> is hung on something --
+most often a mount, a lock or a metadata endpoint -- and <code>systemctl
+list-jobs</code> shows the job still queued. A unit that finished after the run is
+simply slower than the bound; raise <code>linux_vitals_heal_restart_timeout</code> for
+that group of hosts, or add the unit to
+<code>linux_vitals_heal_exclude_services</code> if it should not be restarted
+unattended at all.</p>
+<h3 id="cert_expired----a-certificate-has-already-expired"><code>cert_expired</code> -- a certificate has already expired<a class="headerlink" href="#cert_expired----a-certificate-has-already-expired" title="Permanent link">&para;</a></h3>
+<p>See <a href="#certificate-findings">Certificate findings</a>.</p>
+<h3 id="firewall_inactive----no-active-firewall-was-detected"><code>firewall_inactive</code> -- no active firewall was detected<a class="headerlink" href="#firewall_inactive----no-active-firewall-was-detected" title="Permanent link">&para;</a></h3>
+<p><strong>Means:</strong> none of <code>firewalld</code>, <code>ufw</code>, <code>nftables</code> or <code>iptables</code> reported an
+active, non-empty ruleset. <code>firewall.source</code> says which tool answered (or
+<code>none</code>); <code>firewall.detail</code> has the raw answer. <code>status: unknown</code> means a
+tool was present but could not be asked -- usually a permission error, not
+"no firewall" -- check <code>firewall.detail</code> for the reason before assuming the
+host is exposed.</p>
+<p><strong>Confirm:</strong>
+<div class="highlight"><pre><span></span><code>firewall-cmd<span class="w"> </span>--state<span class="w">                  </span><span class="c1"># RHEL family</span>
+ufw<span class="w"> </span>status<span class="w"> </span>verbose<span class="w">                    </span><span class="c1"># Debian family</span>
+nft<span class="w"> </span>list<span class="w"> </span>ruleset<span class="p">;</span><span class="w"> </span>iptables<span class="w"> </span>-S<span class="w">         </span><span class="c1"># generic fallback</span>
+</code></pre></div></p>
+<p><strong>Do:</strong> if the host is genuinely behind a cloud security group or an
+upstream firewall and runs none locally by design, record that rather than
+living with a permanent finding:
+<div class="highlight"><pre><span></span><code><span class="nt">linux_vitals_finding_severity_overrides</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">firewall_inactive</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">info</span>
+</code></pre></div>
+Otherwise enable and configure the distro's firewall tool before the next
+scan.</p>
+<h3 id="ssh_permit_empty_passwords_enabled----sshd-allows-empty-passwords"><code>ssh_permit_empty_passwords_enabled</code> -- sshd allows empty passwords<a class="headerlink" href="#ssh_permit_empty_passwords_enabled----sshd-allows-empty-passwords" title="Permanent link">&para;</a></h3>
+<p><strong>Means:</strong> <code>sshd -T</code> reports <code>PermitEmptyPasswords yes</code> -- an account with no
+password set can log in over SSH. There is no legitimate reason for this on
+a reachable host.</p>
+<p><strong>Confirm:</strong>
+<div class="highlight"><pre><span></span><code>sshd<span class="w"> </span>-T<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>permitemptypasswords
+awk<span class="w"> </span>-F:<span class="w"> </span><span class="s1">'($2 == "") {print $1}'</span><span class="w"> </span>/etc/shadow
+</code></pre></div></p>
+<p><strong>Do:</strong> set <code>PermitEmptyPasswords no</code> (the OpenSSH default) and reload
+<code>sshd</code>. Then fix any account the second command lists -- a password-less
+account is the actual exposure; the setting only controls whether SSH will
+use it.</p>
+<h3 id="filesystem_read_only----a-filesystem-unexpectedly-became-read-only"><code>filesystem_read_only</code> -- a filesystem unexpectedly became read-only<a class="headerlink" href="#filesystem_read_only----a-filesystem-unexpectedly-became-read-only" title="Permanent link">&para;</a></h3>
+<p>One finding per mount, named in <code>subject</code>. Always <code>critical</code>.</p>
+<p><strong>Means:</strong> the mount is read-only and is not listed in
+<code>linux_vitals_disk_expected_readonly_mounts</code>. This is almost never
+intentional -- the kernel remounts a filesystem read-only after it detects an
+I/O error or metadata corruption, specifically to stop making things worse.
+Treat this as urgent: every write to that mount is silently failing or has
+been failing since the remount, and anything that logs, queues, or persists
+state there is now degraded in a way that may not be visible until something
+downstream notices missing data.</p>
+<p><strong>Confirm:</strong>
+<div class="highlight"><pre><span></span><code>mount<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">' ro,\| ro)'</span>
+dmesg<span class="w"> </span>-T<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s1">'remount|read-only|ext4-fs error|i/o error'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-40
+journalctl<span class="w"> </span>-k<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s1">'remount|i/o error'</span>
+</code></pre></div></p>
+<p><strong>Do:</strong> identify the underlying disk/volume problem before remounting
+read-write -- a remount that just papers over a failing device will flip
+back to read-only again. If the mount is <em>supposed</em> to be read-only (a
+golden image, a read-only root), add it to
+<code>linux_vitals_disk_expected_readonly_mounts</code> so the finding stops firing for
+that mount specifically, rather than overriding the finding's severity for
+every host.</p>
+<h2 id="warning-findings">Warning findings<a class="headerlink" href="#warning-findings" title="Permanent link">&para;</a></h2>
+<h3 id="reboot_required----system-reboot-is-required"><code>reboot_required</code> -- system reboot is required<a class="headerlink" href="#reboot_required----system-reboot-is-required" title="Permanent link">&para;</a></h3>
+<p><strong>Means:</strong> the distro's own mechanism says a reboot is pending. The
+<code>reboot.source</code> field names which one fired, and <code>reboot.pending_packages</code>
+lists what wants it.</p>
+<p><strong>Confirm:</strong> per-distro, and see
+<a href="../kernel-reboot-detection/">kernel-reboot-detection.md</a>:
+<div class="highlight"><pre><span></span><code>cat<span class="w"> </span>/run/reboot-required.pkgs<span class="w">        </span><span class="c1"># Debian/Ubuntu</span>
+needs-restarting<span class="w"> </span>-r<span class="w">                  </span><span class="c1"># RHEL family</span>
+zypper<span class="w"> </span>needs-rebooting<span class="w">               </span><span class="c1"># SUSE</span>
+</code></pre></div></p>
+<p><strong>Do:</strong> schedule it. Use the <a href="#procedure-a-maintenance-window">maintenance window
+procedure</a> so you get a before/after
+comparison. If a host has been pending for weeks, it is carrying an unpatched
+kernel -- treat the age, not the finding, as the signal.</p>
+<h3 id="kernel_not_latest--bootloader_mismatch"><code>kernel_not_latest</code> / <code>bootloader_mismatch</code><a class="headerlink" href="#kernel_not_latest--bootloader_mismatch" title="Permanent link">&para;</a></h3>
+<p><strong>Means:</strong> <code>kernel_not_latest</code> -- a newer kernel is installed than the one
+running (usually just a pending reboot). <code>bootloader_mismatch</code> -- the default
+boot entry does <strong>not</strong> select the newest kernel, so rebooting will <em>not</em> fix
+it.</p>
+<p><strong>Confirm:</strong>
+<div class="highlight"><pre><span></span><code>uname<span class="w"> </span>-r
+ls<span class="w"> </span>-1<span class="w"> </span>/lib/modules
+grubby<span class="w"> </span>--default-kernel<span class="w">          </span><span class="c1"># RHEL family</span>
+grub2-editenv<span class="w"> </span>list<span class="w">               </span><span class="c1"># RHEL family</span>
+</code></pre></div></p>
+<p><strong>Do:</strong> <code>bootloader_mismatch</code> is the serious one of the pair. Rebooting a host
+in this state boots the old kernel and leaves you believing you patched it.
+Fix the default entry first (<code>grubby --set-default</code>), then reboot.</p>
+<p>As an <code>unknown</code> finding (<a href="https://github.com/sameeralam3127/linux-vitals/issues/150">#150</a>),
+<code>bootloader_mismatch</code> means the boot environment is there but could not be
+read -- usually a scan without privileges -- and <code>kernel_not_latest</code> with no
+<code>latest</code> means nobody could list the installed kernels. The finding's <code>reason</code>
+carries what the tools printed. Fix the privileges, not the kernel:
+grant the automation user read access (<code>/boot</code> and <code>/lib/modules</code>) or run with
+<code>become</code>. <code>kernel_not_latest</code> <code>unknown</code> also stops the reboot fallback from
+speaking: the report will show <code>reboot_required_source: unavailable</code> until the
+read works.</p>
+<h3 id="boot_space_low----boot-partition-free-space-is-low"><code>boot_space_low</code> -- boot partition free space is low<a class="headerlink" href="#boot_space_low----boot-partition-free-space-is-low" title="Permanent link">&para;</a></h3>
+<p><strong>Means:</strong> <code>/boot</code> free space is below <code>linux_vitals_boot_warning_threshold</code>
+(default 20%). The next kernel update will fail partway, which is a far worse
+state than a full disk.</p>
+<p><strong>Confirm:</strong>
+<div class="highlight"><pre><span></span><code>df<span class="w"> </span>-h<span class="w"> </span>/boot
+rpm<span class="w"> </span>-q<span class="w"> </span>kernel<span class="w">                    </span><span class="c1"># RHEL family</span>
+dpkg<span class="w"> </span>-l<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>linux-image<span class="w">       </span><span class="c1"># Debian family</span>
+</code></pre></div></p>
+<p><strong>Do:</strong> remove old kernels through the package manager, never with <code>rm</code>:
+<div class="highlight"><pre><span></span><code>dnf<span class="w"> </span>remove<span class="w"> </span>--oldinstallonly<span class="w"> </span>--setopt<span class="w"> </span><span class="nv">installonly_limit</span><span class="o">=</span><span class="m">2</span><span class="w">   </span><span class="c1"># RHEL family</span>
+apt<span class="w"> </span>autoremove<span class="w"> </span>--purge<span class="w">                                     </span><span class="c1"># Debian family</span>
+</code></pre></div>
+Deleting files from <code>/boot</code> by hand leaves the package database believing they
+are present, and the next update will not regenerate them.</p>
+<h3 id="filesystem_space_low----a-filesystem-is-running-out-of-space"><code>filesystem_space_low</code> -- a filesystem is running out of space<a class="headerlink" href="#filesystem_space_low----a-filesystem-is-running-out-of-space" title="Permanent link">&para;</a></h3>
+<p>One finding per mount, named in <code>subject</code>; raised as <code>warning</code> or <code>critical</code>
+by threshold.</p>
+<p><strong>Means:</strong> a mount's used space is at or above
+<code>linux_vitals_disk_warning_threshold</code> (default 80%) or
+<code>_critical_threshold</code> (default 95%). Every real filesystem is in scope except
+the pseudo/network ones listed in <code>linux_vitals_disk_exclude_fstypes</code>
+(<code>tmpfs</code>, <code>proc</code>, <code>nfs</code>, and the like); add or remove mounts with
+<code>linux_vitals_disk_include_mounts</code> / <code>_exclude_mounts</code>.</p>
+<p><strong>Confirm:</strong>
+<div class="highlight"><pre><span></span><code>df<span class="w"> </span>-h
+du<span class="w"> </span>-sh<span class="w"> </span>/path/to/mount/*<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-rh<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
+</code></pre></div></p>
+<p><strong>Do:</strong> find and clear the largest consumer -- logs, core dumps, package
+caches, container layers -- rather than growing the volume as a reflex.
+A mount that is legitimately full by design should get a per-host threshold
+override and a note saying why, the same as a busy CPU host under
+<code>cpu_load_high</code>.</p>
+<h3 id="filesystem_inodes_low----a-filesystem-is-running-out-of-inodes"><code>filesystem_inodes_low</code> -- a filesystem is running out of inodes<a class="headerlink" href="#filesystem_inodes_low----a-filesystem-is-running-out-of-inodes" title="Permanent link">&para;</a></h3>
+<p>One finding per mount, named in <code>subject</code>; raised as <code>warning</code> or <code>critical</code>
+by threshold.</p>
+<p><strong>Means:</strong> a mount's used inode count is at or above
+<code>linux_vitals_disk_inode_warning_threshold</code> / <code>_critical_threshold</code>. A
+filesystem can read as having plenty of free space and still fail every
+write with <code>No space left on device</code>, because inodes ran out first -- common
+with huge numbers of small files (mail spools, session caches, per-request
+temp files that never got cleaned up).</p>
+<p><strong>Confirm:</strong>
+<div class="highlight"><pre><span></span><code>df<span class="w"> </span>-i
+find<span class="w"> </span>/path/to/mount<span class="w"> </span>-xdev<span class="w"> </span>-printf<span class="w"> </span><span class="s1">'%h\n'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-rn<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
+</code></pre></div></p>
+<p><strong>Do:</strong> find and remove the directory tree generating the small files, then
+fix whatever is failing to clean up after itself. Reformatting with more
+inodes is a last resort and needs a backup/restore window.</p>
+<h3 id="filesystem_unavailable----a-filesystems-capacity-could-not-be-read"><code>filesystem_unavailable</code> -- a filesystem's capacity could not be read<a class="headerlink" href="#filesystem_unavailable----a-filesystems-capacity-could-not-be-read" title="Permanent link">&para;</a></h3>
+<p>One finding per mount, named in <code>subject</code>. <code>status: unknown</code> with <code>reason</code>.</p>
+<p><strong>Means:</strong> the mount is present but its size or inode facts could not be
+read -- for example a <code>/boot</code> entry with no size data, which used to be
+misread as 0% free and wrongly raise <code>boot_space_low</code>; it now surfaces here
+instead, with the actual gap named in <code>reason</code>.</p>
+<p><strong>Confirm:</strong>
+<div class="highlight"><pre><span></span><code>df<span class="w"> </span>-h<span class="w"> </span>/path/to/mount
+stat<span class="w"> </span>-f<span class="w"> </span>/path/to/mount
+</code></pre></div></p>
+<p><strong>Do:</strong> treat <code>unknown</code> the same as any other check that could not run --
+under the default <code>linux_vitals_fail_on_severity</code>, it still fails the host.
+Fix whatever is preventing the read (a stale mount, a disconnected network
+share, a device that dropped out), then re-run.</p>
+<h3 id="filesystem_probe_degraded----some-filesystem-facts-could-not-be-read"><code>filesystem_probe_degraded</code> -- some filesystem facts could not be read<a class="headerlink" href="#filesystem_probe_degraded----some-filesystem-facts-could-not-be-read" title="Permanent link">&para;</a></h3>
+<p>Host-level, no <code>subject</code>, fires at most once per host. <code>status: unknown</code>
+with <code>reason</code> naming how many mounts were affected.</p>
+<p><strong>Means:</strong> one or more mount entries returned unreadable facts during
+discovery (a bare string instead of the expected fields) and were folded
+into this single finding rather than each raising its own
+<code>filesystem_unavailable</code>, to avoid flooding a host with near-duplicate
+unknowns when the underlying cause is the same for all of them.</p>
+<p><strong>Confirm:</strong> check <code>filesystem_degraded_count</code> in the JSON report and look
+at the mount list for entries with <code>status: Unknown</code>.</p>
+<p><strong>Do:</strong> same as <code>filesystem_unavailable</code> -- find the mount(s) behind the
+count and fix whatever is blocking the read.</p>
+<h3 id="sssd_inactive--time_sync_absent--time_sync_inactive"><code>sssd_inactive</code> / <code>time_sync_absent</code> / <code>time_sync_inactive</code><a class="headerlink" href="#sssd_inactive--time_sync_absent--time_sync_inactive" title="Permanent link">&para;</a></h3>
+<p><strong>Means:</strong> a service the fleet relies on is not running. Time sync is the one
+people under-rate: clock drift breaks TLS validation, Kerberos, log
+correlation, and certificate checks, and it does so confusingly.</p>
+<p><strong>Confirm:</strong>
+<div class="highlight"><pre><span></span><code>systemctl<span class="w"> </span>status<span class="w"> </span>sssd<span class="w"> </span>chronyd
+chronyc<span class="w"> </span>tracking
+timedatectl<span class="w"> </span>status
+</code></pre></div></p>
+<p><strong>Do:</strong> for <code>sssd</code>, expect authentication to be failing for directory users
+already. For time sync, check drift before restarting -- a host that is hours
+out may need <code>chronyc makestep</code> rather than a restart.</p>
+<h3 id="required_service_inactive----an-operator-declared-required-service-is-not-active"><code>required_service_inactive</code> -- an operator-declared required service is not active<a class="headerlink" href="#required_service_inactive----an-operator-declared-required-service-is-not-active" title="Permanent link">&para;</a></h3>
+<p><strong>Means:</strong> a unit named in <code>linux_vitals_required_services</code> -- a fleet's own
+must-run service, such as <code>nginx</code>, <code>postgresql</code>, or <code>docker</code> -- is not
+running. Same check as <code>sssd_inactive</code>/<code>time_sync_inactive</code>, just for a name
+the operator added rather than one this collection ships.</p>
+<p><strong>Confirm:</strong>
+<div class="highlight"><pre><span></span><code>systemctl<span class="w"> </span>status<span class="w"> </span>&lt;unit&gt;
+journalctl<span class="w"> </span>-u<span class="w"> </span>&lt;unit&gt;<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
+</code></pre></div></p>
+<p><strong>Do:</strong> treat it like any other required-service finding -- check why it
+stopped before restarting it, since a service that keeps failing on restart
+usually has a configuration or dependency problem, not a transient one.</p>
+<h3 id="failed_units_present----enabled-units-are-in-a-failed-state"><code>failed_units_present</code> -- enabled units are in a failed state<a class="headerlink" href="#failed_units_present----enabled-units-are-in-a-failed-state" title="Permanent link">&para;</a></h3>
+<p><strong>Means:</strong> <code>systemctl --failed</code> would show at least one unit that
+<code>service_facts</code> reports as enabled, beyond the handful of required services
+this collection checks by name. The finding's count is only the units this
+collection could confirm are enabled; disabled and masked units that are
+intentionally stopped are excluded, and a crashed unit whose enabled state
+could not be read counts toward <code>failed_unit_count</code> in the report but not
+toward this finding -- see <code>docs/report-guide.md</code> for the full field.</p>
+<p><strong>Confirm:</strong>
+<div class="highlight"><pre><span></span><code>systemctl<span class="w"> </span>--failed
+systemctl<span class="w"> </span>is-enabled<span class="w"> </span>&lt;unit&gt;
+</code></pre></div></p>
+<p><strong>Do:</strong> check each listed unit the same way you would investigate any failed
+service -- <code>journalctl -u &lt;unit&gt;</code> for why it stopped, then decide whether to
+restart it, disable it if it is no longer needed, or leave it for
+<code>vitals_heal</code> if it is enabled for self-healing.</p>
+<h3 id="selinux_disabled--apparmor_disabled"><code>selinux_disabled</code> / <code>apparmor_disabled</code><a class="headerlink" href="#selinux_disabled--apparmor_disabled" title="Permanent link">&para;</a></h3>
+<p><strong>Means:</strong> the host's mandatory access control is off or unavailable.
+An <code>apparmor_disabled</code> finding with <code>status: unknown</code> means something else:
+<code>aa-status</code> is not installed, or could not read AppArmor's state, so nobody
+knows whether it is on -- see its <code>reason</code>. Install <code>apparmor-utils</code> (or
+<code>apparmor</code>) and run with <code>become</code>.</p>
+<p><strong>Confirm:</strong>
+<div class="highlight"><pre><span></span><code>getenforce<span class="p">;</span><span class="w"> </span>sestatus<span class="w">            </span><span class="c1"># RHEL family</span>
+aa-status<span class="w">                       </span><span class="c1"># Debian family</span>
+</code></pre></div></p>
+<p><strong>Do:</strong> decide once, per host class, and encode the decision. If a group
+genuinely runs without SELinux, record it rather than living with a permanent
+finding:
+<div class="highlight"><pre><span></span><code><span class="nt">linux_vitals_finding_severity_overrides</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">selinux_disabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">info</span>
+</code></pre></div>
+A permanent warning that everyone ignores is worse than no warning.</p>
+<p>As an <code>unknown</code> finding (<a href="https://github.com/sameeralam3127/linux-vitals/issues/150">#150</a>),
+<code>selinux_disabled</code> means <code>getenforce</code> could not answer -- the binary is
+missing (an image trimmed without <code>libselinux-utils</code>) or it failed to report a
+mode. The finding's <code>reason</code> says so. Install the package; do not encode an
+override for it -- an unreadable mode is not "allowed off" the way a disabled
+one can be.</p>
+<h3 id="ssh_permit_root_login_insecure----sshd-allows-root-login"><code>ssh_permit_root_login_insecure</code> -- sshd allows root login<a class="headerlink" href="#ssh_permit_root_login_insecure----sshd-allows-root-login" title="Permanent link">&para;</a></h3>
+<p><strong>Means:</strong> <code>sshd -T</code> reports <code>PermitRootLogin</code> is something other than <code>no</code>,
+<code>prohibit-password</code>, or <code>without-password</code>. <code>status: unknown</code> when the
+effective config could not be read -- see <a href="#sshd--t-could-not-run">SSH below</a>.</p>
+<p><strong>Confirm:</strong>
+<div class="highlight"><pre><span></span><code>sshd<span class="w"> </span>-T<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>permitrootlogin
+</code></pre></div></p>
+<p><strong>Do:</strong> set <code>PermitRootLogin prohibit-password</code> (key-based root login,
+no password) or <code>no</code>, and reload <code>sshd</code>. If a host genuinely needs
+password-based root login (a rescue console, say), record the decision:
+<div class="highlight"><pre><span></span><code><span class="nt">linux_vitals_finding_severity_overrides</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">ssh_permit_root_login_insecure</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">info</span>
+</code></pre></div></p>
+<h3 id="ssh_password_authentication_enabled----sshd-allows-password-authentication"><code>ssh_password_authentication_enabled</code> -- sshd allows password authentication<a class="headerlink" href="#ssh_password_authentication_enabled----sshd-allows-password-authentication" title="Permanent link">&para;</a></h3>
+<p><strong>Means:</strong> <code>sshd -T</code> reports <code>PasswordAuthentication yes</code>. Many fleets run
+this intentionally (break-glass access, non-key-based onboarding), so it is
+a <code>warning</code>, not an assumed misconfiguration -- see
+<a href="https://github.com/sameeralam3127/linux-vitals/issues/8">#8</a>.</p>
+<p><strong>Confirm:</strong>
+<div class="highlight"><pre><span></span><code>sshd<span class="w"> </span>-T<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>passwordauthentication
+</code></pre></div></p>
+<p><strong>Do:</strong> if key-based auth is the intended posture, set
+<code>PasswordAuthentication no</code> and reload <code>sshd</code>. If password auth is
+deliberate, override the severity rather than living with a permanent
+warning:
+<div class="highlight"><pre><span></span><code><span class="nt">linux_vitals_finding_severity_overrides</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">ssh_password_authentication_enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">info</span>
+</code></pre></div></p>
+<h4 id="sshd--t-could-not-run"><code>sshd -T</code> could not run<a class="headerlink" href="#sshd--t-could-not-run" title="Permanent link">&para;</a></h4>
+<p>Both SSH findings go <code>unknown</code> together when <code>sshd -T</code> could not be read:
+<code>sshd</code> is not installed (the host may be managed over something other than
+OpenSSH), or the command failed -- most commonly because <code>become</code> is not
+available. <code>sshd -T</code> typically needs root to read the host key material it
+touches; see <a href="../threat-model/#become----what-actually-needs-it">docs/threat-model.md</a>.
+<code>ssh_hardening.detection_supported</code> is <code>false</code> and <code>source</code> says which case
+it was.</p>
+<h3 id="kernel_tainted----the-kernel-is-tainted"><code>kernel_tainted</code> -- the kernel is tainted<a class="headerlink" href="#kernel_tainted----the-kernel-is-tainted" title="Permanent link">&para;</a></h3>
+<p><strong>Means:</strong> <code>/proc/sys/kernel/tainted</code> is non-zero. <code>kernel_taint.reasons</code>
+decodes the bits the collection recognises (proprietary module loaded, a
+module force-loaded or force-unloaded, an out-of-tree module, a live patch,
+a prior OOPS/BUG, and others); an empty list with a non-zero value means a
+bit this collection does not yet decode is set.</p>
+<p><strong>Confirm:</strong>
+<div class="highlight"><pre><span></span><code>cat<span class="w"> </span>/proc/sys/kernel/tainted
+dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>taint
+lsmod<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s1">'^Module'</span><span class="w">   </span><span class="c1"># look for out-of-tree / unsigned modules</span>
+</code></pre></div></p>
+<p><strong>Do:</strong> a proprietary or out-of-tree module (GPU, RAID, or virtualization
+drivers are common culprits) is often expected on a given host class --
+record that rather than living with a permanent finding. A taint from a
+live OOPS, BUG, or soft lockup is worth investigating: check <code>dmesg</code> and the
+journal around the time it was set. A reboot clears the flag; it does not
+address whatever set it.</p>
+<h3 id="reboot_blocking_deleted_libs----a-process-is-holding-a-deleted-library-open"><code>reboot_blocking_deleted_libs</code> -- a process is holding a deleted library open<a class="headerlink" href="#reboot_blocking_deleted_libs----a-process-is-holding-a-deleted-library-open" title="Permanent link">&para;</a></h3>
+<p><strong>Means:</strong> after a package update, a running process still has a file
+handle open on a shared library (<code>.so</code>) that has since been deleted from
+disk -- the classic "needs a restart, not just a reboot" state. Distinct
+from <code>reboot_required</code>: this can fire without a pending kernel update, and
+clears as soon as the process restarts. <code>reboot_blocking_processes.processes</code>
+lists each as <code>{pid, name}</code> (never the full command line). <code>status: unknown</code>
+means <code>lsof</code> is not installed.</p>
+<p><strong>Confirm:</strong>
+<div class="highlight"><pre><span></span><code>lsof<span class="w"> </span>+L1<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'NR==1 || $NF ~ /\.so(\.[0-9]+)*$/'</span>
+</code></pre></div></p>
+<p><strong>Do:</strong> restart the named process (a service restart is usually enough; a
+full host reboot is not required just for this). If the list includes a
+core system daemon, treat it with the same care as any other service
+restart -- check what depends on it first.</p>
+<h3 id="kernel_install_failures"><code>kernel_install_failures</code><a class="headerlink" href="#kernel_install_failures" title="Permanent link">&para;</a></h3>
+<p><strong>Means:</strong> kernel, GRUB, dracut, or initramfs failures appeared in the audit
+log window (default 7 days). Often paired with <code>boot_space_low</code> -- a failed
+kernel install is usually a full <code>/boot</code>.</p>
+<p><strong>Confirm:</strong> this is the filter the scan runs on the host. The second <code>grep</code>
+drops Ansible's own module-invocation log lines, which the first one matches
+because this scan's arguments contain the pattern itself and the bootloader
+probe's script mentions GRUB and failure
+(<a href="https://github.com/sameeralam3127/linux-vitals/issues/133">#133</a>):
+<div class="highlight"><pre><span></span><code>journalctl<span class="w"> </span>--system<span class="w"> </span>--since<span class="w"> </span><span class="s2">"7 days ago"</span><span class="w"> </span>--output<span class="o">=</span>short-iso<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-aEi<span class="w"> </span><span class="s1">'(kernel|grub|dracut|initramfs).*(fail|error)'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-avE<span class="w"> </span>-e<span class="w"> </span><span class="s1">'linux-vitals-audit-scan'</span><span class="w"> </span>-e<span class="w"> </span><span class="s1">'ansible-[^ ]+ Invoked with'</span>
+</code></pre></div>
+Drop the second <code>grep</code> to see what the scan is ignoring. Everything it
+removes is a record of a module <em>starting</em>; no kernel-install, dracut,
+initramfs or bootloader tool writes those words.</p>
+<p><strong>Do:</strong> re-run the failed transaction after fixing the cause, and <strong>verify the
+bootloader entry afterwards</strong>. A partially installed kernel that is listed in
+GRUB but has no initramfs will not boot.</p>
+<h3 id="cpu_load_high----cpu-load-is-high-for-the-number-of-cpus"><code>cpu_load_high</code> -- CPU load is high for the number of CPUs<a class="headerlink" href="#cpu_load_high----cpu-load-is-high-for-the-number-of-cpus" title="Permanent link">&para;</a></h3>
+<p>Raised as <code>warning</code> or <code>critical</code> by threshold, so it can sit in either
+section of a report.</p>
+<p><strong>Means:</strong> the 5-minute load average divided by the online CPUs is at or above
+<code>linux_vitals_load_warning_threshold</code> (default 1.5) or
+<code>linux_vitals_load_critical_threshold</code> (default 3.0). Above 1.0, runnable
+tasks are queueing for CPU. On Linux, load also counts tasks blocked on I/O,
+so a high load with idle CPUs points at storage, not compute.</p>
+<p><strong>Confirm:</strong>
+<div class="highlight"><pre><span></span><code>uptime<span class="p">;</span><span class="w"> </span>nproc
+top<span class="w"> </span>-b<span class="w"> </span>-n<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20<span class="w">                 </span><span class="c1"># %us/%sy high = CPU; %wa high = I/O wait</span>
+cat<span class="w"> </span>/proc/pressure/cpu<span class="w"> </span>/proc/pressure/io
+</code></pre></div></p>
+<p><strong>Do:</strong> check <code>pressure_stall_high</code> on the same host. CPU stall agrees with a CPU
+problem; I/O stall with idle CPUs means the load is waiting on disk. Find the
+top consumers, then decide between fixing a runaway, rescheduling batch work,
+or adding capacity. A host that is busy by design (build agents, batch nodes)
+should get its own threshold in <code>group_vars</code>, with the reason written down.</p>
+<h3 id="pressure_stall_high----tasks-are-stalled-waiting-for-cpu-memory-or-io"><code>pressure_stall_high</code> -- tasks are stalled waiting for CPU, memory or I/O<a class="headerlink" href="#pressure_stall_high----tasks-are-stalled-waiting-for-cpu-memory-or-io" title="Permanent link">&para;</a></h3>
+<p>One finding per resource, named in <code>subject</code>; raised as <code>warning</code> or
+<code>critical</code> by threshold.</p>
+<p><strong>Means:</strong> PSI (pressure stall information, kernel 4.20+) shows that for at
+least <code>linux_vitals_psi_warning_threshold</code> percent (default 25) of the last
+minute, some task was waiting for that resource. It measures lost time rather
+than utilisation, which makes it the most direct "is this host struggling"
+signal Linux has. Memory stall means reclaim or swapping is slowing work down;
+I/O stall means storage is the bottleneck.</p>
+<p><strong>Confirm:</strong>
+<div class="highlight"><pre><span></span><code>cat<span class="w"> </span>/proc/pressure/cpu<span class="w"> </span>/proc/pressure/memory<span class="w"> </span>/proc/pressure/io
+vmstat<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">5</span><span class="w">                             </span><span class="c1"># si/so = swapping, wa = I/O wait</span>
+</code></pre></div></p>
+<p><strong>Do:</strong> for memory, read it together with <code>ram_critical</code> and <code>swap_paging_high</code>:
+find the process growing, or the host that is undersized. For I/O, find the
+busy device and process (<code>iostat -x 1</code>, <code>iotop</code>). For CPU, see <code>cpu_load_high</code>.
+Hosts whose kernel has no PSI show <em>unsupported</em> in the report and never raise
+this finding.</p>
+<h3 id="swap_paging_high----the-host-is-actively-swapping"><code>swap_paging_high</code> -- the host is actively swapping<a class="headerlink" href="#swap_paging_high----the-host-is-actively-swapping" title="Permanent link">&para;</a></h3>
+<p>Raised as <code>warning</code> or <code>critical</code> by threshold.</p>
+<p><strong>Means:</strong> between two reads <code>linux_vitals_swap_sample_seconds</code> apart (default
+2), the host swapped at least <code>linux_vitals_swap_rate_warning_threshold</code> pages
+per second in and out combined (default 100, about 400 KB/s). Swap that is
+merely in use is normal. Pages moving in and out is what makes a host slow.</p>
+<p><strong>Confirm:</strong>
+<div class="highlight"><pre><span></span><code>vmstat<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">10</span><span class="w">                            </span><span class="c1"># si/so columns, pages per second</span>
+free<span class="w"> </span>-m
+cat<span class="w"> </span>/proc/pressure/memory
+</code></pre></div></p>
+<p><strong>Do:</strong> the sample is short, so treat one occurrence as a lead, not a verdict.
+Memory <code>pressure_stall_high</code> on the same host confirms it is sustained. Then
+treat it as memory pressure: find the consumer, add memory, or cap the
+workload.</p>
+<h2 id="informational-findings">Informational findings<a class="headerlink" href="#informational-findings" title="Permanent link">&para;</a></h2>
+<h3 id="log_errors----recent-logs-contain-error-entries"><code>log_errors</code> -- recent logs contain error entries<a class="headerlink" href="#log_errors----recent-logs-contain-error-entries" title="Permanent link">&para;</a></h3>
+<p><strong>Means:</strong> the journal holds entries at priority <code>err</code> or worse
+(<code>linux_vitals_log_priority</code>) in the log window. Healthy hosts log some of
+these routinely, which is why it is <code>info</code>.</p>
+<p><strong>Confirm:</strong>
+<div class="highlight"><pre><span></span><code>journalctl<span class="w"> </span>--system<span class="w"> </span>--since<span class="w"> </span><span class="s2">"30 minutes ago"</span><span class="w"> </span>--priority<span class="w"> </span>err<span class="w"> </span>--no-pager
+</code></pre></div></p>
+<p><strong>Do:</strong> read the excerpt in the dashboard before acting. Escalate only if the
+count is anomalous for the host, or if the excerpt names a service you care
+about. A sudden fleet-wide jump is worth investigating; a steady background
+count is not. A count equal to <code>linux_vitals_log_max_lines</code> (default <code>2000</code>)
+means at least that many -- see
+<a href="../troubleshooting/#tuning-the-journal-scans-for-chatty-hosts">tuning the journal scans</a>.</p>
+<p><strong>Watch for a false negative:</strong> the finding counts by priority, not wording.
+A service that writes its errors to stdout or stderr without a syslog
+priority prefix is logged at <code>info</code> and is not counted; check that unit
+directly with <code>journalctl -u &lt;unit&gt;</code>. Warnings are not counted either,
+including systemd's <code>Failed with result '...'</code> line for a failed unit; set
+<code>linux_vitals_log_priority: warning</code> to include them.</p>
+<h3 id="failed_logins----recent-failed-login-attempts"><code>failed_logins</code> -- recent failed login attempts<a class="headerlink" href="#failed_logins----recent-failed-login-attempts" title="Permanent link">&para;</a></h3>
+<p><strong>Means:</strong> <code>lastb</code> returned entries. Any internet-facing host has these
+constantly.</p>
+<p><strong>Do:</strong> check <code>security.last_failed_login</code> for the source. Repeated attempts
+from one internal address is usually a stale credential in a script, not an
+attack.</p>
+<p><strong><code>status: unknown</code></strong> means the check could not run, and <code>reason</code> says which
+way:</p>
+<table>
+<thead>
+<tr>
+<th><code>reason</code></th>
+<th>Do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>reading /var/log/btmp was denied; this check needs become</code></td>
+<td>Run with <code>become</code> -- set <code>ansible_become: true</code> in the inventory. <code>btmp</code> is <code>0600</code>/<code>0660 root:utmp</code>.</td>
+</tr>
+<tr>
+<td><code>/var/log/btmp does not exist, ...</code></td>
+<td>Nothing on the host records failed logins. Usual on minimal and container images. If you want them recorded, <code>install -m 0660 -o root -g utmp /dev/null /var/log/btmp</code>; otherwise retune with <code>linux_vitals_finding_severity_overrides</code> and accept the gap knowingly.</td>
+</tr>
+<tr>
+<td><code>lastb is not installed</code></td>
+<td>Install the package that ships it (<code>util-linux</code> on most families).</td>
+</tr>
+<tr>
+<td><code>lastb exited N: ...</code></td>
+<td><code>lastb</code> itself failed -- often a corrupt <code>btmp</code>. Read the stderr in the reason.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="certificate-findings">Certificate findings<a class="headerlink" href="#certificate-findings" title="Permanent link">&para;</a></h2>
+<p>From the opt-in <code>vitals_certs</code> role. All name the certificate path or the
+<code>host:port</code> in <code>subject</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cert_expired</code></td>
+<td><strong>Outage in progress or imminent.</strong> Renew and reload now. Clients are already failing.</td>
+</tr>
+<tr>
+<td><code>cert_expiring</code> (critical)</td>
+<td>Inside <code>linux_vitals_cert_critical_days</code>. Renew today.</td>
+</tr>
+<tr>
+<td><code>cert_expiring</code> (warning)</td>
+<td>Inside the warning window. Schedule it; check automated renewal is actually running.</td>
+</tr>
+<tr>
+<td><code>cert_served_not_on_disk</code></td>
+<td>Usually <strong>a service never reloaded after renewal</strong> -- the new certificate is on disk, the old one is still being served. <code>systemctl reload nginx</code> (or equivalent) and re-run.</td>
+</tr>
+<tr>
+<td><code>cert_weak_signature</code></td>
+<td>An MD5/SHA-1 signed certificate. Modern clients reject these. Reissue.</td>
+</tr>
+<tr>
+<td><code>cert_self_signed</code></td>
+<td>A <em>served</em> self-signed certificate. Intentional for internal endpoints; a misconfiguration when public.</td>
+</tr>
+<tr>
+<td><code>cert_weak_tls_version</code></td>
+<td>The endpoint negotiated below <code>linux_vitals_cert_minimum_tls_version</code>. Fix the server config.</td>
+</tr>
+<tr>
+<td><code>cert_endpoint_unreachable</code></td>
+<td>The endpoint could not be reached. Confirm the service is up before assuming a certificate problem.</td>
+</tr>
+<tr>
+<td><code>cert_scan_unavailable</code></td>
+<td>No <code>openssl</code> on the host, so nothing was parsed. Certificate findings are absent, not clean.</td>
+</tr>
+</tbody>
+</table>
+<p>Confirm any of these independently:
+<div class="highlight"><pre><span></span><code>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-enddate<span class="w"> </span>-in<span class="w"> </span>/path/to/cert.pem
+openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>host:443<span class="w"> </span>-servername<span class="w"> </span>www.example.com<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-enddate<span class="w"> </span>-issuer
+</code></pre></div></p>
+<p><strong>Renewal does not reload.</strong> <code>certbot renew</code> writes new files; most services
+keep serving the old certificate until reloaded. <code>cert_served_not_on_disk</code>
+exists specifically to catch that gap, and it is the most common certificate
+incident there is.</p>
+<h2 id="procedures">Procedures<a class="headerlink" href="#procedures" title="Permanent link">&para;</a></h2>
+<h3 id="procedure-a-maintenance-window">Procedure: a maintenance window<a class="headerlink" href="#procedure-a-maintenance-window" title="Permanent link">&para;</a></h3>
+<p>Gives you an automatic before/after comparison, which is the difference
+between "the fleet is fine" and "the fleet is as fine as it was this morning".</p>
+<div class="highlight"><pre><span></span><code><span class="nv">MAINT_ID</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>date<span class="w"> </span>+%Y-%m-%d<span class="k">)</span><span class="s2">-patch-window"</span>
+
+<span class="c1"># 1. Before touching anything.</span>
+ansible-playbook<span class="w"> </span>-i<span class="w"> </span>inventory.ini<span class="w"> </span>sameeralam3127.linux_vitals.baseline<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">linux_vitals_maintenance_id</span><span class="o">=</span><span class="s2">"</span><span class="nv">$MAINT_ID</span><span class="s2">"</span>
+
+<span class="c1"># 2. Do the maintenance.</span>
+
+<span class="c1"># 3. After, with the same id.</span>
+ansible-playbook<span class="w"> </span>-i<span class="w"> </span>inventory.ini<span class="w"> </span>sameeralam3127.linux_vitals.postcheck<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">linux_vitals_maintenance_id</span><span class="o">=</span><span class="s2">"</span><span class="nv">$MAINT_ID</span><span class="s2">"</span>
+</code></pre></div>
+<p>Then read the postcheck dashboard <strong>Regressed</strong> chip first. A host that was
+passing and is now failing is the window's fault until proven otherwise. Hosts
+marked <strong>New</strong> had no baseline -- they were added mid-window or were
+unreachable during the baseline run, and both are worth knowing.</p>
+<p>The dashboard and run output show each host's baseline capture time. A warning
+marks baselines older than <code>linux_vitals_baseline_max_age_hours</code> (72 hours by
+default); an older snapshot may belong to a previous window. Set
+<code>linux_vitals_baseline_max_age_hours=0</code> to suppress warnings for dated baselines
+while keeping capture times visible. A snapshot from an older release without
+a capture time remains marked as age unknown.</p>
+<p>Keep the snapshot directory until the window is signed off. Snapshots are not
+pruned by <code>linux_vitals_report_retention_count</code>; delete the maintenance-id
+directory when you are done.</p>
+<h3 id="procedure-responding-to-a-fleet-wide-alert">Procedure: responding to a fleet-wide alert<a class="headerlink" href="#procedure-responding-to-a-fleet-wide-alert" title="Permanent link">&para;</a></h3>
+<p>When the Slack summary shows many critical hosts at once, it is almost always
+one cause, not many:</p>
+<ol>
+<li>Open the dashboard, filter to <strong>Critical</strong>.</li>
+<li>Check whether the findings share an <code>id</code>. A single shared finding across
+   many hosts is a fleet event -- a failed patch wave, an expired shared
+   certificate, an NTP source that went away.</li>
+<li>Check whether they share a host group, OS family, or kernel version. Sort
+   by the OS or Kernel column.</li>
+<li>Only if the findings are genuinely heterogeneous should you work them
+   host-by-host.</li>
+</ol>
+<h3 id="procedure-onboarding-a-host-into-the-fleet">Procedure: onboarding a host into the fleet<a class="headerlink" href="#procedure-onboarding-a-host-into-the-fleet" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># 1. Reachable, and Python present?</span>
+ansible<span class="w"> </span>-i<span class="w"> </span>inventory.ini<span class="w"> </span>new-host<span class="w"> </span>-m<span class="w"> </span>ansible.builtin.ping
+
+<span class="c1"># 2. Scan it alone, read-only, before adding it to scheduled runs.</span>
+ansible-playbook<span class="w"> </span>-i<span class="w"> </span>inventory.ini<span class="w"> </span>playbooks/healthcheck.yml<span class="w"> </span>--limit<span class="w"> </span>new-host
+
+<span class="c1"># 3. Check the report for findings that are really onboarding gaps --</span>
+<span class="c1">#    sssd_inactive and time_sync_absent are the usual two.</span>
+</code></pre></div>
+<p>Add it to scheduled runs only once it reports the same findings as its peers.
+A host that joins the fleet already failing trains people to ignore failures.</p>
+<h3 id="procedure-paging-on-call-from-a-scheduled-run">Procedure: paging on-call from a scheduled run<a class="headerlink" href="#procedure-paging-on-call-from-a-scheduled-run" title="Permanent link">&para;</a></h3>
+<p>Paging is the one notification that wakes a person, so switch it on in this
+order.</p>
+<ol>
+<li><strong>Use a service nobody is paged by first.</strong> In PagerDuty, create a service
+   with an integration of type <em>Events API v2</em> and an escalation policy that
+   notifies only you (Opsgenie: an API integration on a test team). Put its key
+   in <code>.env</code> as <code>PAGERDUTY_ROUTING_KEY</code>.</li>
+<li><strong>Run once with the floor lowered</strong>, to see what would have paged:
+   <div class="highlight"><pre><span></span><code>ansible-playbook<span class="w"> </span>-i<span class="w"> </span>inventory.ini<span class="w"> </span>sameeralam3127.linux_vitals.healthcheck<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">linux_vitals_pagerduty_enabled</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span>-e<span class="w"> </span><span class="nv">linux_vitals_paging_min_severity</span><span class="o">=</span>warning
+</code></pre></div>
+   Each host with a <code>fail</code> finding at or above the floor becomes one alert, with
+   the dedup key <code>linux-vitals:&lt;inventory name&gt;</code>.</li>
+<li><strong>Read what did not page.</strong> A host whose only findings are <code>unknown</code> is named
+   in the run output ("no page was sent for them") and is <em>not</em> paged -- an
+   <code>unknown</code> finding never pages, whatever severity it carries. If you want to
+   be told a probe cannot run, that is a report-reading job, not a pager's.</li>
+<li><strong>Raise the floor back to <code>critical</code></strong> and point the integration at the real
+   service. Alerts are not auto-resolved, so close them in the paging service
+   once a host is healthy.</li>
+</ol>
+<p>If a run fails with <code>PagerDuty did not accept N event(s)</code>, it names the host and
+the HTTP status and nothing else -- the response is withheld on purpose, because
+the events URL is yours to set. Replay it by hand to see the reason -- with the
+test service's key from step 1, because this creates a real alert on whatever
+service the key belongs to:</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>https://events.pagerduty.com/v2/enqueue<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"routing_key":"&lt;key&gt;","event_action":"trigger","dedup_key":"test","payload":{"summary":"test","source":"curl","severity":"info"}}'</span>
+</code></pre></div>
+<p>A <code>400</code> is a malformed event or a key the service does not recognise, <code>429</code> is
+rate limiting, <code>5xx</code> is the service. Only the last two are retried.</p>
+<h3 id="procedure-enabling-self-healing-safely">Procedure: enabling self-healing safely<a class="headerlink" href="#procedure-enabling-self-healing-safely" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># group_vars/web_tier.yml -- one group at a time, never globally first.</span>
+<span class="nt">linux_vitals_heal_enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</code></pre></div>
+<p>Before enabling it on a group, list what it <em>would</em> restart there:
+<div class="highlight"><pre><span></span><code>ansible<span class="w"> </span>-i<span class="w"> </span>inventory.ini<span class="w"> </span>web_tier<span class="w"> </span>-b<span class="w"> </span>-m<span class="w"> </span>ansible.builtin.shell<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-a<span class="w"> </span><span class="s2">"systemctl list-units --state=failed --no-legend"</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null
+</code></pre></div>
+By default <code>vitals_heal</code> restarts any unit that is both <strong>enabled</strong> and
+<strong>failed</strong>. If that set contains something you would not restart unattended at
+3am, name it before you enable the group
+(<a href="https://github.com/sameeralam3127/linux-vitals/issues/148">#148</a>):</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># group_vars/web_tier.yml, continued.</span>
+<span class="nt">linux_vitals_heal_exclude_services</span><span class="p">:</span><span class="w">   </span><span class="c1"># never, whatever else is configured</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgresql</span><span class="w">                        </span><span class="c1"># restarting it can trigger failover</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"*-backup"</span><span class="w">                        </span><span class="c1"># Type=oneshot: a restart runs the job again</span>
+<span class="nt">linux_vitals_heal_max_restarts</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span><span class="w">     </span><span class="c1"># over this, leave the host alone entirely</span>
+<span class="nt">linux_vitals_heal_window_start</span><span class="p">:</span><span class="w"> </span><span class="s">"01:00"</span>
+<span class="nt">linux_vitals_heal_window_end</span><span class="p">:</span><span class="w"> </span><span class="s">"05:00"</span>
+</code></pre></div>
+<p>Patterns are globs matched against the unit name, with <code>.service</code> optional.
+For a host you trust less, invert it -- set
+<code>linux_vitals_heal_include_services</code> to the short list you <em>do</em> want healed
+and leave everything else out of scope.</p>
+<p>Check the policy before you trust it. Run the group once with the lists set
+and read <code>self_healing.skipped_by_policy</code> in the JSON report: it names every
+failed unit a restart was not attempted on, and the <code>reason</code> says which
+guardrail stopped it.</p>
+<div class="highlight"><pre><span></span><code>jq<span class="w"> </span><span class="s1">'.hosts[] | {hostname, skipped: .self_healing.skipped_by_policy}'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>reports/linux_vitals_report.json
+</code></pre></div>
+<p>A unit that is skipped is still reported -- it stays in <code>failed_units</code> and
+still fails its required-service check if it is one. The guardrails suppress
+the restart, never the finding. See
+<a href="../threat-model/#self-healing-what-it-can-and-cannot-modify">threat-model.md</a>.</p>
+<h2 id="when-linuxvitals-is-wrong">When LinuxVitals is wrong<a class="headerlink" href="#when-linuxvitals-is-wrong" title="Permanent link">&para;</a></h2>
+<p>It sometimes is, and knowing where saves you chasing a phantom:</p>
+<ul>
+<li><strong>A host that could not be scanned is named, not omitted.</strong> It is in
+  <code>summary.unreported_hosts</code> with a status of <code>Unknown</code>, counted by
+  <code>summary.unreported_host_count</code>, and it holds <code>overall_status</code> at <code>FAIL</code> and
+  lowers <code>health_score_pct</code>
+  (<a href="https://github.com/sameeralam3127/linux-vitals/issues/147">#147</a>). What it
+  cannot tell you is <em>why</em>: Ansible reports an unreachable host and one that
+  failed mid-play the same way, so the reason names both. The play's own output
+  says which. A run where every host was unreachable writes no report at all,
+  because the rendering tasks have no host left to run on.</li>
+<li><strong>A unit with no self-healing outcome was not necessarily attempted.</strong>
+  <code>self_healing.skipped_by_policy</code> is where a unit a guardrail ruled out
+  appears; the absence of a <code>healing_results</code> entry on its own does not say
+  whether the role tried and could not, or never tried.</li>
+<li><strong>A service reported <code>Fixed</code> stayed up for
+  <code>linux_vitals_heal_stability_seconds</code> (5 s by default), not forever.</strong> One
+  that fails later than that is still reported <code>Fixed</code>. Trust <code>systemctl</code>
+  for anything that has had time to fail since the run.</li>
+<li><strong>Reboot detection degrades to a kernel comparison</strong> where the distro tool
+  is missing, which is noisier. <code>reboot.source</code> tells you which path answered;
+  see <a href="../kernel-reboot-detection/#known-edge-cases">kernel-reboot-detection.md</a>.</li>
+<li><strong><code>--check</code> mode does not work</strong>
+  (<a href="https://github.com/sameeralam3127/linux-vitals/issues/38">#38</a>). The scan
+  is read-only regardless, so run it for real.</li>
+<li><strong>Facts may be cached.</strong> The source checkout bounds cache reuse to one hour;
+  your own Ansible configuration may differ. For a suspiciously unchanged
+  report, <a href="../troubleshooting/#cached-facts">run a cold scan</a> with
+  <code>--flush-cache</code>.</li>
+</ul>
+<p>If a finding is wrong rather than unwelcome, that is a bug --
+<a href="https://github.com/sameeralam3127/linux-vitals/issues">open an issue</a>. If it
+is a security problem, see <a href="https://github.com/sameeralam3127/linux-vitals/blob/main/.github/SECURITY.md">SECURITY.md</a> instead.</p>
+<h2 id="unreadable-system-journals">Unreadable system journals<a class="headerlink" href="#unreadable-system-journals" title="Permanent link">&para;</a></h2>
+<p><code>log_errors</code> and <code>kernel_install_failures</code> are <code>unknown</code> with a reason when
+journal access is denied, <code>journalctl</code> fails, or the host does not use systemd.
+An empty successful system-journal read is clean. Without <code>become</code> or journal
+group access, expect unknown findings rather than zero errors. Inspect the
+reason before changing journal permissions or the requested time window.
+See <a href="../report-guide/#status-when-a-check-could-not-run">the finding contract</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../getting-started/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Getting started">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Getting started
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../report-guide/" class="md-footer__link md-footer__link--next" aria-label="Next: Report guide">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Report guide
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      MIT licensed
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "search.highlight", "search.suggest", "content.code.copy", "content.action.edit", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

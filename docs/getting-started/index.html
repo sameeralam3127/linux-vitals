@@ -1,0 +1,1808 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Agentless health checks for a mixed Linux fleet, as an Ansible collection.">
+      
+      
+      
+        <link rel="canonical" href="https://sameeralam3127.github.io/linux-vitals/docs/getting-started/">
+      
+      
+        <link rel="prev" href="..">
+      
+      
+        <link rel="next" href="../runbook/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Getting started - LinuxVitals documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="red" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#getting-started" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="LinuxVitals documentation" class="md-header__button md-logo" aria-label="LinuxVitals documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            LinuxVitals documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Getting started
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="red" data-md-color-accent="red"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="red" data-md-color-accent="red"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/sameeralam3127/linux-vitals" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sameeralam3127/linux-vitals
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="LinuxVitals documentation" class="md-nav__button md-logo" aria-label="LinuxVitals documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    LinuxVitals documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sameeralam3127/linux-vitals" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sameeralam3127/linux-vitals
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Requirements
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-install" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Install
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-write-an-inventory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Write an inventory
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-open-the-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Open the report
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-turn-on-self-healing-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Turn on self-healing (optional)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-compare-before-and-after-a-maintenance-window-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Compare before and after a maintenance window (optional)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-turn-on-notifications-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Turn on notifications (optional)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recipes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recipes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Recipes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#thresholds-per-environment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Thresholds per environment
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#self-healing-on-one-group-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Self-healing on one group only
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#large-fleets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Large fleets
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#run-part-of-a-check-with-tags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run part of a check with tags
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#several-maintenance-windows-at-once" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Several maintenance windows at once
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fail-a-ci-pipeline-on-fleet-health" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fail a CI pipeline on fleet health
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#feed-the-json-to-other-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Feed the JSON to other tools
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ansible-vault-for-secrets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ansible Vault for secrets
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#files-to-copy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Files to copy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-source-for-local-development" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From source, for local development
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operate
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Operate
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../runbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operator runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../report-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Report guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../variable-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Variables
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kernel-reboot-detection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kernel and reboot detection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compatibility policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../threat-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Threat model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance and scale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../state-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Collected state schema
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribute
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contribute
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Requirements
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-install" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Install
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-write-an-inventory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Write an inventory
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-open-the-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Open the report
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-turn-on-self-healing-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Turn on self-healing (optional)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-compare-before-and-after-a-maintenance-window-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Compare before and after a maintenance window (optional)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-turn-on-notifications-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Turn on notifications (optional)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recipes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recipes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Recipes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#thresholds-per-environment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Thresholds per environment
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#self-healing-on-one-group-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Self-healing on one group only
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#large-fleets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Large fleets
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#run-part-of-a-check-with-tags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run part of a check with tags
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#several-maintenance-windows-at-once" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Several maintenance windows at once
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fail-a-ci-pipeline-on-fleet-health" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fail a CI pipeline on fleet health
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#feed-the-json-to-other-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Feed the JSON to other tools
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ansible-vault-for-secrets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ansible Vault for secrets
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#files-to-copy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Files to copy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-source-for-local-development" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From source, for local development
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/sameeralam3127/linux-vitals/edit/main/docs/getting-started.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="getting-started">Getting started<a class="headerlink" href="#getting-started" title="Permanent link">&para;</a></h1>
+<p>From nothing to a fleet dashboard, then to a before/after comparison around a
+maintenance window. Every step after "Open the report" is optional.</p>
+<p>No fleet to hand? The <a href="https://github.com/sameeralam3127/linux-vitals/blob/main/demo/README.md">demo</a> builds a three-distro fleet in
+containers, breaks it on purpose, and needs only Docker and <code>ansible-core</code>.</p>
+<h2 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Control node</strong></td>
+<td>Python 3.10+, <code>ansible-core</code> 2.16+</td>
+</tr>
+<tr>
+<td><strong>Managed hosts</strong></td>
+<td>Linux with <code>systemd</code> (RHEL, Fedora, Ubuntu, Debian, SUSE and Amazon Linux families). Nothing is installed on them</td>
+</tr>
+<tr>
+<td><strong>Access</strong></td>
+<td>SSH from the control node to each host</td>
+</tr>
+<tr>
+<td><strong>Privilege</strong></td>
+<td><code>become</code> for checks that read root-only state (journal, <code>getenforce</code>, <code>/boot</code> stats) and for service restarts if you enable self-healing. See <a href="../threat-model/#become----what-actually-needs-it">what <code>become</code> actually needs</a></td>
+</tr>
+<tr>
+<td><strong>Collections</strong></td>
+<td><a href="https://galaxy.ansible.com/community/general"><code>community.general</code></a> <code>&gt;=9.0.0</code>, used only by email notifications. Galaxy installs it with this collection</td>
+</tr>
+</tbody>
+</table>
+<p><strong>ansible-core 2.16 only:</strong> <code>community.general</code> 12.x needs ansible-core 2.17+,
+and Galaxy does not pick an older compatible version for you. Pin it in the
+same requirements file so both resolve together:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># requirements-ansible216.yml</span>
+<span class="nt">collections</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sameeralam3127.linux_vitals</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">community.general</span>
+<span class="w">    </span><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="s">"&gt;=9.0.0,&lt;12.0.0"</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>ansible-galaxy<span class="w"> </span>collection<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements-ansible216.yml
+</code></pre></div>
+<p>Don't use this repository's own <code>requirements.yml</code> for this. It is for
+development on newer ansible-core and allows a wider range.</p>
+<h2 id="1-install">1. Install<a class="headerlink" href="#1-install" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>ansible-galaxy<span class="w"> </span>collection<span class="w"> </span>install<span class="w"> </span>sameeralam3127.linux_vitals
+</code></pre></div>
+<p>This installs into your default collections path (<code>~/.ansible/collections</code>
+unless overridden). You do not need to clone this repository to run it.</p>
+<p>Check it is visible:</p>
+<div class="highlight"><pre><span></span><code>ansible-doc<span class="w"> </span>-t<span class="w"> </span>collection<span class="w"> </span>-l<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>linux_vitals
+</code></pre></div>
+<h2 id="2-write-an-inventory">2. Write an inventory<a class="headerlink" href="#2-write-an-inventory" title="Permanent link">&para;</a></h2>
+<p>Every shipped playbook targets a group called <code>linux_servers</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># inventory.ini</span>
+<span class="k">[linux_servers]</span>
+<span class="na">web01 ansible_host</span><span class="o">=</span><span class="s">192.0.2.11</span>
+<span class="na">web02 ansible_host</span><span class="o">=</span><span class="s">192.0.2.12</span>
+<span class="na">db01  ansible_host</span><span class="o">=</span><span class="s">192.0.2.21</span>
+
+<span class="k">[linux_servers:vars]</span>
+<span class="na">ansible_user</span><span class="o">=</span><span class="s">automation</span>
+<span class="na">ansible_become</span><span class="o">=</span><span class="s">true</span>
+</code></pre></div>
+<p><a href="https://github.com/sameeralam3127/linux-vitals/blob/main/examples/inventory/hosts.example.ini">examples/inventory/hosts.example.ini</a>
+is a fuller starting point with a mixed fleet and key paths.</p>
+<h2 id="3-run">3. Run<a class="headerlink" href="#3-run" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>ansible-playbook<span class="w"> </span>-i<span class="w"> </span>inventory.ini<span class="w"> </span>sameeralam3127.linux_vitals.healthcheck
+</code></pre></div>
+<p>The scan is read-only. Nothing on a managed host changes unless you turn on
+<a href="#5-turn-on-self-healing-optional">self-healing</a>.</p>
+<h2 id="4-open-the-report">4. Open the report<a class="headerlink" href="#4-open-the-report" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>reports/linux_vitals_report.html    # dashboard
+reports/linux_vitals_report.json    # same data, for tooling
+</code></pre></div>
+<p>Reports land <strong>next to your inventory</strong>, not inside the installed collection.
+Every path (reports, snapshots, <code>.env</code>) resolves from the inventory directory,
+so the same command works from Galaxy or from a clone. The
+<a href="../report-guide/">Report guide</a> tours the dashboard and documents the JSON.</p>
+<h2 id="5-turn-on-self-healing-optional">5. Turn on self-healing (optional)<a class="headerlink" href="#5-turn-on-self-healing-optional" title="Permanent link">&para;</a></h2>
+<p>Off by default. When on, LinuxVitals tries <strong>one</strong> restart of each service
+that is enabled at boot and currently <code>failed</code>:</p>
+<div class="highlight"><pre><span></span><code>ansible-playbook<span class="w"> </span>-i<span class="w"> </span>inventory.ini<span class="w"> </span>sameeralam3127.linux_vitals.healthcheck<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">linux_vitals_heal_enabled</span><span class="o">=</span><span class="nb">true</span>
+</code></pre></div>
+<p>Before you turn it on for real, read
+<a href="../runbook/#procedure-enabling-self-healing-safely">Enabling self-healing safely</a>.
+It shows what would be restarted, and how to exclude databases and clustered
+services.</p>
+<h2 id="6-compare-before-and-after-a-maintenance-window-optional">6. Compare before and after a maintenance window (optional)<a class="headerlink" href="#6-compare-before-and-after-a-maintenance-window-optional" title="Permanent link">&para;</a></h2>
+<p>Use the same maintenance id for both runs:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">MAINT_ID</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>date<span class="w"> </span>+%Y-%m-%d<span class="k">)</span><span class="s2">-patch-window"</span>
+
+ansible-playbook<span class="w"> </span>-i<span class="w"> </span>inventory.ini<span class="w"> </span>sameeralam3127.linux_vitals.baseline<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">linux_vitals_maintenance_id</span><span class="o">=</span><span class="s2">"</span><span class="nv">$MAINT_ID</span><span class="s2">"</span>
+
+<span class="c1"># ... patch, reboot, change config ...</span>
+
+ansible-playbook<span class="w"> </span>-i<span class="w"> </span>inventory.ini<span class="w"> </span>sameeralam3127.linux_vitals.postcheck<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">linux_vitals_maintenance_id</span><span class="o">=</span><span class="s2">"</span><span class="nv">$MAINT_ID</span><span class="s2">"</span>
+</code></pre></div>
+<p>The postcheck dashboard gains a Change column, Regressed / Improved / New
+filters, and a per-host "Change vs. baseline" panel. Hosts with no baseline
+are marked <strong>New</strong>, not failed. Full procedure:
+<a href="../runbook/#procedure-a-maintenance-window">Running a maintenance window</a>.</p>
+<h2 id="7-turn-on-notifications-optional">7. Turn on notifications (optional)<a class="headerlink" href="#7-turn-on-notifications-optional" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>cp<span class="w"> </span>.env.example<span class="w"> </span>.env<span class="w">    </span><span class="c1"># next to inventory.ini</span>
+</code></pre></div>
+<p>Put the Slack webhook, generic webhook, SMTP or PagerDuty credentials in
+<code>.env</code>, then set the matching enable flags in <code>group_vars</code>.
+<a href="https://github.com/sameeralam3127/linux-vitals/blob/main/examples/group_vars/all.yml.example">examples/group_vars/all.yml.example</a>
+lists every one. Details per channel: <a href="../configuration-reference/#notifications">Notifications</a>.</p>
+<h2 id="recipes">Recipes<a class="headerlink" href="#recipes" title="Permanent link">&para;</a></h2>
+<h3 id="thresholds-per-environment">Thresholds per environment<a class="headerlink" href="#thresholds-per-environment" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># group_vars/production.yml</span>
+<span class="nt">linux_vitals_ram_warning_threshold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">70</span>
+<span class="nt">linux_vitals_ram_critical_threshold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">90</span>
+<span class="nt">linux_vitals_boot_warning_threshold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">25</span>
+
+<span class="c1"># group_vars/staging.yml</span>
+<span class="nt">linux_vitals_ram_warning_threshold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">85</span>
+<span class="nt">linux_vitals_ram_critical_threshold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">97</span>
+</code></pre></div>
+<h3 id="self-healing-on-one-group-only">Self-healing on one group only<a class="headerlink" href="#self-healing-on-one-group-only" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># group_vars/web_tier.yml</span>
+<span class="nt">linux_vitals_heal_enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</code></pre></div>
+<p>Everything else keeps the default (<code>false</code>), so only <code>web_tier</code> hosts are
+ever restarted.</p>
+<h3 id="large-fleets">Large fleets<a class="headerlink" href="#large-fleets" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>ansible-playbook<span class="w"> </span>-i<span class="w"> </span>inventory.ini<span class="w"> </span>sameeralam3127.linux_vitals.healthcheck<span class="w"> </span>--forks<span class="w"> </span><span class="m">25</span>
+</code></pre></div>
+<p>Only scan and heal run in parallel across hosts. Reporting runs once on the
+controller (<code>delegate_to: localhost</code>, <code>run_once: true</code>) whatever the fork
+count. For hundreds of hosts, see
+<a href="../performance/#sharding-a-large-fleet">Sharding a large fleet</a>.</p>
+<h3 id="run-part-of-a-check-with-tags">Run part of a check with tags<a class="headerlink" href="#run-part-of-a-check-with-tags" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># Scan and report, without self-healing, certificates or notifications</span>
+ansible-playbook<span class="w"> </span>-i<span class="w"> </span>inventory.ini<span class="w"> </span>sameeralam3127.linux_vitals.healthcheck<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--tags<span class="w"> </span>discovery,kernel,reporting
+
+<span class="c1"># Rebuild the dashboard and resend notifications without re-scanning</span>
+ansible-playbook<span class="w"> </span>-i<span class="w"> </span>inventory.ini<span class="w"> </span>sameeralam3127.linux_vitals.healthcheck<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--tags<span class="w"> </span>reporting,notifications
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Tag</th>
+<th>Runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>discovery</code></td>
+<td>Facts, services, memory, saturation, filesystems, logs, kernel, boot, security</td>
+</tr>
+<tr>
+<td><code>kernel</code></td>
+<td>Kernel and reboot-required checks</td>
+</tr>
+<tr>
+<td><code>security</code></td>
+<td>SELinux, AppArmor, failed logins</td>
+</tr>
+<tr>
+<td><code>boot</code></td>
+<td>Boot partition, rescue image, and the per-mount filesystem checks</td>
+</tr>
+<tr>
+<td><code>result</code></td>
+<td>Build the findings list, classify severity, assemble each host's result</td>
+</tr>
+<tr>
+<td><code>self_healing</code></td>
+<td>Restart attempts (acts only if enabled)</td>
+</tr>
+<tr>
+<td><code>certs</code></td>
+<td>TLS certificate checks (acts only if enabled)</td>
+</tr>
+<tr>
+<td><code>reporting</code>, <code>notifications</code></td>
+<td>Rebuild reports and send summaries</td>
+</tr>
+</tbody>
+</table>
+<p><code>kernel</code>, <code>security</code> and <code>boot</code> need <code>discovery</code> beside them, because each
+host's result reads facts from every part of the scan. A run that selects one
+alone stops before scanning and prints the command to use. Include
+<code>reporting</code>, or the run writes no report.</p>
+<h3 id="several-maintenance-windows-at-once">Several maintenance windows at once<a class="headerlink" href="#several-maintenance-windows-at-once" title="Permanent link">&para;</a></h3>
+<p>Maintenance ids are plain strings, so independent windows don't collide:</p>
+<div class="highlight"><pre><span></span><code>ansible-playbook<span class="w"> </span>-i<span class="w"> </span>inventory.ini<span class="w"> </span>sameeralam3127.linux_vitals.baseline<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">linux_vitals_maintenance_id</span><span class="o">=</span>db-cluster-2026-08-01
+
+ansible-playbook<span class="w"> </span>-i<span class="w"> </span>inventory.ini<span class="w"> </span>sameeralam3127.linux_vitals.baseline<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">linux_vitals_maintenance_id</span><span class="o">=</span>web-tier-2026-08-03
+</code></pre></div>
+<p>Each writes to its own <code>reports/snapshots/&lt;maintenance_id&gt;/</code> directory.</p>
+<h3 id="fail-a-ci-pipeline-on-fleet-health">Fail a CI pipeline on fleet health<a class="headerlink" href="#fail-a-ci-pipeline-on-fleet-health" title="Permanent link">&para;</a></h3>
+<p>Reporting never fails the run by default. To fail a scheduled job when more
+than two hosts are unhealthy:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># group_vars/all.yml</span>
+<span class="nt">linux_vitals_fail_on_status</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">any_fail</span>
+<span class="nt">linux_vitals_fail_threshold_count</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+</code></pre></div>
+<p>For a maintenance pipeline, fail only on hosts that went from <code>Pass</code> at
+baseline to <code>Fail</code> at postcheck:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">linux_vitals_fail_on_status</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">regression</span>
+<span class="nt">linux_vitals_fail_threshold_count</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
+</code></pre></div>
+<p>Reports, archives and notifications are all written before the gate task can
+return non-zero, so a failed gate still leaves you the evidence.</p>
+<h3 id="feed-the-json-to-other-tools">Feed the JSON to other tools<a class="headerlink" href="#feed-the-json-to-other-tools" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>jq<span class="w"> </span><span class="s1">'.hosts[] | select(.status == "Fail") | {hostname, findings}'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>reports/linux_vitals_report.json
+</code></pre></div>
+<p>Or ship <code>reports/linux_vitals_report.json</code> with Filebeat or Fluent Bit into
+ELK/OpenSearch, or alert on <code>summary.regressed_count</code> from a CI or AAP job
+artifact. Join on finding <code>id</code>, never on <code>message</code>: ids are stable across
+releases, wording is not.</p>
+<h3 id="ansible-vault-for-secrets">Ansible Vault for secrets<a class="headerlink" href="#ansible-vault-for-secrets" title="Permanent link">&para;</a></h3>
+<p>Prefer Vault to <code>.env</code> when your inventory is already encrypted or kept in an
+infrastructure repository:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># group_vars/all/vault.yml (ansible-vault encrypted)</span>
+<span class="nt">linux_vitals_slack_webhook_url</span><span class="p">:</span><span class="w"> </span><span class="s">"https://hooks.slack.com/services/..."</span>
+<span class="nt">linux_vitals_email_password</span><span class="p">:</span><span class="w"> </span><span class="s">"..."</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>ansible-playbook<span class="w"> </span>-i<span class="w"> </span>inventory.ini<span class="w"> </span>sameeralam3127.linux_vitals.healthcheck<span class="w"> </span>--ask-vault-pass
+</code></pre></div>
+<h2 id="files-to-copy">Files to copy<a class="headerlink" href="#files-to-copy" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it gives you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/sameeralam3127/linux-vitals/blob/main/examples/inventory/hosts.example.ini">examples/inventory/hosts.example.ini</a></td>
+<td>A four-host mixed fleet (RHEL, Ubuntu, Fedora, SLES) with <code>ansible_user</code>, <code>become</code> and a key path set</td>
+</tr>
+<tr>
+<td><a href="https://github.com/sameeralam3127/linux-vitals/blob/main/examples/inventory/large-fleet.example.ini">examples/inventory/large-fleet.example.ini</a></td>
+<td>Ten generated nodes, to try the dashboard's search and filter at a realistic size</td>
+</tr>
+<tr>
+<td><a href="https://github.com/sameeralam3127/linux-vitals/blob/main/examples/group_vars/all.yml.example">examples/group_vars/all.yml.example</a></td>
+<td>Every tunable variable, commented out, with guidance on <code>.env</code> versus inline secrets</td>
+</tr>
+<tr>
+<td><a href="https://github.com/sameeralam3127/linux-vitals/blob/main/examples/playbooks/custom-thresholds.yml">examples/playbooks/custom-thresholds.yml</a></td>
+<td>Override thresholds and enable healing for one run without touching <code>group_vars</code></td>
+</tr>
+</tbody>
+</table>
+<p>Addresses use the RFC 5737 documentation range (<code>192.0.2.0/24</code>), so nothing
+resolves by accident. Replace them before running anything.</p>
+<h2 id="from-source-for-local-development">From source, for local development<a class="headerlink" href="#from-source-for-local-development" title="Permanent link">&para;</a></h2>
+<p>Clone the repository and make it resolvable as <code>sameeralam3127.linux_vitals</code>
+through a repo-local symlink. <code>ansible.cfg</code>'s <code>collections_path</code> already
+points there:</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/sameeralam3127/linux-vitals.git
+<span class="nb">cd</span><span class="w"> </span>linux-vitals
+python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements-dev.txt
+ansible-galaxy<span class="w"> </span>collection<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.yml
+
+mkdir<span class="w"> </span>-p<span class="w"> </span>.dev-collections/ansible_collections/sameeralam3127
+ln<span class="w"> </span>-s<span class="w"> </span><span class="s2">"</span><span class="k">$(</span><span class="nb">pwd</span><span class="k">)</span><span class="s2">"</span><span class="w"> </span>.dev-collections/ansible_collections/sameeralam3127/linux_vitals
+</code></pre></div>
+<p><code>tests/test_templates.py</code> creates the symlink if it is missing, so <code>pytest -q</code>
+works on a fresh clone. The block above is for running playbooks by hand.</p>
+<p>Why a repo-local symlink and not <code>~/.ansible/collections</code>: <code>ANSIBLE_HOME</code>
+silently moves the <em>default</em> collections path to <code>$ANSIBLE_HOME/collections</code>,
+which breaks FQCN role resolution whenever your shell or CI sets it. An
+explicit <code>collections_path</code> in <code>ansible.cfg</code> avoids that.</p>
+<p>To test the exact artifact Galaxy would receive:</p>
+<div class="highlight"><pre><span></span><code>ansible-galaxy<span class="w"> </span>collection<span class="w"> </span>build
+ansible-galaxy<span class="w"> </span>collection<span class="w"> </span>install<span class="w"> </span>sameeralam3127-linux_vitals-*.tar.gz<span class="w"> </span>--force
+</code></pre></div>
+<p>The release process is in
+<a href="https://github.com/sameeralam3127/linux-vitals/blob/main/.github/CONTRIBUTING.md#publishing-to-ansible-galaxy">CONTRIBUTING.md</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href=".." class="md-footer__link md-footer__link--prev" aria-label="Previous: Home">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Home
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../runbook/" class="md-footer__link md-footer__link--next" aria-label="Next: Operator runbook">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Operator runbook
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      MIT licensed
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "search.highlight", "search.suggest", "content.code.copy", "content.action.edit", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
