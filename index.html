@@ -83,6 +83,7 @@
       <a href="#builder">Builder</a>
       <a href="#releases">Releases</a>
       <a href="#roadmap">Roadmap</a>
+      <a href="docs/">Docs</a>
       <a class="nav-cta" href="https://github.com/sameeralam3127/linux-vitals">GitHub ↗</a>
     </nav>
     <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
@@ -111,6 +112,7 @@
         <div class="cta-row">
           <a class="btn btn-primary" href="#demo">See the real dashboard</a>
           <a class="btn btn-ghost" href="#install">Install the collection</a>
+          <a class="btn btn-ghost" href="docs/">Read the docs</a>
         </div>
 
         <div class="cmd">
@@ -317,7 +319,7 @@
     <p class="aside">
       The bootloader gets the same care: <code>grubby</code>, <code>grubenv</code>, <code>GRUB_DEFAULT</code>, BLS entries and
       systemd-boot are all resolved, so a host with the newest kernel installed but an older one set to boot is flagged before it reboots into a surprise.
-      <a href="https://github.com/sameeralam3127/linux-vitals/blob/main/docs/kernel-reboot-detection.md">Read the detection docs ↗</a>
+      <a href="docs/kernel-reboot-detection/">Read the detection docs ↗</a>
     </p>
   </div>
 </section>
@@ -354,7 +356,7 @@
       Too many hosts for one run? Shard the fleet: every shard keeps the window's maintenance id, and from the next release
       each one sets its own <code>linux_vitals_snapshot_shard</code>, so a shard id reused for a different set of hosts is refused
       instead of silently merged into the comparison.
-      <a href="https://github.com/sameeralam3127/linux-vitals/blob/main/docs/performance.md#sharding-a-large-fleet">Sharding a large fleet ↗</a>
+      <a href="docs/performance/#sharding-a-large-fleet">Sharding a large fleet ↗</a>
     </p>
   </div>
 </section>
@@ -510,7 +512,7 @@ cd linux-vitals/demo &amp;&amp; ./run.sh
     <h2 class="task"><span class="t-kw" data-kw="TASK [" aria-hidden="true"></span><span class="t-name">See what's next</span><span class="t-kw" data-kw="]" aria-hidden="true"></span><span class="t-stars" aria-hidden="true"></span></h2>
     <p class="sub">
       Release milestones, with live progress from the issues in each. Nothing here is a commitment —
-      the reasoning lives in <a href="https://github.com/sameeralam3127/linux-vitals/blob/main/docs/roadmap.md">docs/roadmap.md</a>,
+      the plan lives on the <a href="https://github.com/users/sameeralam3127/projects/6">roadmap board</a>,
       and you can <a href="https://github.com/sameeralam3127/linux-vitals/issues">weigh in on any issue</a>.
     </p>
 
@@ -548,23 +550,24 @@ cd linux-vitals/demo &amp;&amp; ./run.sh
       </div>
       <div>
         <h4>Docs</h4>
-        <a href="https://github.com/sameeralam3127/linux-vitals/blob/main/docs/quickstart.md">Quick start</a>
-        <a href="https://github.com/sameeralam3127/linux-vitals/blob/main/docs/configuration-reference.md">Configuration</a>
-        <a href="https://github.com/sameeralam3127/linux-vitals/blob/main/docs/report-guide.md">Report guide</a>
-        <a href="https://github.com/sameeralam3127/linux-vitals/blob/main/docs/kernel-reboot-detection.md">Reboot detection</a>
-        <a href="https://github.com/sameeralam3127/linux-vitals/blob/main/docs/runbook.md">Operator runbook</a>
+        <a href="docs/">Documentation home</a>
+        <a href="docs/getting-started/">Getting started</a>
+        <a href="docs/configuration-reference/">Configuration</a>
+        <a href="docs/report-guide/">Report guide</a>
+        <a href="docs/kernel-reboot-detection/">Reboot detection</a>
+        <a href="docs/runbook/">Operator runbook</a>
       </div>
       <div>
         <h4>Project</h4>
         <a href="https://github.com/sameeralam3127/linux-vitals">Source</a>
         <a href="https://github.com/sameeralam3127/linux-vitals/blob/main/CHANGELOG.md">Changelog</a>
-        <a href="https://github.com/sameeralam3127/linux-vitals/blob/main/docs/testing.md">Testing</a>
+        <a href="docs/testing/">Testing</a>
         <a href="https://github.com/sameeralam3127/linux-vitals/blob/main/.github/CONTRIBUTING.md">Contributing</a>
       </div>
       <div>
         <h4>Trust</h4>
         <a href="https://github.com/sameeralam3127/linux-vitals/blob/main/.github/SECURITY.md">Security policy</a>
-        <a href="https://github.com/sameeralam3127/linux-vitals/blob/main/docs/threat-model.md">Threat model</a>
+        <a href="docs/threat-model/">Threat model</a>
         <a href="https://github.com/sameeralam3127/linux-vitals/blob/main/LICENSE">MIT licence</a>
         <a href="https://galaxy.ansible.com/ui/repo/published/sameeralam3127/linux_vitals/">Ansible Galaxy</a>
         <a href="https://github.com/sameeralam3127/linux-vitals/issues">Issues</a>

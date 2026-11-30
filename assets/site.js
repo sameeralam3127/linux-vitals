@@ -703,7 +703,7 @@
 
   /* ======================================================== static roadmap */
 
-  // What docs/roadmap.md says, for when the milestones API is unreachable.
+  // The milestone plan, for when the milestones API is unreachable.
   var ROADMAP_FALLBACK = [
     { title: "2.2.0", theme: "Trust", due: "2026-11-30", open: 7, closed: 1,
       desc: "The report can be believed. Nothing new on the dashboard except filesystem capacity.", url: GH + "/milestone/5" },
