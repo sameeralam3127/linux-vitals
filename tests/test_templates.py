@@ -34,7 +34,11 @@ def _ensure_dev_collection_symlink() -> None:
     if link.is_symlink() or link.exists():
         return
     link.parent.mkdir(parents=True, exist_ok=True)
-    link.symlink_to(REPO_ROOT, target_is_directory=True)
+    try:
+        link.symlink_to(REPO_ROOT, target_is_directory=True)
+    except FileExistsError:
+        # Another pytest-xdist worker created it between the check and here.
+        pass
 
 
 def _ansible_playbook_bin() -> str:
@@ -53,9 +57,9 @@ def _base_env(tmp_path: Path) -> dict[str, str]:
     env["ANSIBLE_HOME"] = str(REPO_ROOT / ".ansible")
     # Pin the collections path explicitly instead of letting ansible.cfg
     # supply it. An environment variable outranks the config file, and
-    # pytest-ansible -- which is in requirements-dev.txt and therefore present
-    # in every dev and CI environment -- sets ANSIBLE_COLLECTIONS_PATH to a
-    # value that does not include .dev-collections. Roles kept resolving
+    # pytest-ansible -- not in requirements-dev.txt, but present in many dev
+    # environments -- sets ANSIBLE_COLLECTIONS_PATH to a value that does not
+    # include .dev-collections. Roles kept resolving
     # anyway through roles_path, so this stayed invisible until a test needed
     # a *module* from the collection (linux_vitals_cert_facts) and got
     # "couldn't resolve module/action".

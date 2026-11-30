@@ -7,7 +7,10 @@
   hosts: all:localhost
   gather_facts: false
   tasks:
-    - name: Fail when linux_vitals_hosts matches no inventory host
+    # ansible-lint renders this without a real inventory. On ansible-core
+    # 2.16 the inventory_hostnames lookup then reads a `groups` var that is
+    # not there and raises KeyError; a real play always has `groups`.
+    - name: Fail when linux_vitals_hosts matches no inventory host  # noqa: jinja[invalid]
       ansible.builtin.assert:
         that:
           - matched | length > 0

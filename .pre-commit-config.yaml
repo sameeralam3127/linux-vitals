@@ -1,6 +1,6 @@
 repos:
   - repo: https://github.com/ansible/ansible-lint
-    rev: v26.1.1
+    rev: v26.11.1
     hooks:
       - id: ansible-lint
         files: \.(yml|yaml)$
@@ -13,6 +13,8 @@ repos:
       - id: trailing-whitespace
       - id: end-of-file-fixer
       - id: check-yaml
+        # mkdocs.yml uses !!python tags, which a safe YAML load rejects.
+        exclude: ^mkdocs\.yml$
 
   # demo/ ships three shell entry points. shellcheck caught a real bug in them
   # (a `local` reading a variable assigned in the same statement), so it earns

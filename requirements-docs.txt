@@ -1,0 +1,5 @@
+# Builds the documentation site (mkdocs.yml). Not needed to run or test the
+# collection. Install with:
+#   pip install --only-binary :all: -r requirements-docs.txt
+mkdocs==1.6.1
+mkdocs-material==9.8.2

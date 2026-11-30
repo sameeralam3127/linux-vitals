@@ -1,0 +1,114 @@
+name: Docs
+
+# Builds the documentation site from docs/ and mkdocs.yml.
+#
+# - On a pull request that touches the docs, `build` runs `mkdocs build
+#   --strict`, so a broken link or anchor fails the check. It is not a required
+#   check: branch protection requires only `validate` from ci.yml.
+# - On main, `deploy` publishes the built site into the docs/ directory of the
+#   gh-pages branch, served at https://sameeralam3127.github.io/linux-vitals/docs/.
+#   The landing page at the root of gh-pages is maintained by hand on that
+#   branch and is never touched here.
+
+on:
+  pull_request:
+    paths:
+      - "docs/**"
+      - mkdocs.yml
+      - requirements-docs.txt
+      - .github/scripts/mkdocs_hooks.py
+      - .github/workflows/docs.yml
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - mkdocs.yml
+      - requirements-docs.txt
+      - .github/scripts/mkdocs_hooks.py
+      - .github/workflows/docs.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NO_MKDOCS_2_WARNING: "1"
+
+jobs:
+  build:
+    name: Build docs (strict)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: docs-build-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install MkDocs
+        run: |
+          python -m pip install --only-binary :all: -r requirements-docs.txt
+
+      - name: Build
+        run: mkdocs build --strict
+
+  deploy:
+    name: Publish docs to gh-pages
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    # Two deploys pushing to gh-pages at once would race; queue them instead.
+    concurrency:
+      group: docs-deploy
+      cancel-in-progress: false
+    steps:
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install MkDocs
+        run: |
+          python -m pip install --only-binary :all: -r requirements-docs.txt
+
+      - name: Build
+        run: mkdocs build --strict --site-dir "$RUNNER_TEMP/site"
+
+      - name: Check out gh-pages
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: gh-pages
+          path: gh-pages
+
+      - name: Replace gh-pages/docs with the new build
+        working-directory: gh-pages
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          rm -rf docs
+          cp -R "$RUNNER_TEMP/site" docs
+          git add --all docs
+          if git diff --cached --quiet; then
+            echo "Docs unchanged; nothing to publish."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Publish docs from ${SOURCE_SHA}"
+          git push origin gh-pages
