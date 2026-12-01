@@ -654,8 +654,8 @@ than on the finding type:
 | `cert_self_signed` | warning | A **served** certificate is self-signed (self-signed files on disk are not flagged; CA roots are self-signed by definition) |
 | `cert_weak_tls_version` | warning | An endpoint negotiated below `linux_vitals_cert_minimum_tls_version` |
 | `cert_served_not_on_disk` | warning | The served certificate's fingerprint matches nothing on disk -- typically a service that was never reloaded after renewal |
-| `cert_endpoint_unreachable` | warning | An endpoint could not be reached or did not complete a handshake |
-| `cert_scan_unavailable` | info | No `openssl` binary on the host, so nothing could be parsed |
+| `cert_endpoint_unreachable` | warning | An endpoint could not be inspected; `status: unknown` with the connection or handshake error as `reason` |
+| `cert_scan_unavailable` | info | No `openssl` binary on the host, so nothing could be parsed; `status: unknown` with reason `no openssl binary found` |
 
 A host that ran `vitals_certs` also carries a `certificates` object
 (`certificates_found`, `endpoints_checked`, `expired`, `soonest_expiry_days`,

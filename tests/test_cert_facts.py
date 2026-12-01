@@ -246,6 +246,129 @@ def test_an_endpoint_without_a_host_is_reported_not_crashed(
 
 
 # ---------------------------------------------------------------------------
+# Role: could-not-run findings carry status: unknown (#119)
+# ---------------------------------------------------------------------------
+
+def _certs_block_tasks() -> list[dict]:
+    document = yaml.safe_load(CERTS_TASKS.read_text(encoding="utf-8"))
+    return document[0]["block"]
+
+
+def _certs_task_named(name: str) -> dict:
+    for task in _certs_block_tasks():
+        if task.get("name") == name:
+            return task
+    raise AssertionError(f"task {name!r} not found in {CERTS_TASKS}")
+
+
+def _run_cert_findings(
+    tmp_path: Path,
+    *,
+    cert_files: list[dict] | None = None,
+    endpoints: list[dict] | None = None,
+    mismatches: list[dict] | None = None,
+    openssl_available: bool = True,
+) -> list[dict]:
+    """Run the production findings Jinja with seeded cert scan data."""
+    defaults = yaml.safe_load(CERTS_DEFAULTS.read_text(encoding="utf-8"))
+    dump = {
+        "name": "Write findings for assertion",
+        "ansible.builtin.copy": {
+            "content": "{{ linux_vitals_cert_findings | to_nice_json }}\n",
+            "dest": "{{ output_dir }}/cert_findings.json",
+            "mode": "0644",
+        },
+    }
+    playbook = [
+        {
+            "name": "Exercise vitals_certs findings in isolation",
+            "hosts": "localhost",
+            "connection": "local",
+            "gather_facts": False,
+            "vars": {
+                "output_dir": "{{ lookup('ansible.builtin.env', 'TEST_OUTPUT_DIR') }}",
+                "linux_vitals_cert_files": cert_files or [],
+                "linux_vitals_cert_endpoint_results": endpoints or [],
+                "linux_vitals_cert_mismatches": mismatches or [],
+                "linux_vitals_cert_openssl_available": openssl_available,
+                "linux_vitals_cert_warning_days": defaults[
+                    "linux_vitals_cert_warning_days"
+                ],
+                "linux_vitals_cert_critical_days": defaults[
+                    "linux_vitals_cert_critical_days"
+                ],
+                "linux_vitals_cert_weak_signature_algorithms": defaults[
+                    "linux_vitals_cert_weak_signature_algorithms"
+                ],
+                "linux_vitals_cert_trust_store_paths": defaults[
+                    "linux_vitals_cert_trust_store_paths"
+                ],
+                "linux_vitals_cert_minimum_tls_version": defaults[
+                    "linux_vitals_cert_minimum_tls_version"
+                ],
+            },
+            "tasks": [_certs_task_named("Build the certificate findings"), dump],
+        }
+    ]
+    path = tmp_path / "cert_findings_case.yml"
+    path.write_text(yaml.safe_dump(playbook, sort_keys=False), encoding="utf-8")
+    subprocess.run(
+        [_ansible_playbook_bin(), str(path)],
+        check=True,
+        cwd=REPO_ROOT,
+        env=_base_env(tmp_path),
+    )
+    return json.loads((tmp_path / "cert_findings.json").read_text(encoding="utf-8"))
+
+
+def test_missing_openssl_raises_cert_scan_unavailable_as_unknown(
+    tmp_path: Path,
+) -> None:
+    findings = _run_cert_findings(tmp_path, openssl_available=False)
+
+    assert findings == [
+        {
+            "id": "cert_scan_unavailable",
+            "message": (
+                "Certificate checks were skipped: no openssl binary was "
+                "found on this host"
+            ),
+            "severity": "info",
+            "status": "unknown",
+            "reason": "no openssl binary found",
+        }
+    ]
+
+
+def test_an_unreachable_endpoint_raises_as_unknown(tmp_path: Path) -> None:
+    findings = _run_cert_findings(
+        tmp_path,
+        endpoints=[
+            {
+                "source": "endpoint",
+                "host": "127.0.0.1",
+                "port": 1,
+                "error": "Connection refused",
+            }
+        ],
+    )
+
+    assert findings == [
+        {
+            "id": "cert_endpoint_unreachable",
+            "message": (
+                "TLS endpoint 127.0.0.1:1 could not be inspected: "
+                "Connection refused"
+            ),
+            "severity": "warning",
+            "subject": "127.0.0.1:1",
+            "status": "unknown",
+            "reason": "Connection refused",
+        }
+    ]
+
+
+# ---------------------------------------------------------------------------
 # Role: the defaults and the findings they drive
 # ---------------------------------------------------------------------------
 

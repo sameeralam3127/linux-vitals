@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **`cert_scan_unavailable` and `cert_endpoint_unreachable` report
+  `status: unknown`**
+  ([#119](https://github.com/sameeralam3127/linux-vitals/issues/119)).
+  When a host has no `openssl`, or an endpoint could not be inspected, the
+  findings previously had no `status`, so scoring recorded them as `fail`
+  and could count a raised-threshold host as healthy. Both now carry
+  `status: unknown` with a reason, contribute to `unknown_count`, and are
+  left out of the health score. The finding-contract ratchet also scans
+  `roles/vitals_certs/tasks`.
+
 ### Changed
 
 - **The Galaxy description leads with patch-window validation**

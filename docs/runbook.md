@@ -690,8 +690,8 @@ From the opt-in `vitals_certs` role. All name the certificate path or the
 | `cert_weak_signature` | An MD5/SHA-1 signed certificate. Modern clients reject these. Reissue. |
 | `cert_self_signed` | A *served* self-signed certificate. Intentional for internal endpoints; a misconfiguration when public. |
 | `cert_weak_tls_version` | The endpoint negotiated below `linux_vitals_cert_minimum_tls_version`. Fix the server config. |
-| `cert_endpoint_unreachable` | The endpoint could not be reached. Confirm the service is up before assuming a certificate problem. |
-| `cert_scan_unavailable` | No `openssl` on the host, so nothing was parsed. Certificate findings are absent, not clean. |
+| `cert_endpoint_unreachable` | `status: unknown` -- the endpoint could not be inspected (connection or handshake error in `reason`). Confirm the service is up before assuming a certificate problem. |
+| `cert_scan_unavailable` | `status: unknown` -- no `openssl` on the host, so nothing was parsed. Certificate findings are absent, not clean. |
 
 Confirm any of these independently:
 ```bash
