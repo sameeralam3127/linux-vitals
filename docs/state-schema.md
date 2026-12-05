@@ -154,9 +154,11 @@ never flagged read-only; no size or inode data means `filesystem_unavailable`
 (`status: unknown`), never 0% free. `mounts` can also hold the bare string
 `'N/A'` in place of a dict — a per-mount probe that errored outright, with
 no mount name left to report — which `filesystems.yml` counts into
-`filesystem_probe_degraded` rather than dropping. The preference for `/boot`
-over `/boot/efi` (`boot_space.yml:6`) is a policy and stays in the
-evaluator, so both are kept when both exist. An empty list means no mounts
+`filesystem_probe_degraded` rather than dropping. Which mount boot space
+measures — the one that contains `/boot`, or the ESP on systemd-boot (#142,
+`boot_space.yml`) — is a policy and stays in the evaluator, so `/`, `/boot`
+and the ESP are all kept when they exist. A fixture for a host with `/boot`
+on `/` must include `/`, as a real host's facts would. An empty list means no mounts
 were reported at all — which is a real observation, not a missing probe.
 
 ### `services`
@@ -270,7 +272,7 @@ each is a judgement:
 | Excluded | Currently computed at | Belongs to |
 | --- | --- | --- |
 | `ram_used_pct`, `ram_status` | `memory.yml:14`, `extended_facts.yml:7` | evaluate |
-| `boot_free_pct`, `boot_space_status` | `boot_space.yml:40`, `:52` | evaluate |
+| `boot_free_pct`, `boot_space_status` | `boot_space.yml` ("Finalize boot space facts") | evaluate |
 | `latest_kernel_selected` | `extended_facts.yml:60` | evaluate |
 | `apparmor_status` (`enabled`/`disabled`/`not-installed`/`unknown`) | `extended_facts.yml:132` | evaluate |
 | `bootloader_default_matches_latest` | `bootloader_facts.yml:6` | evaluate |

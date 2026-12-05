@@ -254,6 +254,15 @@ pseudo/network ones listed in `linux_vitals_disk_exclude_fstypes` (`tmpfs`,
   `Unknown`), and `reason` when `status` is `Unknown`.
 - As with `pressure`, a value that could not be read is `null`, never `0`.
 
+`boot_space` measures the filesystem the kernels are installed on, and
+`boot_space.mount` names it. With GRUB (or no detected bootloader) that is
+the filesystem containing `/boot`: `/boot` itself when it is a separate
+mount, otherwise `/`. An EFI system partition at `/boot/efi` holds only the
+bootloader there and is not measured. With systemd-boot, which installs
+kernels on the ESP, it is the ESP, at `/efi`, `/boot/efi` or `/boot`. Only
+a host that reports no mount containing `/boot` at all reads `not-mounted`
+and `Not Available`.
+
 A `/boot` entry with no size data used to compute 0% free and wrongly raise
 `boot_space_low`; that case now resolves `boot_space.status` to the existing
 `Not Available` value instead, and the `filesystems` entry for `/boot` raises

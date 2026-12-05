@@ -167,12 +167,17 @@ def test_last_reboot_reports_timestamp(tmp_path: Path) -> None:
 # linux_vitals_boot_mount
 # ---------------------------------------------------------------------------
 
-def _run_boot_mount(tmp_path: Path, mounts: list[dict]) -> dict:
+def _run_boot_mount(
+    tmp_path: Path, mounts: list, bootloader_source: str = "grubby"
+) -> dict:
     expr = _extract_set_fact_value("Build boot partition facts", "linux_vitals_boot_mount")
     tasks = [
         {
-            "name": "Seed ansible_facts.mounts for the scenario under test",
-            "ansible.builtin.set_fact": {"ansible_facts": {"mounts": mounts}},
+            "name": "Seed ansible_facts.mounts and the bootloader for the scenario under test",
+            "ansible.builtin.set_fact": {
+                "ansible_facts": {"mounts": mounts},
+                "linux_vitals_bootloader_default_source": bootloader_source,
+            },
         },
         {
             "name": "Evaluate linux_vitals_boot_mount",
@@ -183,55 +188,77 @@ def _run_boot_mount(tmp_path: Path, mounts: list[dict]) -> dict:
     return _run_playbook(tmp_path, tasks)["value"]
 
 
-def test_boot_mount_does_not_crash_without_boot_or_efi_mounts(tmp_path: Path) -> None:
+ROOT = {"mount": "/", "size_available": 1000, "size_total": 2000}
+BOOT = {"mount": "/boot", "size_available": 100, "size_total": 200}
+ESP = {"mount": "/boot/efi", "size_available": 50, "size_total": 100}
+
+
+def test_boot_mount_does_not_crash_without_any_mounts(tmp_path: Path) -> None:
     # The bug this fixes: chaining two `| first` lookups through
     # `| default(..., true)` raised "No first item, sequence was empty" when
-    # neither /boot nor /boot/efi was mounted -- the common case for cloud
-    # images and containers. It must now resolve to an empty mapping.
+    # neither /boot nor /boot/efi was mounted. With no mount facts at all
+    # nothing holds /boot, so it must resolve to an empty mapping.
     result = _run_boot_mount(tmp_path, mounts=[])
 
     assert result == {}
 
 
-def test_boot_mount_does_not_crash_with_unrelated_mounts_only(tmp_path: Path) -> None:
+def test_boot_mount_ignores_mounts_that_do_not_hold_boot(tmp_path: Path) -> None:
+    # /bootstrap shares a string prefix with /boot but not a path prefix,
+    # and /var cannot hold /boot. A 'N/A' entry (#30) must not crash it.
     result = _run_boot_mount(
         tmp_path,
-        mounts=[{"mount": "/", "size_available": 1000, "size_total": 2000}],
+        mounts=[
+            "N/A",
+            {"mount": "/var", "size_available": 1, "size_total": 2},
+            {"mount": "/bootstrap", "size_available": 1, "size_total": 2},
+        ],
     )
 
     assert result == {}
 
 
 def test_boot_mount_resolves_a_dedicated_boot_partition(tmp_path: Path) -> None:
-    result = _run_boot_mount(
-        tmp_path,
-        mounts=[
-            {"mount": "/", "size_available": 1000, "size_total": 2000},
-            {"mount": "/boot", "size_available": 100, "size_total": 200},
-        ],
-    )
+    result = _run_boot_mount(tmp_path, mounts=[ROOT, BOOT])
 
-    assert result == {"mount": "/boot", "size_available": 100, "size_total": 200}
-
-
-def test_boot_mount_falls_back_to_boot_efi_when_boot_is_not_a_separate_mount(
-    tmp_path: Path,
-) -> None:
-    result = _run_boot_mount(
-        tmp_path,
-        mounts=[{"mount": "/boot/efi", "size_available": 50, "size_total": 100}],
-    )
-
-    assert result == {"mount": "/boot/efi", "size_available": 50, "size_total": 100}
+    assert result == BOOT
 
 
 def test_boot_mount_prefers_boot_over_boot_efi_when_both_are_present(tmp_path: Path) -> None:
-    result = _run_boot_mount(
-        tmp_path,
-        mounts=[
-            {"mount": "/boot/efi", "size_available": 50, "size_total": 100},
-            {"mount": "/boot", "size_available": 100, "size_total": 200},
-        ],
-    )
+    result = _run_boot_mount(tmp_path, mounts=[ROOT, ESP, BOOT])
 
-    assert result["mount"] == "/boot"
+    assert result == BOOT
+
+
+def test_boot_mount_measures_root_when_boot_is_on_root_beside_an_esp(tmp_path: Path) -> None:
+    # (#142) GRUB with no separate /boot keeps the kernels on /. The ESP
+    # mounted at /boot/efi holds only the bootloader, so it must not be
+    # what boot space reports.
+    result = _run_boot_mount(tmp_path, mounts=[ROOT, ESP])
+
+    assert result == ROOT
+
+
+def test_boot_mount_measures_root_when_boot_is_on_root_without_an_esp(tmp_path: Path) -> None:
+    # (#142) A BIOS host with /boot on / used to report 'not-mounted'.
+    result = _run_boot_mount(tmp_path, mounts=[ROOT])
+
+    assert result == ROOT
+
+
+def test_boot_mount_measures_the_esp_on_systemd_boot(tmp_path: Path) -> None:
+    # (#142) systemd-boot installs kernels on the ESP, so there the ESP is
+    # the filesystem that fills up, wherever it is mounted.
+    efi = {"mount": "/efi", "size_available": 60, "size_total": 100}
+    assert _run_boot_mount(tmp_path, [ROOT, ESP], "systemd-boot") == ESP
+    assert _run_boot_mount(tmp_path, [ROOT, efi], "systemd-boot") == efi
+    esp_at_boot = {"mount": "/boot", "size_available": 70, "size_total": 100}
+    assert _run_boot_mount(tmp_path, [ROOT, esp_at_boot], "systemd-boot") == esp_at_boot
+
+
+def test_boot_mount_on_systemd_boot_without_an_esp_measures_what_holds_boot(
+    tmp_path: Path,
+) -> None:
+    result = _run_boot_mount(tmp_path, [ROOT], "systemd-boot")
+
+    assert result == ROOT

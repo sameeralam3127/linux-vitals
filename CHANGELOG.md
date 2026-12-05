@@ -238,6 +238,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   and pressure indicators include their status as text.
   [#177](https://github.com/sameeralam3127/linux-vitals/issues/177)
 
+- **Boot space measures the filesystem that holds the kernels, not the ESP**
+  ([#142](https://github.com/sameeralam3127/linux-vitals/issues/142)).
+  With no separate `/boot` mount, `boot_space.yml` fell back to `/boot/efi`.
+  On a GRUB host the kernels live on `/` and the EFI system partition holds
+  only the bootloader, so the report showed the ESP's free space and judged
+  `boot_space_low` against it. A host with `/boot` on `/` and no ESP showed
+  `not-mounted` and `Not Available`. Boot space now measures the filesystem
+  that contains `/boot`: `/boot` when it is a separate mount, otherwise `/`.
+  The ESP is measured only on systemd-boot hosts, which install kernels
+  there. `boot_space_status` takes the same values as before; on hosts with
+  `/boot` on `/`, `boot_space.mount` now reads `/` and `boot_space_low` can
+  fire for a full root filesystem.
+
 - **A focused `--tags` run stops before scanning and names the command that
   works, instead of failing partway through on an undefined fact**
   ([#138](https://github.com/sameeralam3127/linux-vitals/issues/138)).
