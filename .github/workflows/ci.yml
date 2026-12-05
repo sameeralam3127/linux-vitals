@@ -81,6 +81,62 @@ jobs:
         # so a module's fixtures still run once.
         run: pytest -q -n auto --dist loadfile
 
+  # Advisory, never required: names the changed files that run code on a
+  # reviewer's machine (pytest/Ansible/MkDocs config, plugins, dependencies,
+  # editor and agent config...) so nobody runs this pull request locally
+  # before reading them. The list comes from the base commit, not the pull
+  # request. A pull request can still delete this job from its own copy of
+  # ci.yml -- which itself touches .github/ -- so the enforcing check is local:
+  # .github/scripts/pr-sandbox.sh reads the same list from main.
+  sensitive-paths:
+    name: flag sensitive paths
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the merge commit and its base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: List changed files that run code outside the tests
+        # HEAD is GitHub's merge of the pull request into its base; HEAD^1 is
+        # the base. --no-renames reports a rename as delete + add, so moving a
+        # file out of a sensitive path is flagged too.
+        run: |
+          if patterns="$(git show HEAD^1:.github/sensitive-paths.txt 2>/dev/null)"; then
+            source="the base branch"
+          else
+            patterns="$(cat .github/sensitive-paths.txt)"
+            source="this pull request (the base branch has no list yet)"
+          fi
+          regex="$(printf '%s\n' "$patterns" | grep -Ev '^[[:space:]]*(#|$)')"
+          matches="$(git diff --name-only --no-renames HEAD^1 HEAD | grep -E -f <(printf '%s\n' "$regex") || true)"
+
+          if [ -z "$matches" ]; then
+            echo "No sensitive paths changed (list read from ${source})."
+            exit 0
+          fi
+
+          {
+            echo "### Sensitive paths changed"
+            echo
+            echo "These files run code on the machine of whoever lints, tests, builds or opens"
+            echo "this repository. Read them before running this pull request anywhere but CI;"
+            echo "to run it locally, use \`.github/scripts/pr-sandbox.sh\` from main."
+            echo
+            while IFS= read -r path; do echo "- \`${path}\`"; done <<< "$matches"
+            echo
+            echo "List read from ${source}."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          while IFS= read -r path; do
+            # Escape the characters a workflow-command property cannot carry.
+            prop="${path//%/%25}"; prop="${prop//:/%3A}"; prop="${prop//,/%2C}"
+            echo "::warning file=${prop}::Runs code outside the tests. Review it before running this pull request locally."
+          done <<< "$matches"
+
   # The one check branch protection requires. A job that `needs` a failed job
   # is skipped, and branch protection counts a skipped check as passing -- so
   # this runs `always()` and fails itself unless every leg above succeeded.

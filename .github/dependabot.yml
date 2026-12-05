@@ -24,3 +24,12 @@ updates:
       dev-tooling:
         patterns:
           - "*"
+
+  # The base image of the pull request sandbox (.github/scripts/pr-sandbox.sh),
+  # pinned by digest.
+  - package-ecosystem: docker
+    directory: /.github/sandbox
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci

@@ -29,13 +29,19 @@ jobs:
   molecule:
     uses: ./.github/workflows/molecule.yml
 
-  publish:
-    name: Publish to Ansible Galaxy
+  # Everything that runs repository or third-party code -- dev tooling, the
+  # fast checks, the build -- happens here, in a job that never sees the
+  # Galaxy key. A compromised dependency installed in this job cannot linger
+  # into a later step that has the key in its environment, because no step of
+  # this job ever has it.
+  build:
+    name: Build and check the collection
     needs: molecule
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
       version: ${{ steps.collection.outputs.version }}
+      published: ${{ steps.galaxy.outputs.published }}
 
     steps:
       - name: Check out repository
@@ -54,16 +60,6 @@ jobs:
           python -m pip install --only-binary :all: -r requirements-dev.txt
           ./.github/scripts/install-collections.sh
 
-      - name: Confirm the Galaxy API key is available
-        env:
-          GALAXY_API_KEY: ${{ secrets.API_KEY }}
-        run: |
-          if [ -z "$GALAXY_API_KEY" ]; then
-            echo "::error::The API_KEY secret is not readable by this job." \
-                 "Add it under Settings > Secrets and variables > Actions."
-            exit 1
-          fi
-
       - name: Read the collection version
         id: collection
         run: |
@@ -75,11 +71,12 @@ jobs:
         # Galaxy versions are immutable, so a tag that disagrees with galaxy.yml
         # would publish something nobody can correct afterwards.
         if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          VERSION: ${{ steps.collection.outputs.version }}
         run: |
           tag="${GITHUB_REF_NAME#v}"
-          if [ "$tag" != "${{ steps.collection.outputs.version }}" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match galaxy.yml" \
-                 "version ${{ steps.collection.outputs.version }}."
+          if [ "$tag" != "$VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match galaxy.yml version $VERSION."
             exit 1
           fi
 
@@ -126,20 +123,78 @@ jobs:
               ;;
           esac
 
+      - name: Upload the built artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sameeralam3127-linux_vitals-${{ steps.collection.outputs.version }}
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  # The only job that can read the Galaxy key. It runs in the `galaxy`
+  # environment -- required reviewer, `v*` tags only; see .github/CONTRIBUTING.md,
+  # "Publishing to Ansible Galaxy" -- and runs no repository code: it installs
+  # ansible-core alone, downloads the tarball `build` made, and uploads it.
+  # It always runs, so github-release (which needs it) still runs on a rerun;
+  # its steps skip when Galaxy already has the version.
+  publish:
+    name: Publish to Ansible Galaxy
+    needs: [molecule, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: galaxy
+    outputs:
+      version: ${{ needs.build.outputs.version }}
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      PUBLISHED: ${{ needs.build.outputs.published }}
+
+    steps:
+      - name: Check out requirements-dev.txt only
+        # For its ansible-core pin, so the publishing core follows Dependabot.
+        if: env.PUBLISHED == 'false'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: requirements-dev.txt
+          sparse-checkout-cone-mode: false
+
+      - name: Set up Python
+        if: env.PUBLISHED == 'false'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install ansible-core alone
+        if: env.PUBLISHED == 'false'
+        run: |
+          grep -E '^ansible-core([^a-zA-Z0-9_-]|$)' requirements-dev.txt > "$RUNNER_TEMP/publish-requirements.txt"
+          python -m pip install --only-binary :all: -r "$RUNNER_TEMP/publish-requirements.txt"
+
+      - name: Download the built artifact
+        if: env.PUBLISHED == 'false'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sameeralam3127-linux_vitals-${{ needs.build.outputs.version }}
+          path: dist/
+
       - name: Publish to Ansible Galaxy
-        if: steps.galaxy.outputs.published == 'false'
+        if: env.PUBLISHED == 'false'
         env:
           GALAXY_API_KEY: ${{ secrets.API_KEY }}
         run: |
+          if [ -z "$GALAXY_API_KEY" ]; then
+            echo "::error::The API_KEY secret is not readable by this job." \
+                 "Add it to the galaxy environment under Settings > Environments."
+            exit 1
+          fi
           ansible-galaxy collection publish \
-            "dist/sameeralam3127-linux_vitals-${{ steps.collection.outputs.version }}.tar.gz" \
+            "dist/sameeralam3127-linux_vitals-${VERSION}.tar.gz" \
             --api-key "$GALAXY_API_KEY"
 
       - name: Confirm the version is live on Galaxy
-        # Closes the loop in both directions: a fresh publish really imported,
-        # and a skipped one really is there.
-        env:
-          VERSION: ${{ steps.collection.outputs.version }}
+        # A fresh publish really imported. (A skipped publish was already
+        # confirmed live by build's HTTP 200.)
+        if: env.PUBLISHED == 'false'
         run: |
           url="https://galaxy.ansible.com/api/v3/plugin/ansible/content/published/collections/index/sameeralam3127/linux_vitals/versions/${VERSION}/"
           for attempt in 1 2 3 4 5; do
@@ -153,12 +208,6 @@ jobs:
           done
           echo "::error::Version ${VERSION} is not queryable on Galaxy after publishing."
           exit 1
-
-      - name: Upload the built artifact
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: sameeralam3127-linux_vitals-${{ steps.collection.outputs.version }}
-          path: dist/*.tar.gz
 
   # Galaxy now has the version, so record the same tarball where a consumer
   # can verify it: a GitHub Release with the CHANGELOG section as notes, the

@@ -155,6 +155,44 @@ change:
 - Run the full check suite above before opening a PR.
 - Update `CHANGELOG.md` under `[Unreleased]` for any user-visible change.
 
+## Running a pull request locally (maintainers)
+
+A pull request is code from someone you may not know. CI is the safe place to
+run it: fork pull requests run under `pull_request`, with a read-only token
+and no secrets. On your own machine the same code runs as you, beside your
+inventory, `.env`, SSH keys and `gh` token. Running `pytest`, `ansible-lint`,
+`mkdocs serve`, `molecule` or a `git commit` with pre-commit installed all
+execute files the pull request controls.
+
+- **Read the flagged files first.** The `flag sensitive paths` check lists any
+  changed file from [sensitive-paths.txt](sensitive-paths.txt): config, plugins,
+  dependency lists, editor and agent settings. These run code on load or
+  install, not inside a test you would read anyway. The check is advisory, and
+  a pull request can delete it from its own `ci.yml`. That deletion is itself a
+  `.github/` change, which the sandbox below still catches.
+- **Never check out a pull request in the clone that holds your inventory.**
+  Run it in the sandbox instead, from your checkout of `main`:
+
+  ```bash
+  .github/scripts/pr-sandbox.sh 123              # syntax check, ansible-lint, pytest
+  .github/scripts/pr-sandbox.sh 123 --shell      # look around by hand
+  .github/scripts/pr-sandbox.sh 123 -- pytest -q tests/test_paging.py
+  ```
+
+  It needs Docker. It fetches the pull request without checking it out and
+  builds its image from `main`'s requirements. It then runs the pull request
+  read-only in a container with no network, no capabilities, and none of your
+  files. It stops if the pull request touches a sensitive path; read those
+  changes, then add `--reviewed`. It does not run Molecule, because that needs
+  the Docker socket. Add the `run-molecule` label and CI runs it.
+- **Keep your inventory and `.env` outside every clone**, for example in
+  `~/.config/linux-vitals/` with mode `700`. Reports and the `.env` lookup
+  follow the inventory's directory, so
+  `ansible-playbook -i ~/.config/linux-vitals/inventory.ini playbooks/healthcheck.yml`
+  finds them there.
+- **Run a pull request against real hosts only after you have reviewed it.**
+  For the lab VMs, snapshot first and revert afterwards.
+
 ## Publishing to Ansible Galaxy
 
 1. Bump `version` in [galaxy.yml](../galaxy.yml) (semantic versioning) and
@@ -182,9 +220,27 @@ change:
    publishes to Galaxy, and confirms the version is live. Nothing publishes
    unless Molecule passed.
    There is no manual `ansible-galaxy collection publish` step and no API key
-   on anyone's machine; the key is the repository's `API_KEY` secret.
+   on anyone's machine. The key is the `API_KEY` secret of the `galaxy`
+   environment. Only the `publish` job can read it, and that job runs no
+   repository code: it uploads the tarball the `build` job made. The run
+   pauses for a maintainer's approval before `publish` starts.
 
-   Its `github-release` job then creates the GitHub Release for the tag. The
+   One-time setup of that environment. Required reviewer: you. Deployable
+   from `v*` tags only. The key moves out of the repository-wide secrets:
+
+   ```bash
+   repo=sameeralam3127/linux-vitals
+   me=$(gh api user --jq .id)
+   gh api -X PUT "repos/$repo/environments/galaxy" --input - <<EOF
+   {"reviewers": [{"type": "User", "id": $me}],
+    "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
+   EOF
+   gh api -X POST "repos/$repo/environments/galaxy/deployment-branch-policies" -f name='v*' -f type=tag
+   gh secret set API_KEY --env galaxy --repo "$repo"   # paste the Galaxy key
+   gh secret delete API_KEY --repo "$repo"             # drop the repository-wide copy
+   ```
+
+   After `publish`, the `github-release` job creates the GitHub Release for the tag. The
    notes are the tag's `## [X.Y.Z]` section of `CHANGELOG.md`. The assets are
    the tarball and a `SHA256SUMS` file, and the tarball gets a build provenance
    attestation. The job refuses to attach a tarball that differs from the one
