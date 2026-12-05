@@ -18,13 +18,14 @@ COPY molecule/collections.yml /opt/tooling/molecule/collections.yml
 COPY .github/scripts/install-tooling.sh .github/scripts/install-collections.sh /opt/tooling/.github/scripts/
 COPY .github/constraints /opt/tooling/.github/constraints
 
-# Collections go to a system path that the repository's ansible.cfg already
-# lists in collections_path, so they resolve without any ANSIBLE_* override.
 WORKDIR /opt/tooling
-RUN ./.github/scripts/install-tooling.sh latest \
-    && ANSIBLE_COLLECTIONS_PATH=/usr/share/ansible/collections \
-       ./.github/scripts/install-collections.sh latest
+RUN ./.github/scripts/install-tooling.sh latest
 
+# Collections go to the sandbox user's ~/.ansible/collections: the
+# repository's ansible.cfg lists it, and so does the hermetic collection path
+# tests/test_notification_delivery.py builds (it leaves out system paths).
 RUN useradd --create-home --uid 1000 sandbox
 USER sandbox
+RUN ANSIBLE_COLLECTIONS_PATH=/home/sandbox/.ansible/collections \
+    ./.github/scripts/install-collections.sh latest
 WORKDIR /home/sandbox
