@@ -137,3 +137,10 @@ state:
       source: lsof
       detail: ''
       processes: []
+    time_sync:
+      ran: true
+      rc: 0
+      stdout: |-
+        source=timedatectl
+        exit=0
+        NTPSynchronized=no

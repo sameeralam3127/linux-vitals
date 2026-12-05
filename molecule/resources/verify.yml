@@ -150,7 +150,7 @@
     - name: Assert discovery identified the platform correctly
       ansible.builtin.assert:
         that:
-          - report.schema_version == '2.4'
+          - report.schema_version == '2.5'
           - host_report.os.family == vitals_expected_os_family
           - host_report.os.package_manager == vitals_expected_package_manager
           - host_report.os.log_source == 'journald'
@@ -255,6 +255,32 @@
           - "'time_sync_inactive' not in finding_ids"
         fail_msg: "Time sync findings fired unexpectedly: {{ host_report.findings }}"
       when: vitals_expect_time_sync_active | bool
+
+    - name: Assert time sync quality reported the tool that answered
+      # (#83) The "report your source" pattern reboot detection uses: the
+      # source per distro family, from each scenario's
+      # vitals_expected_time_sync_sources. Whether chrony is synchronised
+      # depends on the runner's network, so only the shape is asserted: no
+      # offset without synchronisation, and a source of `unavailable` on a
+      # running daemon always comes with an unknown finding and its reason.
+      ansible.builtin.assert:
+        that:
+          - host_report.time_sync.source in vitals_expected_time_sync_sources
+          - host_report.time_sync.synchronised in [true, false]
+          - host_report.time_sync.offset_ms is none or host_report.time_sync.offset_ms is number
+          - host_report.time_sync.synchronised or host_report.time_sync.offset_ms is none
+          - >-
+            host_report.time_sync.source != 'unavailable'
+            or 'time_sync_absent' in finding_ids
+            or 'time_sync_inactive' in finding_ids
+            or (
+              host_report.findings
+              | selectattr('id', 'equalto', 'time_unsynchronised')
+              | selectattr('status', 'equalto', 'unknown')
+              | rejectattr('reason', 'equalto', '')
+              | list | length == 1
+            )
+        fail_msg: "Time sync quality: {{ host_report.time_sync }} {{ host_report.findings }}"
 
     # ------------------------------------------------------------------
     # Reboot detection (per-distro, see docs/kernel-reboot-detection.md)

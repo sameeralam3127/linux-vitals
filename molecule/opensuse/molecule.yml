@@ -49,6 +49,12 @@ provisioner:
         vitals_expected_reboot_sources:
           - "zypper-needs-rebooting"
         vitals_expect_time_sync_active: false
+        # chronyd does not start on GitHub's runners. Then chronyc cannot
+        # reach it, the source is unavailable, and time_sync_inactive covers
+        # the stopped unit.
+        vitals_expected_time_sync_sources:
+          - chronyc
+          - unavailable
         vitals_test_time_sync_service: chronyd.service
         vitals_test_packages:
           - chrony

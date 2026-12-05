@@ -6,6 +6,9 @@
 - name: Evaluate saturation findings
   ansible.builtin.import_tasks: pressure_findings.yml
 
+- name: Evaluate time synchronisation findings
+  ansible.builtin.import_tasks: time_sync_findings.yml
+
 - name: Build host health findings
   # Each finding is {id, message}: the id is stable, what severity is keyed
   # on, what the baseline/postcheck comparison diffs on, and what a future
@@ -38,6 +41,8 @@
       {%- elif linux_vitals_service_status.time_sync.state not in ['running', 'active'] -%}
       {%- set _ = findings.append({'id': 'time_sync_inactive', 'message': 'Time synchronization service is not active'}) -%}
       {%- endif -%}
+      {#- Time sync quality (#83): state and offset, built in time_sync_findings.yml, raised only while the daemon runs. -#}
+      {%- set _ = findings.extend(linux_vitals_time_sync_findings | default([])) -%}
       {#- Operator-declared required services (#32), additive on top of the
           three above: one finding per inactive name, same shape as
           sssd_inactive/time_sync_inactive. -#}
@@ -243,6 +248,22 @@
       findings: "{{ linux_vitals_findings }}"
       comparison:
         baseline_available: false
+  tags:
+    - result
+    - reporting
+
+- name: Add time synchronisation state to the host result
+  # Time sync quality (#83): what the source reported, from
+  # time_sync_facts.yml. Merged as one dict rather than written as three
+  # fields above, because time_offset_ms is null when nothing measured it,
+  # and ansible-core 2.16 stores a scalar null template as an empty string.
+  ansible.builtin.set_fact:
+    linux_vitals_result: >-
+      {{ linux_vitals_result | combine({
+           'time_sync_synchronised': linux_vitals_time_sync.synchronised,
+           'time_offset_ms': linux_vitals_time_sync.offset_ms,
+           'time_sync_source': linux_vitals_time_sync.source,
+         }) }}
   tags:
     - result
     - reporting

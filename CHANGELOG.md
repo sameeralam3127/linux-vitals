@@ -21,6 +21,38 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   the role has no card, as the JSON report omits the object. The JSON report
   is unchanged.
 
+- **The scan checks whether the clock is actually synchronised, and by how
+  much it is off** ([#83](https://github.com/sameeralam3127/linux-vitals/issues/83)).
+  `time_sync_absent` and `time_sync_inactive`, which are unchanged, only check
+  that chronyd, ntpd or systemd-timesyncd is running. A daemon that runs but
+  cannot reach its servers, or a clock that has drifted by minutes, passed.
+  The scan now asks the running daemon's own tool, read-only and in the C
+  locale: `chronyc -n tracking`, `ntpq -pn`, or `timedatectl show -p
+  NTPSynchronized` for systemd-timesyncd and as the fallback when the
+  daemon's tool is not installed. Two new findings:
+
+  - `time_unsynchronised` (`warning`): the daemon reports no selected source,
+    or `NTPSynchronized=no`. A query that cannot answer (no tool installed,
+    the tool failing, output that does not parse) raises it as `unknown`,
+    with a reason such as `chronyc exited 1: 506 Cannot talk to daemon`, so a
+    clock nobody could read never reads as synchronised.
+  - `time_offset_high`: the absolute offset is at or above
+    `linux_vitals_time_offset_warning_ms` (default `100`, `warning`) or
+    `linux_vitals_time_offset_critical_ms` (default `1000`, `critical`).
+    `timedatectl` reports no offset, so a systemd-timesyncd host is checked
+    for synchronisation only.
+
+  Neither is raised while the daemon is missing or stopped, which the
+  liveness findings already report. The host result gains
+  `time_sync_synchronised`, `time_offset_ms` (milliseconds, positive when the
+  host is ahead, `null` when nothing measured it) and `time_sync_source`
+  (`chronyc`, `ntpq`, `timedatectl`, or `unavailable`). The JSON report
+  carries them per host as `time_sync`, and moves to `schema_version` `2.5`.
+  The dashboard's host detail shows them in a *Time synchronisation* card,
+  where a source of `unavailable` reads as unknown.
+  A host whose daemon runs but is not synchronised, or is offset past a
+  threshold, now fails where it passed before.
+
 - **Self-healing can be told what it may restart, when, and how much**
   ([#148](https://github.com/sameeralam3127/linux-vitals/issues/148)).
   `vitals_heal` previously restarted every unit that was failed and enabled at

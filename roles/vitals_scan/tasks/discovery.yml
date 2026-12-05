@@ -59,6 +59,9 @@
 - name: Probe CPU load, pressure stalls and swap activity
   ansible.builtin.import_tasks: pressure.yml
 
+- name: Probe time synchronisation state and offset
+  ansible.builtin.import_tasks: time_sync.yml
+
 # 3. Derived facts. Each reads facts set above it, never ones it sets itself.
 - name: Evaluate the journal probes
   ansible.builtin.import_tasks: journal_facts.yml
@@ -68,6 +71,9 @@
 
 - name: Evaluate CPU load, pressure stalls and swap activity
   ansible.builtin.import_tasks: pressure_facts.yml
+
+- name: Evaluate the time synchronisation probe
+  ansible.builtin.import_tasks: time_sync_facts.yml
 
 - name: Evaluate firewall state
   ansible.builtin.import_tasks: firewall_facts.yml

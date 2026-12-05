@@ -88,12 +88,12 @@ keep the working view small even when the underlying table is large. What the
 
 ## JSON report
 
-`reports/linux_vitals_report.json` -- schema `2.4`, intended for ingestion
+`reports/linux_vitals_report.json` -- schema `2.5`, intended for ingestion
 by log shippers, SIEMs, or your own dashboards.
 
 ```json
 {
-  "schema_version": "2.4",
+  "schema_version": "2.5",
   "generated_at": "20260712T120000Z",
   "report": { "title": "...", "html_output_path": "...", "json_output_path": "..." },
   "maintenance": { "phase": "postcheck", "maintenance_id": "2026-07-12-patch-window" },
@@ -131,6 +131,7 @@ by log shippers, SIEMs, or your own dashboards.
       "kernel": { "running": "6.8.0-60-generic", "latest_installed": "6.8.0-60-generic", "latest_selected": true, "install_failures": 0, "install_failure_excerpt": [] },
       "bootloader": { "supported": true, "default_status": "resolved", "default_matches_latest": true, "validation_message": "Default boot entry selects the latest installed kernel" },
       "reboot": { "required": false, "detection_supported": true, "source": "reboot-required-file", "pending_packages": [], "reason": "No reboot required (reboot-required-file)" },
+      "time_sync": { "synchronised": true, "offset_ms": -0.012, "source": "chronyc" },
       "security": { "selinux_status": "not-installed", "apparmor_status": "enabled", "failed_login_count": 0, "last_failed_login": "No failed login attempts found", "firewall": {"active": true, "detection_supported": true, "source": "ufw", "detail": "Status: active"}, "ssh_hardening": {"detection_supported": true, "source": "sshd-T", "permit_root_login": "no", "password_authentication": "no", "permit_empty_passwords": "no"}, "kernel_taint": {"value": 0, "supported": true, "reasons": []}, "reboot_blocking_processes": {"supported": true, "source": "lsof", "processes": []} },
       "boot_space": { "mount": "/boot", "free_pct": 65.3, "status": "Healthy", "rescue_image_available": true, "rescue_image_paths": ["..."] },
       "memory": { "status": "OK", "used_pct": 42.5, "used_mb": 3480.0, "total_mb": 8192.0 },
@@ -217,6 +218,28 @@ one outcome that changes is the verdict on a run where a host could not be
 scanned: it was `PASS` with the host omitted, and is now `FAIL` with the host
 named. Those runs already exited non-zero. See
 [Hosts that were not checked](#hosts-that-were-not-checked).
+
+`2.5` is additive over `2.4`: each host gains `time_sync`
+([#83](https://github.com/sameeralam3127/linux-vitals/issues/83)), what the
+host's time source reports. Nothing was removed or renamed, and no field
+changed type.
+
+`time_sync` comes from the host result's `time_sync_synchronised`,
+`time_offset_ms` and `time_sync_source`:
+
+- `synchronised`: whether the source reports the clock as synchronised.
+  `false` whenever no tool could answer, so a clock nobody could read never
+  reads as synchronised.
+- `offset_ms`: the local clock minus the reference, in milliseconds, so a
+  positive value means the host is ahead. `null`, never `0`, when nothing
+  measured it: the clock is not synchronised, no tool answered, or the source
+  is `timedatectl`, which reports no offset.
+- `source`: the tool that answered, chosen by the running daemon:
+  `chronyc` (`chronyc -n tracking`), `ntpq` (`ntpq -pn`) or `timedatectl`
+  (`timedatectl show -p NTPSynchronized`, for `systemd-timesyncd`, and the
+  fallback when the daemon's own tool is not installed). `unavailable` when
+  none could answer; the `time_unsynchronised` finding then carries the
+  reason.
 
 `pressure` holds the CPU load, pressure stall and swap values the scan read,
 and a status for each of the three checks:
@@ -625,6 +648,8 @@ at its highest level, so the numbers partition the fleet) and
 | `sssd_inactive` | warning | `sssd` is not running |
 | `time_sync_absent` | warning | No `chronyd`/`ntp` service is installed |
 | `time_sync_inactive` | warning | The resolved time-sync service is not running |
+| `time_unsynchronised` | warning | The time-sync daemon is running, but its source reports no selected source: `chronyc` says `Leap status: Not synchronised`, `ntpq` has no peer tallied `*`, or `timedatectl` says `NTPSynchronized=no`. `unknown`, with a `reason` naming the tool and the failure (e.g. `chronyc exited 1: 506 Cannot talk to daemon`), when no tool is installed, the query fails, or its output cannot be parsed. Not raised while the daemon is missing or stopped: `time_sync_absent` or `time_sync_inactive` covers that ([#83](https://github.com/sameeralam3127/linux-vitals/issues/83)) |
+| `time_offset_high` | warning or critical | The absolute clock offset reported by `chronyc` or `ntpq` is at or above `linux_vitals_time_offset_warning_ms` (default 100 ms, warning) or `linux_vitals_time_offset_critical_ms` (default 1000 ms, critical). Never raised from `timedatectl`, which reports no offset |
 | `reboot_required` | warning | Per-distro reboot detection fired -- see [kernel-reboot-detection.md](kernel-reboot-detection.md) |
 | `kernel_not_latest` | warning | The running kernel is not the latest installed one. `unknown` when the latest-kernel probe produced no answer (`/lib/modules` unreadable or empty); then no reboot is inferred from the comparison either (#150) |
 | `bootloader_mismatch` | warning | The default boot entry does not select the latest installed kernel. `unknown` when the boot environment is present but unreadable (e.g. no privileges to read it), with the tools' stderr as the reason; nothing on a host with no boot configuration at all (#150) |
@@ -659,6 +684,8 @@ still overrides both. `filesystem_space_low` and `filesystem_inodes_low`
 same way: their severity map entry is only what the `unknown` case gets, and
 the warning/critical case comes from whichever threshold the mount's usage
 crossed.
+`time_offset_high` also carries the severity of the threshold it crossed;
+its map entry (`warning`) is only a fallback.
 
 Certificate findings, from the opt-in `vitals_certs` role. Their severity is
 computed rather than looked up, because it depends on the certificate rather

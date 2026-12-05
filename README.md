@@ -114,7 +114,7 @@ before/after panel. Step by step: [Running a maintenance window](https://sameera
 | --- | --- |
 | **Memory and load** | RAM, load per CPU, pressure stalls (PSI) for CPU, memory and I/O, swap paging rate |
 | **Filesystems** | Space and inodes on every real mount, unexpected read-only mounts |
-| **Services** | Every failed enabled unit, `sssd`, `journald`, time sync, and the units you name |
+| **Services** | Every failed enabled unit, `sssd`, `journald`, time sync state and clock offset, and the units you name |
 | **Logs** | Journal errors in a bounded window, kernel and bootloader install failures |
 | **Kernel and boot** | Running vs. latest kernel, bootloader default, reboot required, `/boot` space, rescue image |
 | **Security** | SELinux, AppArmor, failed logins, firewall, SSH hardening, kernel taint, deleted libraries in use |
