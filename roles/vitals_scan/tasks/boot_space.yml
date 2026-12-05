@@ -1,29 +1,49 @@
 ---
-# The /boot (or /boot/efi) mount and its free space, from ansible_facts.mounts.
-# The second task reads the mount the first one picks. ansible_facts.mounts
-# can hold the bare string 'N/A' in place of a dict (#30), so mapping items
-# are selected before reading .mount off them.
+# The filesystem that holds the kernels, and its free space, from
+# ansible_facts.mounts. The second task reads the mount the first one picks.
+#
+# Which filesystem that is depends on the bootloader (#142):
+#   - GRUB (and anything that is not systemd-boot) loads kernels from /boot,
+#     so the filesystem measured is the one that contains /boot: the longest
+#     mount point that is a path prefix of /boot. That is /boot itself when
+#     it is a separate mount, and / when it is not. An ESP mounted at
+#     /boot/efi holds only the bootloader and is never measured here.
+#   - systemd-boot (linux_vitals_bootloader_default_source, parsed in
+#     extended_facts.yml from the bootloader probe) installs kernels on the
+#     ESP. The ESP is measured where it is mounted, checked in the order
+#     /efi, /boot/efi, /boot; with none of those mounted it falls back to
+#     the filesystem that contains /boot, as above.
+# Nothing matching -- no mount facts at all -- leaves an empty mapping,
+# which reads as 'not-mounted' / 'Not Available' below.
+#
+# ansible_facts.mounts can hold the bare string 'N/A' in place of a dict
+# (#30), so mapping items are selected before reading .mount off them.
 - name: Build boot partition facts
   ansible.builtin.set_fact:
     linux_vitals_boot_mount: >-
-      {{
-        (
-          (
-            ansible_facts['mounts'] | default([])
-            | select('mapping') | list
-            | selectattr('mount', 'equalto', '/boot')
-            | list
-          )
-          + (
-            ansible_facts['mounts'] | default([])
-            | select('mapping') | list
-            | selectattr('mount', 'equalto', '/boot/efi')
-            | list
-          )
-        )
-        | first
-        | default({}, true)
-      }}
+      {%- set mounts = ansible_facts['mounts'] | default([])
+            | select('mapping') | selectattr('mount', 'defined') | list -%}
+      {%- set ns = namespace(found={}) -%}
+      {%- if linux_vitals_bootloader_default_source | default('unavailable') == 'systemd-boot' -%}
+      {%- for path in ['/efi', '/boot/efi', '/boot'] -%}
+      {%- set hits = mounts | selectattr('mount', 'equalto', path) | list -%}
+      {%- if ns.found | length == 0 and hits | length > 0 -%}
+      {%- set ns.found = hits | last -%}
+      {%- endif -%}
+      {%- endfor -%}
+      {%- endif -%}
+      {%- if ns.found | length == 0 -%}
+      {#- The last entry wins among equal mount points: the facts list mounts
+          in mount order, so a later one stacked on the same path is the one
+          visible there. -#}
+      {%- for item in mounts -%}
+      {%- if (item.mount == '/' or item.mount == '/boot')
+            and (ns.found | length == 0 or item.mount | length >= ns.found.mount | length) -%}
+      {%- set ns.found = item -%}
+      {%- endif -%}
+      {%- endfor -%}
+      {%- endif -%}
+      {{ ns.found }}
   tags:
     - discovery
     - boot
@@ -53,10 +73,10 @@
           ) * 100
         ) | round(1)
       }}
-    # A /boot entry that is present but has no size_available/size_total --
-    # a timed-out probe, typically -- used to compute 0% free and wrongly
+    # A measured entry that is present but has no size_available/size_total
+    # -- a timed-out probe, typically -- used to compute 0% free and wrongly
     # report 'Low'. It now reads as 'Not Available', the same value already
-    # used for "no /boot mount at all": no new boot_space_status value is
+    # used for "no mount holds /boot at all": no new boot_space_status value is
     # introduced (docs/compatibility.md). filesystems.yml's
     # filesystem_unavailable finding covers this case with a reason; see
     # result.yml.

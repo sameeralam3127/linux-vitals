@@ -259,13 +259,18 @@ read works.
 
 ### `boot_space_low` -- boot partition free space is low
 
-**Means:** `/boot` free space is below `linux_vitals_boot_warning_threshold`
-(default 20%). The next kernel update will fail partway, which is a far worse
-state than a full disk.
+**Means:** free space on the filesystem the kernels are installed on is below
+`linux_vitals_boot_warning_threshold` (default 20%). The next kernel update
+will fail partway, which is a far worse state than a full disk. The report's
+`boot_space.mount` names that filesystem: `/boot` when it is a separate
+mount, `/` when `/boot` lives on the root filesystem, or the EFI system
+partition on a systemd-boot host. When it is `/`, freeing space anywhere on
+`/` clears the finding, and `filesystem_space_low` usually fires for `/` too.
 
 **Confirm:**
 ```bash
-df -h /boot
+df -h /boot                      # the filesystem that holds /boot
+bootctl --print-esp-path         # systemd-boot: where the ESP is mounted
 rpm -q kernel                    # RHEL family
 dpkg -l | grep linux-image       # Debian family
 ```

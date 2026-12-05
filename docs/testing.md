@@ -392,7 +392,9 @@ in every scenario and are deliberately not asserted against:
   in a container, so no installed kernel can match `uname -r`.
 - Bootloader validation reports `unavailable` -- there is no `/boot` content,
   no GRUB, and no systemd-boot loader configuration.
-- `boot_space_status` is `Not Available` -- `/boot` is not a separate mount.
+- Boot space measures the container's root filesystem -- `/boot` is not a
+  separate mount, so it is the filesystem that holds `/boot` (#142). Its value
+  reflects the Docker host's storage, not a real boot partition.
 - `RAM usage is critical` can fire depending on the Docker host's memory
   pressure at the time.
 - `chronyd` does not start in the openSUSE image on GitHub's runners, so that

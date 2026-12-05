@@ -21,6 +21,10 @@ state:
     available_mb: 2604
     free_mb: 1822
   mounts:
+    - mount: /
+      fstype: btrfs
+      size_available: 30064771072
+      size_total: 42949672960
     - mount: /boot/efi
       size_available: 529240064
       size_total: 535805952

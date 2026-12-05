@@ -487,3 +487,22 @@ def test_a_host_reboot_verdict_without_both_answers_stays_unknown_on_the_probe(
     assert result["reboot_required_source"] == "unavailable"
     assert "and the latest-kernel comparison could not run here" in result["reboot_reason"]
     assert "-- needs-restarting is not installed" in result["reboot_reason"]
+
+
+@pytest.mark.parametrize(("name", "mount", "status"), [
+    # (#142) GRUB keeps kernels in /boot, so boot space measures whichever
+    # filesystem holds /boot -- / when /boot is not a separate mount, never
+    # the ESP beside it. systemd-boot installs kernels on the ESP, so there
+    # the ESP is measured.
+    ("boot_space_root_with_esp", "/", "Low"),
+    ("boot_space_root_no_esp", "/", "Healthy"),
+    ("boot_space_separate_boot", "/boot", "Low"),
+    ("boot_space_systemd_boot", "/boot/efi", "Low"),
+])
+def test_boot_space_measures_the_filesystem_that_holds_the_kernels(
+    scan_output: dict, name: str, mount: str, status: str
+) -> None:
+    result = scan_output[name]["result"]
+    assert (result["boot_mount"], result["boot_space_status"]) == (mount, status)
+    fired = [item["id"] for item in result["findings"]]
+    assert ("boot_space_low" in fired) == (status == "Low")

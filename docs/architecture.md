@@ -214,7 +214,7 @@ The files run in three phases, in this order:
 | 14 | `extended_facts.yml` | parses every probe into `linux_vitals_*` facts | `kernel`, `security`, `boot` |
 | 15 | `reboot_facts.yml` (include) | whether a reboot is required, and why | `kernel` |
 | 16 | `bootloader_facts.yml` | whether the default entry boots the latest kernel | `kernel` |
-| 17 | `boot_space.yml` | the `/boot` mount and its free space | `boot` |
+| 17 | `boot_space.yml` | the filesystem the kernels are on (the one holding `/boot`, or the ESP on systemd-boot) and its free space | `boot` |
 | 18 | `filesystems.yml` | capacity, inodes and read-only state across every scoped mount; the findings each raises | `boot` |
 | 19 | `services.yml` (include) | the required-service status map | -- |
 
@@ -246,6 +246,9 @@ the order of the tasks. Every task also carries `discovery`, applied by
     `linux_vitals_bootloader_default_*` and
     `linux_vitals_latest_installed_kernel`. `extended_facts.yml` sets all of
     them, so both run after it.
+  - `boot_space.yml` reads `ansible_facts.mounts` and
+    `linux_vitals_bootloader_default_source` from `extended_facts.yml`, to
+    measure the ESP only on systemd-boot (#142), so it runs after it.
   - `services.yml` reads `linux_vitals_time_sync_service` from `facts.yml`.
   - `result.yml`, from `main.yml`, reads all of the above.
 - **A `set_fact` cannot read a fact it sets itself.** Every value in the
