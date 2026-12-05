@@ -2592,11 +2592,11 @@ way:</p>
 </tr>
 <tr>
 <td><code>cert_endpoint_unreachable</code></td>
-<td>The endpoint could not be reached. Confirm the service is up before assuming a certificate problem.</td>
+<td><code>status: unknown</code> -- the endpoint could not be inspected (connection or handshake error in <code>reason</code>). Confirm the service is up before assuming a certificate problem.</td>
 </tr>
 <tr>
 <td><code>cert_scan_unavailable</code></td>
-<td>No <code>openssl</code> on the host, so nothing was parsed. Certificate findings are absent, not clean.</td>
+<td><code>status: unknown</code> -- no <code>openssl</code> on the host, so nothing was parsed. Certificate findings are absent, not clean.</td>
 </tr>
 </tbody>
 </table>

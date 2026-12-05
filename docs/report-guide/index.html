@@ -2343,12 +2343,12 @@ than on the finding type:</p>
 <tr>
 <td><code>cert_endpoint_unreachable</code></td>
 <td>warning</td>
-<td>An endpoint could not be reached or did not complete a handshake</td>
+<td>An endpoint could not be inspected; <code>status: unknown</code> with the connection or handshake error as <code>reason</code></td>
 </tr>
 <tr>
 <td><code>cert_scan_unavailable</code></td>
 <td>info</td>
-<td>No <code>openssl</code> binary on the host, so nothing could be parsed</td>
+<td>No <code>openssl</code> binary on the host, so nothing could be parsed; <code>status: unknown</code> with reason <code>no openssl binary found</code></td>
 </tr>
 </tbody>
 </table>
