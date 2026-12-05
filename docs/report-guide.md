@@ -58,6 +58,14 @@ status in text.
 - Failed units ([#32](https://github.com/sameeralam3127/linux-vitals/issues/32)): every systemd unit `service_facts` reports as
   failed, next to self-healing since that is what a self-healing attempt
   would have acted on
+- TLS certificates ([#191](https://github.com/sameeralam3127/linux-vitals/issues/191)), from the opt-in `vitals_certs` role:
+  certificates found on disk, endpoints checked, how many have expired, the
+  soonest expiry, the scanned paths, and how many `cert_*` findings fired
+  (the findings themselves are listed under Findings). A scan with nothing
+  wrong says `No certificate findings.` A host with no `openssl` binary
+  shows `unknown` rather than zeros, so it never reads as clean. A host
+  where the role did not run has no card, just as the JSON report omits the
+  `certificates` object
 - Findings -- the specific reasons a host failed, if any. A check that could
   not run is marked `unknown`, followed by why
 - On `postcheck` runs with a baseline available: status/RAM/kernel/reboot

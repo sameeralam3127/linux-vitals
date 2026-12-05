@@ -921,6 +921,38 @@
                 <span class="muted">No failed units.</span>
                 {% endif %}
               </div>
+              {# TLS certificates (#191). vitals_certs is opt-in and adds
+                 `certificates` only when it ran, so the card is guarded the
+                 same way report.json.j2 guards the field: a host that did
+                 not run it shows no card. A run with no openssl is a check
+                 that could not run (#62), so it reads as unknown rather than
+                 as zeros. The cert_* findings themselves stay in the Findings
+                 card; this card only counts them, so a clean scan is visibly
+                 clean. #}
+              {% if result.certificates is defined %}
+              {% set certs = result.certificates %}
+              <div class="detail-item">
+                {% if not certs.openssl_available | default(false) | bool %}
+                <strong>TLS certificates</strong>
+                <span class="pill pill--serious"><span class="dot"></span>unknown</span> <span class="muted">Could not check: no openssl binary on this host, so no certificate was parsed.</span>
+                {% else %}
+                {% set soonest = certs.soonest_expiry_days | default(none) %}
+                {% set cert_paths = certs.scanned_paths | default([]) %}
+                {% set cert_findings = result.findings | default([]) | select('mapping') | selectattr('id', 'defined') | selectattr('id', 'match', 'cert_') | list %}
+                {% set cert_class = 'critical' if cert_findings | selectattr('severity', 'defined') | selectattr('severity', 'equalto', 'critical') | list else 'warning' if cert_findings | selectattr('severity', 'defined') | selectattr('severity', 'equalto', 'warning') | list else 'muted' %}
+                <strong>TLS certificates ({{ certs.certificates_found | default(0) }})</strong>
+                <span>Endpoints checked: {{ certs.endpoints_checked | default(0) }}</span><br>
+                <span>Expired: {{ certs.expired | default(0) }}</span><br>
+                <span>Soonest expiry: {% if soonest is none %}no dated certificate{% elif soonest | int < 0 %}expired {{ soonest | int | abs }} day(s) ago{% else %}in {{ soonest | int }} day(s){% endif %}</span><br>
+                <span>Scanned paths: {{ (cert_paths | join(', ') if cert_paths else 'none found') | e }}</span><br>
+                {% if cert_findings %}
+                <span class="pill pill--{{ cert_class }}"><span class="dot"></span>{{ cert_findings | length }} finding(s)</span> <span class="muted">Listed under Findings.</span>
+                {% else %}
+                <span class="muted">No certificate findings.</span>
+                {% endif %}
+                {% endif %}
+              </div>
+              {% endif %}
               <div class="detail-item">
                 <strong>Findings ({{ result.findings | length }})</strong>
                 {% if result.findings %}

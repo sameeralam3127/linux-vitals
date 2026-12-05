@@ -243,6 +243,134 @@ def test_templates_render_with_representative_health_data(tmp_path: Path) -> Non
     _assert_block_kit_within_slack_limits(slack_blocks)
 
 
+_CERT_CARD = re.compile(r'<div class="detail-item">\s*<strong>TLS certificates.*?</div>', re.DOTALL)
+
+
+def _cert_card(html: str) -> str:
+    cards = _CERT_CARD.findall(html)
+    assert len(cards) == 1, cards
+    return " ".join(cards[0].split())
+
+
+def _certificates(**changes: object) -> dict:
+    certs = {
+        "certificates_found": 124,
+        "endpoints_checked": 1,
+        "expired": 0,
+        "soonest_expiry_days": 89,
+        "openssl_available": True,
+        "scanned_paths": ["/etc/ssl/certs", "/etc/pki/tls/certs"],
+    }
+    certs.update(changes)
+    return certs
+
+
+@pytest.mark.parametrize(
+    ("overrides", "present", "absent"),
+    [
+        pytest.param(
+            # vitals_certs is opt-in: a host that did not run it gets no card
+            # at all, exactly as the JSON report omits the object.
+            {},
+            None,
+            None,
+            id="not-run",
+        ),
+        pytest.param(
+            {
+                "certificates": _certificates(
+                    certificates_found=0, endpoints_checked=0, soonest_expiry_days=None,
+                    openssl_available=False, scanned_paths=["/etc/ssl/certs"],
+                ),
+                "findings": [{
+                    "id": "cert_scan_unavailable",
+                    "message": "Certificate checks were skipped: no openssl binary was found on this host",
+                    "severity": "info",
+                }],
+            },
+            [
+                "<strong>TLS certificates</strong>",
+                '<span class="pill pill--serious"><span class="dot"></span>unknown</span>',
+                "Could not check: no openssl binary on this host",
+            ],
+            ["TLS certificates (", "No certificate findings", "Expired:"],
+            id="openssl-unavailable",
+        ),
+        pytest.param(
+            {"certificates": _certificates()},
+            [
+                "<strong>TLS certificates (124)</strong>",
+                "<span>Endpoints checked: 1</span>",
+                "<span>Expired: 0</span>",
+                "<span>Soonest expiry: in 89 day(s)</span>",
+                "<span>Scanned paths: /etc/ssl/certs, /etc/pki/tls/certs</span>",
+                '<span class="muted">No certificate findings.</span>',
+            ],
+            ["not checked", "unknown", "finding(s)"],
+            id="scanned-clean",
+        ),
+        pytest.param(
+            {
+                "certificates": _certificates(
+                    certificates_found=3, expired=1, soonest_expiry_days=-5,
+                    scanned_paths=["/srv/<certs>"],
+                ),
+                "findings": [
+                    {"id": "cert_expired", "message": "Certificate /srv/a.pem expired",
+                     "severity": "critical"},
+                    {"id": "cert_weak_tls_version", "message": "Endpoint negotiated TLSv1.1",
+                     "severity": "warning"},
+                    {"id": "reboot_required", "message": "System reboot is required",
+                     "severity": "warning"},
+                ],
+            },
+            [
+                "<strong>TLS certificates (3)</strong>",
+                "<span>Expired: 1</span>",
+                "<span>Soonest expiry: expired 5 day(s) ago</span>",
+                "<span>Scanned paths: /srv/&lt;certs&gt;</span>",
+                '<span class="pill pill--critical"><span class="dot"></span>2 finding(s)</span>',
+                "Listed under Findings.",
+            ],
+            ["No certificate findings", "not checked", "/srv/<certs>"],
+            id="scanned-with-findings",
+        ),
+    ],
+)
+def test_dashboard_shows_the_certificate_summary_in_every_state(
+    tmp_path: Path, overrides: dict, present: list[str] | None, absent: list[str] | None,
+) -> None:
+    # #191: the certificates object never reached the dashboard, so a clean
+    # scan looked exactly like no scan. A scan that ran but could not check
+    # anything (no openssl) must say so rather than read as clean (#62).
+    completed = subprocess.run(
+        [_ansible_playbook_bin(), str(PLAYBOOK), "-e", json.dumps({"fixture_result_overrides": overrides})],
+        check=False,
+        cwd=REPO_ROOT,
+        env=_base_env(tmp_path),
+        capture_output=True,
+        text=True,
+    )
+    assert completed.returncode == 0, completed.stdout + completed.stderr
+
+    html = (tmp_path / "report.html").read_text(encoding="utf-8")
+    host = json.loads((tmp_path / "report.json").read_text(encoding="utf-8"))["hosts"][0]
+
+    if present is None:
+        assert "TLS certificates" not in html
+        assert "certificates" not in host
+        return
+
+    card = _cert_card(html)
+    for text in present:
+        assert text in card, card
+    for text in absent or []:
+        assert text not in card, card
+
+    # The JSON report shape is unchanged: the object passes through as is.
+    assert host["certificates"] == overrides["certificates"]
+
+
 def test_dashboard_discloses_stale_and_undated_baseline_ages(tmp_path: Path) -> None:
     def render(name: str, fixture: dict) -> tuple[str, dict]:
         output_dir = tmp_path / name

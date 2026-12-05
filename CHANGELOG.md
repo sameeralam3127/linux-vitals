@@ -86,6 +86,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **The dashboard shows the TLS certificate summary**
+  ([#191](https://github.com/sameeralam3127/linux-vitals/issues/191)). The
+  JSON report carried the `certificates` object from `vitals_certs`, but the
+  HTML dashboard never rendered it, so certificates only appeared there when a
+  `cert_*` finding fired and a clean scan looked the same as no scan. Each
+  host that ran the role now has a *TLS certificates* card in its detail
+  panel: certificates found, endpoints checked, expired count, soonest
+  expiry, scanned paths, and the number of `cert_*` findings, or
+  `No certificate findings.` when there are none. A host with no `openssl`
+  binary shows `unknown` rather than a row of zeros. A host that did not run
+  the role has no card, as the JSON report omits the object. The JSON report
+  is unchanged.
+
 - **Self-healing can be told what it may restart, when, and how much**
   ([#148](https://github.com/sameeralam3127/linux-vitals/issues/148)).
   `vitals_heal` previously restarted every unit that was failed and enabled at
