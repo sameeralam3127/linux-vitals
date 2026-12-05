@@ -1,0 +1,59 @@
+# Paths whose change runs code -- or changes what code runs -- on the machine
+# of whoever lints, tests, builds or opens this repository. A pull request that
+# touches one of them gets a careful read of that file before anyone runs it
+# outside CI. See .github/CONTRIBUTING.md, "Running a pull request locally".
+#
+# One extended regular expression (grep -E) per line, matched against
+# repository-relative paths. Blank lines and lines starting with # are skipped.
+#
+# Both readers take this list from the BASE branch, never from the pull
+# request under review, so a pull request cannot hide itself by editing it:
+#   - the `flag sensitive paths` job in .github/workflows/ci.yml (advisory);
+#   - .github/scripts/pr-sandbox.sh, which refuses to run without --reviewed.
+#
+# Ordinary test and role changes are deliberately absent: they are code too,
+# but they are the code a review already reads. This list is the code that
+# runs where nobody expects it -- on import, on config load, on install.
+
+# CI, release and repository automation, including this list.
+^\.github/
+
+# pytest: collected and run on import, or loaded as plugins by its config.
+(^|/)conftest\.py$
+^pytest\.ini$
+^(pyproject\.toml|setup\.cfg|tox\.ini|noxfile\.py)$
+
+# Ansible: config can load callback/vars/lookup plugins on the control node,
+# and any plugin directory is picked up without being named anywhere.
+^ansible\.cfg$
+^\.ansible-lint$
+^plugins/
+(^|/)(library|module_utils|action_plugins|callback_plugins|connection_plugins|filter_plugins|inventory_plugins|lookup_plugins|strategy_plugins|test_plugins|vars_plugins)/
+^meta/runtime\.yml$
+^galaxy\.yml$
+
+# Dependencies: swapping a package or collection source is code execution
+# at install time.
+(^|/)requirements[^/]*\.(txt|yml)$
+^molecule/collections\.yml$
+^\.gitmodules$
+
+# Molecule: create/prepare/destroy run on localhost, with the Docker socket.
+^molecule/
+
+# MkDocs: hooks and !!python tags in mkdocs.yml execute Python on build.
+^mkdocs\.yml$
+
+# pre-commit: a hook can point at any repository, installed and run on commit.
+^\.pre-commit-config\.yaml$
+
+# Shell entry points a maintainer runs by hand.
+^demo/.*\.sh$
+
+# Editor, agent and shell config that runs commands when the folder is opened.
+^\.claude/
+^\.vscode/
+^\.idea/
+^\.devcontainer/
+^\.envrc$
+^\.env

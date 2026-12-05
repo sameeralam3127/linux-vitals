@@ -38,7 +38,11 @@ write to the repository.
 **Pull requests from forks** run `ci.yml` under the `pull_request` event, with a
 read-only token and no secrets. A first-time contributor's run waits for a
 maintainer to approve it. Molecule, by label or by hand, runs the same way.
-Nothing in this repository uses `pull_request_target`.
+Nothing in this repository uses `pull_request_target`. An advisory
+`flag sensitive paths` job lists changed files that run code outside the
+tests: config, plugins, dependency lists, editor and agent settings. To run
+a pull request on your own machine, use `.github/scripts/pr-sandbox.sh`. See
+[Running a pull request locally](https://github.com/sameeralam3127/linux-vitals/blob/main/.github/CONTRIBUTING.md#running-a-pull-request-locally-maintainers).
 
 **`validate` is a gate.** It needs both lint-and-test legs and fails unless
 both succeeded. A job whose dependency failed would otherwise be skipped, and

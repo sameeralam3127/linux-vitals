@@ -336,7 +336,9 @@ How they are handled:
   body.
 
 **What this does not cover.** `.env` is plain text on the control node, at
-whatever mode you created it with -- `chmod 600` it. `.env` and `.envrc` are
+whatever mode you created it with -- `chmod 600` it. Any code you run in that
+directory can read it, and that includes a pull request's tests. Keep the
+inventory and `.env` outside any clone you test changes in. `.env` and `.envrc` are
 gitignored, but a `.env` you place beside an inventory in *another* repo is
 that repo's problem. If you need secrets at rest encrypted, use
 `ansible-vault` and set the variables directly rather than through `.env`; the
