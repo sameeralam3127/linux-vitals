@@ -454,3 +454,29 @@ def test_the_endpoint_probe_does_not_verify_what_it_measures() -> None:
 
     assert context.verify_mode is ssl.CERT_NONE
     assert context.check_hostname is False
+
+
+def test_openssl_month_names_parse_under_a_german_lc_time(monkeypatch) -> None:
+    # openssl always prints English month abbreviations, but strptime's %b
+    # reads the process LC_TIME. glibc's de_DE spells March, May, October and
+    # December as Mär, Mai, Okt and Dez, so those dates used to parse to None.
+    # The German names are simulated here because de_DE is not installed on
+    # every machine that runs the suite.
+    import _strptime
+
+    module = _cert_facts_module()
+    german = _strptime.LocaleTime()
+    # strptime compares against lower-cased names, as LocaleTime stores them.
+    german.a_month = ["", "jan", "feb", "mär", "apr", "mai", "jun",
+                      "jul", "aug", "sep", "okt", "nov", "dez"]
+    german.f_month = ["", "januar", "februar", "märz", "april", "mai", "juni",
+                      "juli", "august", "september", "oktober", "november", "dezember"]
+    monkeypatch.setattr(_strptime, "_TimeRE_cache", _strptime.TimeRE(german))
+    monkeypatch.setattr(_strptime, "_regex_cache", {})
+
+    english = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+               "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    for month_number, abbrev in enumerate(english, start=1):
+        parsed = module._parse_openssl_time(f"{abbrev} 15 12:00:00 2027 GMT")
+        assert parsed is not None, f"{abbrev} did not parse"
+        assert parsed.month == month_number
