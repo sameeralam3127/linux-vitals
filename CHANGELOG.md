@@ -6,98 +6,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### Fixed
-
-- **`cert_scan_unavailable` and `cert_endpoint_unreachable` report
-  `status: unknown`**
-  ([#119](https://github.com/sameeralam3127/linux-vitals/issues/119)).
-  When a host has no `openssl`, or an endpoint could not be inspected, the
-  findings previously had no `status`, so scoring recorded them as `fail`
-  and could count a raised-threshold host as healthy. Both now carry
-  `status: unknown` with a reason, contribute to `unknown_count`, and are
-  left out of the health score. The finding-contract ratchet also scans
-  `roles/vitals_certs/tasks`.
-
-### Changed
-
-- **The Galaxy description leads with patch-window validation**
-  ([#193](https://github.com/sameeralam3127/linux-vitals/issues/193)):
-  check every host before and after maintenance, and get a per-host
-  before/after report and an exit code a pipeline can gate on. Galaxy tags
-  gain `patching` and `changemanagement`, and drop `observability`.
-
-- **The shipped playbooks scan any inventory, and fail when they would scan
-  nothing** ([#194](https://github.com/sameeralam3127/linux-vitals/issues/194)).
-  `healthcheck`, `baseline` and `postcheck` hardcoded `hosts: linux_servers`,
-  so a first run against an existing inventory without that group matched no
-  host, ran nothing, and exited 0, which read as a clean run. They now target
-  `linux_vitals_hosts`, an extra var that takes any group or pattern:
-  `-e linux_vitals_hosts=all`. Without it they still target `linux_servers`,
-  so existing setups are unchanged. When the pattern matches no host, after
-  any `--limit`, each playbook now fails before scanning, with a message
-  naming the variable. That last part is the one behaviour change: a run that
-  used to exit 0 having scanned nothing now exits non-zero.
-
-### Documentation
-
-- List tested distribution images, ansible-core floor coverage and container limits.
-- The Molecule scenarios test Fedora 44 and openSUSE Leap 16.0 in place of
-  Fedora 42 and Leap 15.6, which reached end of life in 2026.
-
-### Security
-
-- **A host's `inventory_hostname` is validated before it becomes a snapshot
-  filename** ([#176](https://github.com/sameeralam3127/linux-vitals/issues/176)).
-  `snapshot.yml` already refused a `linux_vitals_maintenance_id` or
-  `linux_vitals_snapshot_shard` that was not a single path component (#153),
-  but then wrote each host's snapshot to
-  `<maintenance id>/<phase>/{{ inventory_hostname }}.json` with no check on
-  the hostname. A host named `../host-x`, or any name holding a `/` -- which a
-  dynamic inventory can produce from a cloud tag or a container name without
-  anyone typing it -- wrote its snapshot above the phase directory, and the
-  postcheck then looked for its baseline inside that directory, found nothing,
-  and reported the host as having no baseline rather than as an error. A
-  `baseline` or `postcheck` run now fails that host, before writing anything,
-  with a message naming the host and what is wrong with the name.
-
-  The name is refused rather than rewritten: sanitising would map `web/01` and
-  `web_01` onto one filename and let one host's snapshot overwrite another's,
-  and the filename is the identity the postcheck reads a baseline back by, so
-  it has to stay equal to the inventory name. Only the badly named host fails,
-  so the rest of the fleet still gets its snapshots. Ordinary hostnames,
-  including fully qualified ones such as `web01.example.com`, are unaffected.
-
-- **The TLS certificate probe's handshake floor is pinned to TLS 1.2**
-  (CodeQL `py/insecure-protocol`). `vitals_certs` built its client context
-  with `ssl.PROTOCOL_TLS_CLIENT` and left the minimum protocol version to the
-  interpreter. On Python 3.10 built against OpenSSL 1.1.1 or newer that is
-  already TLS 1.2, so most hosts are unaffected -- but the floor was a
-  property of how Python was built rather than of this collection, and an
-  older interpreter or OpenSSL floors it at TLS 1.0, which this probe would
-  then have negotiated outbound to a managed endpoint. It is now set
-  explicitly and asserted by a test.
-
-  While confirming this, `cert_weak_tls_version` turned out to be unable to
-  fire at its default threshold -- an endpoint serving obsolete TLS fails the
-  handshake and is reported as a connection error rather than as a weak-TLS
-  finding. That is tracked separately as
-  [#180](https://github.com/sameeralam3127/linux-vitals/issues/180); this
-  change documents the limit rather than hiding it.
-
-- **Each release is a GitHub Release with a checksum and build provenance**
-  ([#195](https://github.com/sameeralam3127/linux-vitals/issues/195)). The
-  release workflow published to Galaxy but never created a GitHub Release, so
-  the repository's latest release lagged Galaxy and nothing tied the Galaxy
-  tarball to a commit. After the Galaxy publish, a new `github-release` job
-  now creates the Release from the tag, with that version's CHANGELOG section
-  as notes, and attaches the tarball and a `SHA256SUMS` file. It first checks
-  the tarball is byte-identical to the one Galaxy serves, and attests its build
-  provenance, so `gh attestation verify <tarball> --repo
-  sameeralam3127/linux-vitals` ties a Galaxy download to the tagged commit.
-  Only that job gets `contents: write`, `id-token: write` and
-  `attestations: write`; the publish job, which holds the Galaxy key, stays
-  read-only.
-
 ### Added
 
 - **The dashboard shows the TLS certificate summary**
@@ -203,6 +111,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **The Galaxy description leads with patch-window validation**
+  ([#193](https://github.com/sameeralam3127/linux-vitals/issues/193)):
+  check every host before and after maintenance, and get a per-host
+  before/after report and an exit code a pipeline can gate on. Galaxy tags
+  gain `patching` and `changemanagement`, and drop `observability`.
+
+- **The shipped playbooks scan any inventory, and fail when they would scan
+  nothing** ([#194](https://github.com/sameeralam3127/linux-vitals/issues/194)).
+  `healthcheck`, `baseline` and `postcheck` hardcoded `hosts: linux_servers`,
+  so a first run against an existing inventory without that group matched no
+  host, ran nothing, and exited 0, which read as a clean run. They now target
+  `linux_vitals_hosts`, an extra var that takes any group or pattern:
+  `-e linux_vitals_hosts=all`. Without it they still target `linux_servers`,
+  so existing setups are unchanged. When the pattern matches no host, after
+  any `--limit`, each playbook now fails before scanning, with a message
+  naming the variable. That last part is the one behaviour change: a run that
+  used to exit 0 having scanned nothing now exits non-zero.
+
 - **The email is an email now, not the Slack plain-text fallback**
   ([#145](https://github.com/sameeralam3127/linux-vitals/issues/145)). It was
   `slack_message.txt.j2` sent as plain text: one long `|`-separated line per
@@ -230,6 +156,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   the generic webhook's `message` field are unchanged.
 
 ### Fixed
+
+- **`cert_scan_unavailable` and `cert_endpoint_unreachable` report
+  `status: unknown`**
+  ([#119](https://github.com/sameeralam3127/linux-vitals/issues/119)).
+  When a host has no `openssl`, or an endpoint could not be inspected, the
+  findings previously had no `status`, so scoring recorded them as `fail`
+  and could count a raised-threshold host as healthy. Both now carry
+  `status: unknown` with a reason, contribute to `unknown_count`, and are
+  left out of the health score. The finding-contract ratchet also scans
+  `roles/vitals_certs/tasks`.
 
 - **The dashboard fleet table works from the keyboard and with screen
   readers.** Column headers announce their sort direction. Host detail
@@ -441,6 +377,66 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Documented in
   [kernel-reboot-detection.md](docs/kernel-reboot-detection.md#known-edge-cases)
   and [report-guide.md](docs/report-guide.md#unreadable-boot-environment-and-selinux-probes).
+
+### Security
+
+- **A host's `inventory_hostname` is validated before it becomes a snapshot
+  filename** ([#176](https://github.com/sameeralam3127/linux-vitals/issues/176)).
+  `snapshot.yml` already refused a `linux_vitals_maintenance_id` or
+  `linux_vitals_snapshot_shard` that was not a single path component (#153),
+  but then wrote each host's snapshot to
+  `<maintenance id>/<phase>/{{ inventory_hostname }}.json` with no check on
+  the hostname. A host named `../host-x`, or any name holding a `/` -- which a
+  dynamic inventory can produce from a cloud tag or a container name without
+  anyone typing it -- wrote its snapshot above the phase directory, and the
+  postcheck then looked for its baseline inside that directory, found nothing,
+  and reported the host as having no baseline rather than as an error. A
+  `baseline` or `postcheck` run now fails that host, before writing anything,
+  with a message naming the host and what is wrong with the name.
+
+  The name is refused rather than rewritten: sanitising would map `web/01` and
+  `web_01` onto one filename and let one host's snapshot overwrite another's,
+  and the filename is the identity the postcheck reads a baseline back by, so
+  it has to stay equal to the inventory name. Only the badly named host fails,
+  so the rest of the fleet still gets its snapshots. Ordinary hostnames,
+  including fully qualified ones such as `web01.example.com`, are unaffected.
+
+- **The TLS certificate probe's handshake floor is pinned to TLS 1.2**
+  (CodeQL `py/insecure-protocol`). `vitals_certs` built its client context
+  with `ssl.PROTOCOL_TLS_CLIENT` and left the minimum protocol version to the
+  interpreter. On Python 3.10 built against OpenSSL 1.1.1 or newer that is
+  already TLS 1.2, so most hosts are unaffected -- but the floor was a
+  property of how Python was built rather than of this collection, and an
+  older interpreter or OpenSSL floors it at TLS 1.0, which this probe would
+  then have negotiated outbound to a managed endpoint. It is now set
+  explicitly and asserted by a test.
+
+  While confirming this, `cert_weak_tls_version` turned out to be unable to
+  fire at its default threshold -- an endpoint serving obsolete TLS fails the
+  handshake and is reported as a connection error rather than as a weak-TLS
+  finding. That is tracked separately as
+  [#180](https://github.com/sameeralam3127/linux-vitals/issues/180); this
+  change documents the limit rather than hiding it.
+
+- **Each release is a GitHub Release with a checksum and build provenance**
+  ([#195](https://github.com/sameeralam3127/linux-vitals/issues/195)). The
+  release workflow published to Galaxy but never created a GitHub Release, so
+  the repository's latest release lagged Galaxy and nothing tied the Galaxy
+  tarball to a commit. After the Galaxy publish, a new `github-release` job
+  now creates the Release from the tag, with that version's CHANGELOG section
+  as notes, and attaches the tarball and a `SHA256SUMS` file. It first checks
+  the tarball is byte-identical to the one Galaxy serves, and attests its build
+  provenance, so `gh attestation verify <tarball> --repo
+  sameeralam3127/linux-vitals` ties a Galaxy download to the tagged commit.
+  Only that job gets `contents: write`, `id-token: write` and
+  `attestations: write`; the publish job, which holds the Galaxy key, stays
+  read-only.
+
+### Documentation
+
+- List tested distribution images, ansible-core floor coverage and container limits.
+- The Molecule scenarios test Fedora 44 and openSUSE Leap 16.0 in place of
+  Fedora 42 and Leap 15.6, which reached end of life in 2026.
 
 ## [2.2.0] - 2026-11-03
 
