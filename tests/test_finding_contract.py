@@ -19,7 +19,12 @@ from jinja2 import Environment
 from test_templates import PLAYBOOK, REPO_ROOT, _ansible_playbook_bin, _base_env
 
 RENDER_TASKS = REPO_ROOT / "roles" / "vitals_report" / "tasks" / "render.yml"
-SCAN_TASKS_DIR = REPO_ROOT / "roles" / "vitals_scan" / "tasks"
+SCAN_TASKS_DIRS = (
+    REPO_ROOT / "roles" / "vitals_scan" / "tasks",
+    # vitals_certs findings also feed the report; a probe added there that
+    # ignores its own failure must be reviewed the same way (#119).
+    REPO_ROOT / "roles" / "vitals_certs" / "tasks",
+)
 
 UNKNOWN_FINDING = {
     "id": "failed_logins",
@@ -286,8 +291,9 @@ def _tasks_ignoring_failure(tasks: list) -> set[str]:
 
 def test_a_new_probe_that_ignores_its_own_failure_is_reviewed() -> None:
     found: set[str] = set()
-    for path in sorted(SCAN_TASKS_DIR.glob("*.yml")):
-        found |= _tasks_ignoring_failure(yaml.safe_load(path.read_text(encoding="utf-8")))
+    for tasks_dir in SCAN_TASKS_DIRS:
+        for path in sorted(tasks_dir.glob("*.yml")):
+            found |= _tasks_ignoring_failure(yaml.safe_load(path.read_text(encoding="utf-8")))
 
     unreviewed = sorted(found - REVIEWED_PROBES_THAT_IGNORE_FAILURE)
     assert not unreviewed, (

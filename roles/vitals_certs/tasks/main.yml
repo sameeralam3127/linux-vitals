@@ -82,7 +82,9 @@
                 'id': 'cert_endpoint_unreachable',
                 'message': 'TLS endpoint ' ~ label ~ ' could not be inspected: ' ~ cert.error,
                 'severity': 'warning',
-                'subject': label
+                'subject': label,
+                'status': 'unknown',
+                'reason': cert.error
               }) -%}
           {%- endif -%}
           {%- elif cert.expired -%}
@@ -153,7 +155,9 @@
           {%- set _ = findings.append({
                 'id': 'cert_scan_unavailable',
                 'message': 'Certificate checks were skipped: no openssl binary was found on this host',
-                'severity': 'info'
+                'severity': 'info',
+                'status': 'unknown',
+                'reason': 'no openssl binary found'
               }) -%}
           {%- endif -%}
           {{ findings }}
