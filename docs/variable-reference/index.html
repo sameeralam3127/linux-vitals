@@ -700,6 +700,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#vitals_report----object-storage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vitals_report -- object storage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#facts-computed-at-runtime-not-overridable-defaults" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1170,6 +1181,17 @@
     <span class="md-ellipsis">
       
         vitals_report -- generic webhook
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vitals_report----object-storage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vitals_report -- object storage
       
     </span>
   </a>
@@ -1851,6 +1873,63 @@ a play's <code>hosts:</code> is resolved before inventory and group vars are loa
 <td><code>linux_vitals_opsgenie_alerts_url</code></td>
 <td><code>https://api.opsgenie.com/v2/alerts</code></td>
 <td>Create Alert endpoint. Change it for the EU instance or another region.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="vitals_report----object-storage"><code>vitals_report</code> -- object storage<a class="headerlink" href="#vitals_report----object-storage" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>linux_vitals_storage_enabled</code></td>
+<td><code>false</code></td>
+<td>Copy snapshots and reports to object storage, and fetch the snapshots a baseline or postcheck run needs from it, so the phases can run on different control nodes. Needs <code>amazon.aws</code> and <code>boto3</code> on the control node. <a href="https://github.com/sameeralam3127/linux-vitals/issues/65">#65</a></td>
+</tr>
+<tr>
+<td><code>linux_vitals_storage_backend</code></td>
+<td><code>s3</code></td>
+<td>The backend. <code>s3</code> is the only one, and covers S3-compatible stores through the endpoint below.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_storage_bucket</code></td>
+<td><code>""</code></td>
+<td>The bucket. Required when storage is enabled; a blank one fails the run at the start.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_storage_prefix</code></td>
+<td><code>linux-vitals</code></td>
+<td>Key prefix for every object. Leading and trailing <code>/</code> are ignored; <code>.</code>/<code>..</code> or empty segments are refused.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_storage_region</code></td>
+<td><code>""</code></td>
+<td>The bucket's region. Blank leaves it to the AWS chain.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_storage_endpoint_url</code></td>
+<td><code>""</code></td>
+<td>Endpoint of an S3-compatible store such as MinIO. Blank uses Amazon S3.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_storage_profile</code></td>
+<td><code>""</code></td>
+<td>A profile from the AWS shared config. Blank leaves it to the AWS chain. There is no variable for a key: credentials come from the environment, a profile, or an instance or pod role.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_storage_server_side_encryption</code></td>
+<td><code>true</code></td>
+<td>Ask for SSE-S3 (AES256) on upload. Turn it off for an S3-compatible store without key management, which refuses it.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_storage_upload_reports</code></td>
+<td><code>true</code></td>
+<td>Upload the HTML dashboard and JSON report of every run under <code>&lt;prefix&gt;/reports/</code>. Snapshots are uploaded regardless in a baseline or postcheck run.</td>
 </tr>
 </tbody>
 </table>

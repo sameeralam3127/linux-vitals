@@ -906,6 +906,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#procedure-baseline-and-postcheck-in-separate-pipeline-runs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Procedure: baseline and postcheck in separate pipeline runs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#procedure-responding-to-a-fleet-wide-alert" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1980,6 +1991,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#procedure-baseline-and-postcheck-in-separate-pipeline-runs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Procedure: baseline and postcheck in separate pipeline runs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#procedure-responding-to-a-fleet-wide-alert" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2822,6 +2844,58 @@ a capture time remains marked as age unknown.</p>
 <p>Keep the snapshot directory until the window is signed off. Snapshots are not
 pruned by <code>linux_vitals_report_retention_count</code>; delete the maintenance-id
 directory when you are done.</p>
+<h3 id="procedure-baseline-and-postcheck-in-separate-pipeline-runs">Procedure: baseline and postcheck in separate pipeline runs<a class="headerlink" href="#procedure-baseline-and-postcheck-in-separate-pipeline-runs" title="Permanent link">&para;</a></h3>
+<p>The procedure above assumes both runs happen on one control node, which keeps
+the baseline in <code>linux_vitals_snapshot_dir</code> between them. A CI runner or an
+AWX/EE pod keeps nothing once the job ends, so the postcheck would find no
+baseline and report every host as <strong>New</strong>. Object storage carries the
+snapshots from one run to the next.</p>
+<ol>
+<li><strong>Install the optional pieces on the control node, or in the execution
+   environment.</strong> They are not dependencies of the collection:
+   <div class="highlight"><pre><span></span><code>ansible-galaxy<span class="w"> </span>collection<span class="w"> </span>install<span class="w"> </span><span class="s1">'amazon.aws:&gt;=10.0.0,&lt;11.0.0'</span>
+python3<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">'boto3&gt;=1.34.0'</span>
+</code></pre></div>
+   boto3 has to be importable by the Python that runs tasks delegated to
+   <code>localhost</code>, which is the one running <code>ansible-playbook</code> unless your
+   inventory says otherwise.</li>
+<li><strong>Give the job credentials through the standard AWS chain</strong>: the
+   <code>AWS_ACCESS_KEY_ID</code>/<code>AWS_SECRET_ACCESS_KEY</code> environment variables, a profile
+   (<code>linux_vitals_storage_profile</code>), or the runner's instance or pod role. The
+   collection has no variable for a key. The policy needs <code>s3:ListBucket</code> on the
+   bucket and <code>s3:GetObject</code> and <code>s3:PutObject</code> on <code>&lt;prefix&gt;/*</code>.</li>
+<li><strong>Set the storage variables once</strong>, in group vars or the job template, so
+   both phases use the same bucket and prefix:
+   <div class="highlight"><pre><span></span><code><span class="nt">linux_vitals_storage_enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="nt">linux_vitals_storage_bucket</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ops-maintenance-evidence</span>
+<span class="nt">linux_vitals_storage_prefix</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">linux-vitals/prod</span>
+<span class="nt">linux_vitals_storage_region</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">eu-west-1</span>
+</code></pre></div>
+   For MinIO or another S3-compatible store, add
+   <code>linux_vitals_storage_endpoint_url</code>, and set
+   <code>linux_vitals_storage_server_side_encryption: false</code> if the store has no key
+   management configured.</li>
+<li><strong>Run the baseline job, then the postcheck job, with the same maintenance
+   id</strong>, exactly as in <a href="#procedure-a-maintenance-window">a maintenance window</a>.
+   The baseline run uploads each host's snapshot and its shard manifest. The
+   postcheck run, on whatever runner it gets, first fetches the baseline of
+   each host it targets and the postcheck shard manifests, then compares as
+   usual. Both runs also upload their HTML and JSON reports under
+   <code>&lt;prefix&gt;/reports/</code>, named like the local archive copies.</li>
+<li><strong>Check the postcheck dashboard has no unexpected New hosts.</strong> A host is
+   New when there is no <code>&lt;prefix&gt;/snapshots/&lt;maintenance id&gt;/baseline/&lt;host&gt;.json</code>
+   in the bucket. A different maintenance id, prefix or bucket between the two
+   jobs is the usual cause.</li>
+</ol>
+<p>A run whose uploads fail still writes its local reports and sends its
+notifications and pages, then fails with <code>Object storage did not take N of
+this run's uploads</code>. Re-run the job: snapshots are replaced, and a shard
+manifest already in the bucket is kept. A run that cannot list the bucket
+fails before writing any snapshot, because a postcheck that cannot see its
+baselines would otherwise report the whole fleet as New.</p>
+<p>Nothing in the bucket is pruned. <code>linux_vitals_report_retention_count</code> only
+applies to the local archive. Use the bucket's lifecycle rules to expire old
+reports and snapshots, after the window is signed off.</p>
 <h3 id="procedure-responding-to-a-fleet-wide-alert">Procedure: responding to a fleet-wide alert<a class="headerlink" href="#procedure-responding-to-a-fleet-wide-alert" title="Permanent link">&para;</a></h3>
 <p>When the Slack summary shows many critical hosts at once, it is almost always
 one cause, not many:</p>
