@@ -380,6 +380,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Security
 
+- **CI and the release workflow install their tooling from hashed lockfiles**
+  ([#74](https://github.com/sameeralam3127/linux-vitals/issues/74)). CI
+  installed `requirements-dev.txt` as written. Those are minimum versions, so
+  a package published upstream between two runs changed what CI, the release
+  build and the Galaxy publish job ran, with no commit in this repository.
+  Every CI install now comes from a lockfile that pins every package,
+  dependencies included, to one version and its sha256 hashes, installed with
+  `--require-hashes`: `requirements/ci.txt`, `requirements/publish.txt`
+  (ansible-core alone, for the job that holds the Galaxy key),
+  `requirements/docs.txt`, and `.github/constraints/tooling-floor.txt` for
+  the ansible-core 2.16 jobs. `requirements-dev.txt` keeps its minimum
+  versions for contributors. Dependabot bumps the lockfiles with it, and
+  `.github/scripts/lock-tooling.sh` regenerates them. The unpinned `pip
+  install --upgrade pip` steps are gone.
+
 - **Static analysis findings that were reviewed and accepted are recorded,
   each with its reason** ([#72](https://github.com/sameeralam3127/linux-vitals/issues/72)).
   A SonarQube scan raised about 40 findings, most of them deliberate design

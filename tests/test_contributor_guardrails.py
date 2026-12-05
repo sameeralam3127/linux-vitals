@@ -54,7 +54,7 @@ def test_the_publish_job_is_protected_and_runs_no_repository_code() -> None:
     for tool in ("-r requirements-dev.txt", "pytest", "ansible-lint", "install-"):
         assert tool not in runs, f"publish runs {tool!r}; repository code belongs in the build job"
     checkouts = [step for step in job["steps"] if "actions/checkout" in step.get("uses", "")]
-    assert all(step["with"].get("sparse-checkout") == "requirements-dev.txt" for step in checkouts)
+    assert all(step["with"].get("sparse-checkout") == "requirements/publish.txt" for step in checkouts)
 
 
 @pytest.mark.parametrize(
@@ -68,6 +68,7 @@ def test_the_publish_job_is_protected_and_runs_no_repository_code() -> None:
         "plugins/modules/linux_vitals_cert_facts.py",
         "roles/vitals_scan/filter_plugins/evil.py",
         "requirements-dev.txt",
+        "requirements/ci.txt",
         "molecule/requirements.yml",
         "molecule/resources/create.yml",
         "mkdocs.yml",
