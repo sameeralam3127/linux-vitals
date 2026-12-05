@@ -159,7 +159,7 @@
 }) -%}
 {%- endif -%}
 {#- 6-8. Host breakdown as a fixed-width table: one block, any fleet size. -#}
-{%- if linux_vitals_slack_include_host_breakdown and shown -%}
+{%- if (linux_vitals_slack_include_host_breakdown | bool) and shown -%}
 {%- set headings = ['HOST', 'STATUS', 'SEV', 'KERNEL', 'BOOTLDR', 'REBOOT', '/BOOT', 'LOGINS'] -%}
 {%- for result in shown -%}
 {%- set level = result.severity | default('none') -%}
