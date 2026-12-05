@@ -107,7 +107,7 @@ def test_github_release_attests_and_attaches_the_tarball_and_checksums() -> None
                 f"{step['uses']} must be pinned to a commit SHA"
             )
 
-    galaxy = _step_index(steps, lambda s: "galaxy.ansible.com" in s.get("run", ""))
+    galaxy = _step_index(steps, lambda s: s.get("name") == "Check the tarball is the one Galaxy serves")
     sums = _step_index(steps, lambda s: "> SHA256SUMS" in s.get("run", ""))
     attest = _step_index(
         steps, lambda s: s.get("uses", "").startswith("actions/attest-build-provenance@")
