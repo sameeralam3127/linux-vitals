@@ -1518,7 +1518,7 @@ first time the suite did.</p>
 <tbody>
 <tr>
 <td><code>lint and test (latest ansible-core)</code></td>
-<td>latest (<code>requirements-dev.txt</code>)</td>
+<td>latest (<code>requirements/ci.txt</code>)</td>
 <td>3.13</td>
 <td><code>requirements.yml</code></td>
 </tr>
@@ -1549,15 +1549,63 @@ and Rocky stands in for the RHEL estates most likely to sit on an older core.
 Python 3.10 is the oldest Python the README supports, so the floor job tests
 that claim too.</p>
 <p><strong>How the floor is pinned.</strong> <code>.github/constraints/ansible-core-floor.txt</code>
-pins the <code>2.16.x</code> series. <code>.github/scripts/install-tooling.sh floor</code> installs
-<code>requirements-dev.txt</code> without its own <code>ansible-core</code> line, under that
-constraint, then refuses to continue unless the installed core really is
-<code>2.16.x</code>. It drops the <code>molecule</code> line too, so pip installs the newest
-Molecule that runs on Python 3.10 (Molecule 26.11 and later need 3.11).
-The latest jobs run Python 3.13 because ansible-core 2.22 needs it on the
-control node. The pin in <code>requirements-dev.txt</code> is left alone because a
-constraints file can narrow a requirement but not contradict it, and a widened
-pin would be raised straight back by Dependabot.</p>
+pins the <code>2.16.x</code> series. The floor lockfile,
+<code>.github/constraints/tooling-floor.txt</code>, is <code>requirements-dev.txt</code> without its
+own <code>ansible-core</code> and <code>molecule</code> lines, resolved under that constraint, with
+the newest Molecule that runs on Python 3.10 (Molecule 26.11 and later need
+3.11). <code>.github/scripts/install-tooling.sh floor</code> installs it, then refuses to
+continue unless the installed core really is <code>2.16.x</code>. The latest jobs run
+Python 3.13 because ansible-core 2.22 needs it on the control node. The pin in
+<code>requirements-dev.txt</code> is left alone because a constraints file can narrow a
+requirement but not contradict it, and a widened pin would be raised straight
+back by Dependabot.</p>
+<p><strong>Hashed lockfiles</strong> (<a href="https://github.com/sameeralam3127/linux-vitals/issues/74">#74</a>).
+CI never installs from <code>requirements-dev.txt</code> or <code>requirements-docs.txt</code>
+directly. Those keep loose minimum versions for contributors. Every CI and
+release install is from a lockfile that pins every package, dependencies
+included, to one version and its sha256 hashes, installed with
+<code>--require-hashes</code>, so CI runs exactly what a commit reviewed and a release
+published upstream changes nothing until a commit does.</p>
+<table>
+<thead>
+<tr>
+<th>Lockfile</th>
+<th>Generated from</th>
+<th>Installed by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>requirements/ci.txt</code></td>
+<td><code>requirements-dev.txt</code>, Python 3.13</td>
+<td>CI and Molecule (latest), the release build</td>
+</tr>
+<tr>
+<td><code>requirements/publish.txt</code></td>
+<td><code>requirements-dev.txt</code>'s <code>ansible-core</code> line</td>
+<td>the Galaxy publish job, which holds the key</td>
+</tr>
+<tr>
+<td><code>requirements/docs.txt</code></td>
+<td><code>requirements-docs.txt</code>, Python 3.12</td>
+<td><code>docs.yml</code></td>
+</tr>
+<tr>
+<td><code>.github/constraints/tooling-floor.txt</code></td>
+<td>the floor selection above, Python 3.10</td>
+<td>CI and Molecule (2.16)</td>
+</tr>
+</tbody>
+</table>
+<p><code>.github/scripts/lock-tooling.sh</code> regenerates all four (it needs
+<a href="https://docs.astral.sh/uv/">uv</a>). Dependabot's weekly grouped pull request
+bumps the three under <code>requirements/</code> with <code>requirements-dev.txt</code>. The floor
+lock lives outside anything Dependabot reads, because Dependabot would raise
+<code>ansible-core</code> past the floor, so rerun the script to refresh it, for example
+after raising the floor. <code>tests/test_lockfiles.py</code> fails when an install skips
+a lock, a lock entry has no hash, or a lock no longer satisfies the file it
+was generated from. That last check is the one a Dependabot bump of
+<code>requirements-dev.txt</code> alone trips, and rerunning the script fixes it.</p>
 <p><strong>Floor collections.</strong> <code>community.general</code> 12 and <code>community.docker</code> 5 require
 ansible-core 2.17 or later, so the floor jobs install the newest majors that
 still support 2.16 (<code>collections-floor.yml</code>). See
@@ -1565,7 +1613,7 @@ still support 2.16 (<code>collections-floor.yml</code>). See
 means for users on 2.16.</p>
 <p><strong>Raising the floor</strong> is a change to <code>meta/runtime.yml</code> and
 <code>ansible-core-floor.txt</code> together, plus the floor job names in <code>ci.yml</code> and
-<code>molecule.yml</code>. <code>tests/test_ci_floor.py</code> fails if the constraint and
+<code>molecule.yml</code>, then a rerun of <code>.github/scripts/lock-tooling.sh</code>. <code>tests/test_ci_floor.py</code> fails if the constraint and
 <code>meta/runtime.yml</code> disagree, or if <code>validate</code>, the check branch protection
 requires, disappears.</p>
 <h3 id="running-the-floor-locally">Running the floor locally<a class="headerlink" href="#running-the-floor-locally" title="Permanent link">&para;</a></h3>
