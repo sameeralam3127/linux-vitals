@@ -136,7 +136,10 @@ from ansible.module_utils.basic import AnsibleModule
 
 # openssl prints "notAfter=Jan  1 00:00:00 2027 GMT". %e is not portable, and
 # the day is space-padded, so the string is normalised before parsing.
-_OPENSSL_TIME_FORMAT = "%b %d %H:%M:%S %Y %Z"
+# Month names come from this fixed English table, not from %b: %b follows the
+# process LC_TIME, and openssl's output is always English.
+_OPENSSL_MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 
 def _parse_openssl_time(value):
@@ -144,9 +147,15 @@ def _parse_openssl_time(value):
     cleaned = " ".join(value.strip().split())
     for suffix in ("GMT", "UTC"):
         if cleaned.endswith(suffix):
-            cleaned = cleaned[: -len(suffix)].strip()
+            parts = cleaned[: -len(suffix)].strip().split(" ")
+            if len(parts) != 4 or parts[0] not in _OPENSSL_MONTHS:
+                return None
+            month = _OPENSSL_MONTHS.index(parts[0]) + 1
             try:
-                parsed = datetime.datetime.strptime(cleaned, "%b %d %H:%M:%S %Y")
+                parsed = datetime.datetime.strptime(
+                    "%d %s %s %s" % (month, parts[1], parts[2], parts[3]),
+                    "%m %d %H:%M:%S %Y",
+                )
             except ValueError:
                 return None
             return parsed.replace(tzinfo=datetime.timezone.utc)

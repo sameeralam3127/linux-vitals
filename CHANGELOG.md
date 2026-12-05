@@ -236,6 +236,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Certificate expiry dates are parsed on hosts whose locale is not English.
+  Under a German, French or Spanish locale, certificates dated in some months
+  previously had no expiry and were not reported as expired
+  ([#149](https://github.com/sameeralam3127/linux-vitals/issues/149)).
 - **`cert_scan_unavailable` and `cert_endpoint_unreachable` report
   `status: unknown`**
   ([#119](https://github.com/sameeralam3127/linux-vitals/issues/119)).
