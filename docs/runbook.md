@@ -383,6 +383,60 @@ timedatectl status
 already. For time sync, check drift before restarting -- a host that is hours
 out may need `chronyc makestep` rather than a restart.
 
+### `time_unsynchronised` -- the time-sync daemon is running but not synchronised
+
+**Means:** the daemon is up, so `time_sync_inactive` did not fire, but it
+reports no selected source: `chronyc` says `Leap status: Not synchronised`,
+`ntpq` has no peer tallied `*`, or `timedatectl` says `NTPSynchronized=no`.
+The clock is free-running and drifts from here on. The usual causes are
+servers that cannot be reached (a firewall or NTP configuration change during
+maintenance, a DNS change) or a clock stepped too far for the daemon to
+accept.
+
+As `unknown`, no tool could answer, and the `reason` names the tool and the
+failure: `chronyc exited 1: 506 Cannot talk to daemon` means chronyd is not
+listening on its command socket even though the unit is up;
+`no time synchronisation query tool is installed` means the daemon's own
+client (`chronyc`, `ntpq`) is missing and so is `timedatectl`.
+
+**Confirm:**
+```bash
+chronyc -n tracking; chronyc -n sources -v     # chrony: Leap status, and the ^* source
+ntpq -pn                                       # ntpd: the * row is the selected peer
+timedatectl show -p NTPSynchronized            # systemd-timesyncd
+timedatectl timesync-status
+```
+
+**Do:** check that each server answers: `chronyc -n sources` shows its reach,
+and UDP 123 must be open outbound. Fix the reachability or the configuration,
+not the daemon: restarting a daemon that cannot reach a server does not
+synchronise it. For `unknown`, install the missing client or find why the
+daemon is not answering on its socket (`journalctl -u chronyd`).
+
+### `time_offset_high` -- the clock is offset from its reference
+
+Raised as `warning` or `critical` by threshold.
+
+**Means:** the daemon is synchronised, but `chronyc` or `ntpq` reports the
+local clock at least `linux_vitals_time_offset_warning_ms` (default 100 ms)
+or `linux_vitals_time_offset_critical_ms` (default 1000 ms) away from its
+reference. The message says whether the host is ahead or behind. A healthy
+client sits within about 10 ms. Kerberos/SSSD rejects tickets beyond 5
+minutes, and log correlation and clustered databases break much sooner.
+`systemd-timesyncd` hosts never raise this: `timedatectl` reports no offset.
+
+**Confirm:**
+```bash
+chronyc -n tracking        # System time: N seconds fast/slow of NTP time
+ntpq -pn                   # offset column of the * row, in ms
+```
+
+**Do:** a large offset that is shrinking is the daemon slewing after a step
+or a resume; re-check in a few minutes. One that holds or grows points at a
+bad source, a virtualisation clock problem, or a host suspended and resumed.
+`chronyc makestep` corrects it at once, but stepping a clock under running
+services can upset them, so do it in the maintenance window.
+
 ### `required_service_inactive` -- an operator-declared required service is not active
 
 **Means:** a unit named in `linux_vitals_required_services` -- a fleet's own

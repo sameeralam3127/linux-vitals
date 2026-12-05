@@ -38,6 +38,7 @@ build_ignore:
   - .gitignore
   - .ansible-lint
   - .pre-commit-config.yaml
+  - sonar-project.properties
   - .env
   - .env.example
   - .facts
@@ -50,6 +51,7 @@ build_ignore:
   - inventory
   - ansible.cfg
   - requirements-dev.txt
+  - requirements
   - requirements.yml
   - pytest.ini
   - tests

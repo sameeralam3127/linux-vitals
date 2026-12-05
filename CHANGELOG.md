@@ -21,6 +21,38 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   the role has no card, as the JSON report omits the object. The JSON report
   is unchanged.
 
+- **The scan checks whether the clock is actually synchronised, and by how
+  much it is off** ([#83](https://github.com/sameeralam3127/linux-vitals/issues/83)).
+  `time_sync_absent` and `time_sync_inactive`, which are unchanged, only check
+  that chronyd, ntpd or systemd-timesyncd is running. A daemon that runs but
+  cannot reach its servers, or a clock that has drifted by minutes, passed.
+  The scan now asks the running daemon's own tool, read-only and in the C
+  locale: `chronyc -n tracking`, `ntpq -pn`, or `timedatectl show -p
+  NTPSynchronized` for systemd-timesyncd and as the fallback when the
+  daemon's tool is not installed. Two new findings:
+
+  - `time_unsynchronised` (`warning`): the daemon reports no selected source,
+    or `NTPSynchronized=no`. A query that cannot answer (no tool installed,
+    the tool failing, output that does not parse) raises it as `unknown`,
+    with a reason such as `chronyc exited 1: 506 Cannot talk to daemon`, so a
+    clock nobody could read never reads as synchronised.
+  - `time_offset_high`: the absolute offset is at or above
+    `linux_vitals_time_offset_warning_ms` (default `100`, `warning`) or
+    `linux_vitals_time_offset_critical_ms` (default `1000`, `critical`).
+    `timedatectl` reports no offset, so a systemd-timesyncd host is checked
+    for synchronisation only.
+
+  Neither is raised while the daemon is missing or stopped, which the
+  liveness findings already report. The host result gains
+  `time_sync_synchronised`, `time_offset_ms` (milliseconds, positive when the
+  host is ahead, `null` when nothing measured it) and `time_sync_source`
+  (`chronyc`, `ntpq`, `timedatectl`, or `unavailable`). The JSON report
+  carries them per host as `time_sync`, and moves to `schema_version` `2.5`.
+  The dashboard's host detail shows them in a *Time synchronisation* card,
+  where a source of `unavailable` reads as unknown.
+  A host whose daemon runs but is not synchronised, or is offset past a
+  threshold, now fails where it passed before.
+
 - **Self-healing can be told what it may restart, when, and how much**
   ([#148](https://github.com/sameeralam3127/linux-vitals/issues/148)).
   `vitals_heal` previously restarted every unit that was failed and enabled at
@@ -385,6 +417,34 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   and [report-guide.md](docs/report-guide.md#unreadable-boot-environment-and-selinux-probes).
 
 ### Security
+
+- **CI and the release workflow install their tooling from hashed lockfiles**
+  ([#74](https://github.com/sameeralam3127/linux-vitals/issues/74)). CI
+  installed `requirements-dev.txt` as written. Those are minimum versions, so
+  a package published upstream between two runs changed what CI, the release
+  build and the Galaxy publish job ran, with no commit in this repository.
+  Every CI install now comes from a lockfile that pins every package,
+  dependencies included, to one version and its sha256 hashes, installed with
+  `--require-hashes`: `requirements/ci.txt`, `requirements/publish.txt`
+  (ansible-core alone, for the job that holds the Galaxy key),
+  `requirements/docs.txt`, and `.github/constraints/tooling-floor.txt` for
+  the ansible-core 2.16 jobs. `requirements-dev.txt` keeps its minimum
+  versions for contributors. Dependabot bumps the lockfiles with it, and
+  `.github/scripts/lock-tooling.sh` regenerates them. The unpinned `pip
+  install --upgrade pip` steps are gone.
+
+- **Static analysis findings that were reviewed and accepted are recorded,
+  each with its reason** ([#72](https://github.com/sameeralam3127/linux-vitals/issues/72)).
+  A SonarQube scan raised about 40 findings, most of them deliberate design
+  decisions the scanner cannot see the reason for, so every scan raised them
+  again and buried any real finding. The new `sonar-project.properties` keeps
+  `molecule/` and `demo/` out of analysis, as `SECURITY.md` keeps them out of
+  scope. It also records the decisions: the TLS probe's disabled certificate
+  and hostname verification (the feature: it reports what an endpoint serves),
+  the `EMAIL_SMTP_PASSWORD` regex (a key name, not a secret), the redaction
+  tests' sentinel secrets, and file modes in test fixtures. `SECURITY.md`
+  links to it, and a test keeps every recorded decision pointing at a file
+  that exists. The report and snapshot file modes stay analysed.
 
 - **A host's `inventory_hostname` is validated before it becomes a snapshot
   filename** ([#176](https://github.com/sameeralam3127/linux-vitals/issues/176)).

@@ -145,7 +145,7 @@ def test_html_and_json_show_an_unknown_check_distinctly(tmp_path: Path) -> None:
     assert html.count("Could not check:") == 1
 
     # JSON: the counts, and the finding with its status and reason.
-    assert report["schema_version"] == "2.4"
+    assert report["schema_version"] == "2.5"
     assert report["summary"]["unknown_host_count"] == 1
     host = report["hosts"][0]
     assert host["unknown_count"] == 1
@@ -241,6 +241,10 @@ def test_html_and_json_show_finding_references(tmp_path: Path) -> None:
 # - Rescue image: reviewed -- file tests with documented fallbacks feed no
 #   finding; nothing to fix.
 # - Kernel install failures: the same audit as the journal probes (#118).
+# - Time sync (#83): no tool installed, a tool exiting non-zero, output that
+#   does not parse, or the probe itself failing raises time_unsynchronised as
+#   `unknown` with a reason naming the tool and the failure, via
+#   time_sync_facts.yml; the clock is never read as synchronised.
 #
 # Adding a name here is a review decision, not a way to make this test pass:
 # the probe must tell "ran and found nothing" from "could not run", and raise
@@ -274,6 +278,10 @@ REVIEWED_PROBES_THAT_IGNORE_FAILURE = {
     "Collect effective SSH daemon configuration",
     "Collect kernel taint flags",
     "Collect processes holding deleted shared libraries open",
+    # A query that cannot answer becomes an unknown time_unsynchronised
+    # finding with the tool's exit code and output as the reason, in
+    # time_sync_facts.yml and time_sync_findings.yml (#83).
+    "Collect time synchronisation state",
 }
 
 

@@ -212,7 +212,7 @@ first time the suite did.
 
 | Job | ansible-core | Python | Collections |
 | --- | --- | --- | --- |
-| `lint and test (latest ansible-core)` | latest (`requirements-dev.txt`) | 3.13 | `requirements.yml` |
+| `lint and test (latest ansible-core)` | latest (`requirements/ci.txt`) | 3.13 | `requirements.yml` |
 | `lint and test (ansible-core 2.16)` | 2.16.x | 3.10 | `.github/constraints/collections-floor.yml` |
 | `molecule (<scenario>)`, all six | latest | 3.13 | `requirements.yml` + `molecule/collections.yml` |
 | `molecule (rocky, ansible-core 2.16)` | 2.16.x | 3.10 | `.github/constraints/collections-floor.yml` |
@@ -225,15 +225,41 @@ Python 3.10 is the oldest Python the README supports, so the floor job tests
 that claim too.
 
 **How the floor is pinned.** `.github/constraints/ansible-core-floor.txt`
-pins the `2.16.x` series. `.github/scripts/install-tooling.sh floor` installs
-`requirements-dev.txt` without its own `ansible-core` line, under that
-constraint, then refuses to continue unless the installed core really is
-`2.16.x`. It drops the `molecule` line too, so pip installs the newest
-Molecule that runs on Python 3.10 (Molecule 26.11 and later need 3.11).
-The latest jobs run Python 3.13 because ansible-core 2.22 needs it on the
-control node. The pin in `requirements-dev.txt` is left alone because a
-constraints file can narrow a requirement but not contradict it, and a widened
-pin would be raised straight back by Dependabot.
+pins the `2.16.x` series. The floor lockfile,
+`.github/constraints/tooling-floor.txt`, is `requirements-dev.txt` without its
+own `ansible-core` and `molecule` lines, resolved under that constraint, with
+the newest Molecule that runs on Python 3.10 (Molecule 26.11 and later need
+3.11). `.github/scripts/install-tooling.sh floor` installs it, then refuses to
+continue unless the installed core really is `2.16.x`. The latest jobs run
+Python 3.13 because ansible-core 2.22 needs it on the control node. The pin in
+`requirements-dev.txt` is left alone because a constraints file can narrow a
+requirement but not contradict it, and a widened pin would be raised straight
+back by Dependabot.
+
+**Hashed lockfiles** ([#74](https://github.com/sameeralam3127/linux-vitals/issues/74)).
+CI never installs from `requirements-dev.txt` or `requirements-docs.txt`
+directly. Those keep loose minimum versions for contributors. Every CI and
+release install is from a lockfile that pins every package, dependencies
+included, to one version and its sha256 hashes, installed with
+`--require-hashes`, so CI runs exactly what a commit reviewed and a release
+published upstream changes nothing until a commit does.
+
+| Lockfile | Generated from | Installed by |
+| --- | --- | --- |
+| `requirements/ci.txt` | `requirements-dev.txt`, Python 3.13 | CI and Molecule (latest), the release build |
+| `requirements/publish.txt` | `requirements-dev.txt`'s `ansible-core` line | the Galaxy publish job, which holds the key |
+| `requirements/docs.txt` | `requirements-docs.txt`, Python 3.12 | `docs.yml` |
+| `.github/constraints/tooling-floor.txt` | the floor selection above, Python 3.10 | CI and Molecule (2.16) |
+
+`.github/scripts/lock-tooling.sh` regenerates all four (it needs
+[uv](https://docs.astral.sh/uv/)). Dependabot's weekly grouped pull request
+bumps the three under `requirements/` with `requirements-dev.txt`. The floor
+lock lives outside anything Dependabot reads, because Dependabot would raise
+`ansible-core` past the floor, so rerun the script to refresh it, for example
+after raising the floor. `tests/test_lockfiles.py` fails when an install skips
+a lock, a lock entry has no hash, or a lock no longer satisfies the file it
+was generated from. That last check is the one a Dependabot bump of
+`requirements-dev.txt` alone trips, and rerunning the script fixes it.
 
 **Floor collections.** `community.general` 12 and `community.docker` 5 require
 ansible-core 2.17 or later, so the floor jobs install the newest majors that
@@ -243,7 +269,7 @@ means for users on 2.16.
 
 **Raising the floor** is a change to `meta/runtime.yml` and
 `ansible-core-floor.txt` together, plus the floor job names in `ci.yml` and
-`molecule.yml`. `tests/test_ci_floor.py` fails if the constraint and
+`molecule.yml`, then a rerun of `.github/scripts/lock-tooling.sh`. `tests/test_ci_floor.py` fails if the constraint and
 `meta/runtime.yml` disagree, or if `validate`, the check branch protection
 requires, disappears.
 
