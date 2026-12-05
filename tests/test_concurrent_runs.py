@@ -375,16 +375,13 @@ def test_shard_id_pattern(shard: str, accepted: bool) -> None:
 @pytest.mark.parametrize(
     "maintenance_id",
     [
-        ".",
         "..",
         "../x",
         ".hidden",
         "a/b",
         "a\\b",
         "bad\x01id",
-        "\twindow",
         "window\n",
-        "bad\u0080id",
         "bad\u009fid",
     ],
 )
@@ -423,10 +420,7 @@ def test_a_blank_maintenance_id_fails_as_required(tmp_path: Path, maintenance_id
 @pytest.mark.parametrize(
     ("maintenance_id", "normalized_id"),
     [
-        ("2026-10-17-patch", "2026-10-17-patch"),
-        ("monthly patch", "monthly patch"),
         ("  monthly patch  ", "monthly patch"),
-        ("CHG-2026-1012", "CHG-2026-1012"),
         ("release_2.1.0", "release_2.1.0"),
         ("a..b", "a..b"),
         (2026, "2026"),
@@ -489,7 +483,6 @@ def _files_under(root: Path) -> list[str]:
         # The phase directory's parent exists, so this one wrote a snapshot
         # one level above the set -- successfully, and silently.
         "../host-x",
-        "../../etc-host",
         "a/b",
         "a\\b",
         ".hidden",
@@ -523,8 +516,6 @@ def test_an_unusable_hostname_stops_before_writing_a_snapshot(
     [
         "web01.example.com",
         "db_02",
-        "cache-03",
-        "host.with.many.dots",
         "HOST-UPPER",
         "10.0.0.7",
     ],

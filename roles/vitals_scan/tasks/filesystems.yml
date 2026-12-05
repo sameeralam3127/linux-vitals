@@ -154,8 +154,8 @@
     - boot
 
 - name: Build filesystem findings
-  # Moved out of result.yml to stay under its 250-line size ratchet
-  # (tests/test_scan_task_size.py); result.yml only merges this list in.
+  # Moved out of result.yml to keep that file under 250 lines;
+  # result.yml only merges this list in.
   ansible.builtin.set_fact:
     linux_vitals_filesystem_findings: >-
       {#- Filesystem capacity, inodes and read-only state across every

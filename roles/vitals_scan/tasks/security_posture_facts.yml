@@ -1,8 +1,8 @@
 ---
 # Findings for the security posture checks added in #36: firewall state, SSH
 # daemon hardening, kernel taint, and processes holding deleted shared
-# libraries open. Split out of result.yml to stay under its line ratchet
-# (tests/test_scan_task_size.py); result.yml extends linux_vitals_raw_findings
+# libraries open. Split out of result.yml to keep that file under 250 lines;
+# result.yml extends linux_vitals_raw_findings
 # with this list.
 #
 # Every fact read here is wrapped in `| default(...)`. Each is set by a

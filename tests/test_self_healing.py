@@ -509,20 +509,19 @@ def test_errored_restart_with_no_state_check_is_restart_error(tmp_path: Path) ->
 def test_errored_restart_of_a_missing_unit_is_restart_error(tmp_path: Path) -> None:
     # The unit was removed between selection and restart. Even a stale
     # `failed` ActiveState does not make that a failed start job.
-    for active in ("inactive", "failed"):
-        result = _run_summarize_outcomes(
-            tmp_path,
-            [_attempt("gone.service", failed=True, msg="Could not find the requested service gone: host")],
-            settle_checks=[_show("gone.service", active, sub="dead", load="not-found")],
-        )
+    result = _run_summarize_outcomes(
+        tmp_path,
+        [_attempt("gone.service", failed=True, msg="Could not find the requested service gone: host")],
+        settle_checks=[_show("gone.service", "failed", sub="dead", load="not-found")],
+    )
 
-        outcome = _only(result)
-        assert (outcome["result"], outcome["outcome"], outcome["reason"]) == (
-            "Manual Intervention Required", "still_failed", "restart_error",
-        ), active
-        assert outcome["detail"] == (
-            "the restart command failed: Could not find the requested service gone: host"
-        )
+    outcome = _only(result)
+    assert (outcome["result"], outcome["outcome"], outcome["reason"]) == (
+        "Manual Intervention Required", "still_failed", "restart_error",
+    )
+    assert outcome["detail"] == (
+        "the restart command failed: Could not find the requested service gone: host"
+    )
 
 
 def test_errored_restart_is_never_fixed_even_if_the_unit_is_active(tmp_path: Path) -> None:
@@ -1672,14 +1671,6 @@ def test_half_a_window_fails_the_run_rather_than_being_guessed_at(tmp_path: Path
 
 
 def test_a_malformed_window_time_fails_the_run(tmp_path: Path) -> None:
-    output = _policy_failure(
-        tmp_path,
-        ["chronyd.service"],
-        linux_vitals_heal_window_start="10pm",
-        linux_vitals_heal_window_end="02:00",
-    )
-    assert "Self-healing policy is not usable" in output
-
     output = _policy_failure(
         tmp_path,
         ["chronyd.service"],

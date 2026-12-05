@@ -30,9 +30,9 @@ also be started by hand from the Actions tab, or with
 an extra 4 minutes. In 100 CI runs its failures were container artefacts,
 one stale assertion in `verify.yml` and one HTTP 504. None of them was the only
 sign of a bug in the pull request. pytest and the 2.16 leg are what caught bugs
-before merge, so they stay blocking. `tests/test_molecule_scenarios.py` still
-checks every scenario's configuration on each pull request, and ansible-lint
-still lints `molecule/`.
+before merge, so they stay blocking. ansible-lint still lints `molecule/` on each pull
+request, and `tests/test_release_contract.py` makes sure a release waits for
+the Molecule matrix.
 
 **Pull requests from forks** run `ci.yml` under the `pull_request` event, with a
 read-only token and no secrets. A first-time contributor's run waits for a
@@ -148,9 +148,7 @@ as described under *Tags* in [architecture.md](architecture.md).
 **Finding a task.** Tests that read a task's production text look it up by
 name with `tests/scan_tasks.py` (`scan_task()`, `discovery_tasks()`) rather
 than by file, so moving a task between the role's task files does not break
-them. `tests/test_scan_task_size.py` keeps each of those files at 250 lines
-or fewer, except `bootloader.yml`, a single task, which is pinned at its
-current length and may only shrink.
+them.
 
 ## Notification delivery tests
 
