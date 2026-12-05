@@ -155,7 +155,7 @@ def test_templates_render_with_representative_health_data(tmp_path: Path) -> Non
     assert generic_webhook["summary"]["overall_status"] == "PASS"
     assert generic_webhook["hosts"][0]["hostname"] == "localhost"
     assert "Standard Maintenance Summary" in generic_webhook["message"]
-    assert json_report["schema_version"] == "2.5"
+    assert json_report["schema_version"] == "2.6"
     assert json_report["summary"]["health_score_pct"] == 100.0
     # Additive (#62): a result built without the unknown fields renders them
     # as zero rather than failing, so the shape never depends on who built it.
@@ -881,3 +881,65 @@ def test_dashboard_shows_no_time_sync_card_for_a_result_without_the_fields(tmp_p
     assert not any(key.startswith("time_") for key in fixture_vars["fixture_linux_vitals_result"])
     assert _render_time_sync_card(tmp_path, {}) is None
     assert "Time synchronisation" not in (tmp_path / "report.html").read_text(encoding="utf-8")
+
+
+# ---------------------------------------------------------------------------
+# Pending package updates (#82)
+# ---------------------------------------------------------------------------
+
+UPDATES_CARD = re.compile(
+    r'<div class="detail-item">\s*<strong>Package updates</strong>(.*?)</div>', re.DOTALL
+)
+
+
+def _render_updates_card(tmp_path: Path, fields: dict) -> str | None:
+    fixture_vars = yaml.safe_load(PLAYBOOK.read_text(encoding="utf-8"))[0]["vars"]
+    result = {**fixture_vars["fixture_linux_vitals_result"], **fields}
+    extra_vars = tmp_path / "updates_case.json"
+    extra_vars.write_text(json.dumps({"fixture_linux_vitals_result": result}), encoding="utf-8")
+    subprocess.run(
+        [_ansible_playbook_bin(), str(PLAYBOOK), "-e", f"@{extra_vars}"],
+        check=True, cwd=REPO_ROOT, env=_base_env(tmp_path),
+    )
+    html = (tmp_path / "report.html").read_text(encoding="utf-8")
+    match = UPDATES_CARD.search(html)
+    return " ".join(match.group(1).split()) if match else None
+
+
+@pytest.mark.parametrize(
+    ("fields", "expected"),
+    [
+        pytest.param(
+            {"updates_pending_count": 14, "security_updates_pending_count": 3, "updates_source": "apt",
+             "updates_metadata_age_days": 1},
+            '<span>Security: <span class="pill pill--warning"><span class="dot"></span>3 pending</span></span><br>'
+            " <span>All updates: 14</span><br> <span>Metadata age: 1 day(s)</span><br> <span>Source: apt</span>",
+            id="security-pending",
+        ),
+        pytest.param(
+            # ansible-core 2.16 hands the template strings.
+            {"updates_pending_count": "0", "security_updates_pending_count": "0", "updates_source": "zypper",
+             "updates_metadata_age_days": "2"},
+            '<span>Security: <span class="pill pill--good"><span class="dot"></span>none pending</span></span><br>'
+            " <span>All updates: 0</span><br> <span>Metadata age: 2 day(s)</span><br> <span>Source: zypper</span>",
+            id="none-pending",
+        ),
+        pytest.param(
+            # Null counts are unknown, never zero.
+            {"updates_pending_count": None, "security_updates_pending_count": None, "updates_source": "dnf",
+             "updates_metadata_age_days": None},
+            '<span>Security: <span class="pill pill--serious"><span class="dot"></span>unknown</span>'
+            ' <span class="muted">see Findings</span></span><br> <span>All updates: <span class="muted">unknown</span>'
+            '</span><br> <span>Metadata age: <span class="muted">none cached</span></span><br> <span>Source: dnf</span>',
+            id="unknown",
+        ),
+    ],
+)
+def test_dashboard_shows_pending_updates_and_their_source(tmp_path: Path, fields: dict, expected: str) -> None:
+    assert _render_updates_card(tmp_path, fields) == expected
+
+
+def test_dashboard_shows_no_updates_card_for_a_result_without_the_fields(tmp_path: Path) -> None:
+    fixture_vars = yaml.safe_load(PLAYBOOK.read_text(encoding="utf-8"))[0]["vars"]
+    assert "updates_source" not in fixture_vars["fixture_linux_vitals_result"]
+    assert _render_updates_card(tmp_path, {}) is None

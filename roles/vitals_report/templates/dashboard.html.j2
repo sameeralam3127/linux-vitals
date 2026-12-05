@@ -846,6 +846,28 @@
                 <span>Source: {{ ts_source | e }}</span>
               </div>
               {% endif %}
+              {# Pending package updates (#82). A result built before it has
+                 none of the fields and gets no card. Null counts mean nothing
+                 could be counted: unknown, never zero; the reason is on the
+                 security_updates_pending finding. #}
+              {% if result.updates_source is defined %}
+              {% set up_security = result.security_updates_pending_count | default(none) %}
+              {% set up_total = result.updates_pending_count | default(none) %}
+              {% set up_age = result.updates_metadata_age_days | default(none) %}
+              <div class="detail-item">
+                <strong>Package updates</strong>
+                {% if up_security is none or up_security == '' %}
+                <span>Security: <span class="pill pill--serious"><span class="dot"></span>unknown</span> <span class="muted">see Findings</span></span><br>
+                {% elif up_security | int > 0 %}
+                <span>Security: <span class="pill pill--warning"><span class="dot"></span>{{ up_security | int }} pending</span></span><br>
+                {% else %}
+                <span>Security: <span class="pill pill--good"><span class="dot"></span>none pending</span></span><br>
+                {% endif %}
+                <span>All updates: {% if up_total is none or up_total == '' %}<span class="muted">unknown</span>{% else %}{{ up_total | int }}{% endif %}</span><br>
+                <span>Metadata age: {% if up_age is none or up_age == '' %}<span class="muted">none cached</span>{% else %}{{ up_age | int }} day(s){% endif %}</span><br>
+                <span>Source: {{ result.updates_source | default('unavailable', true) | e }}</span>
+              </div>
+              {% endif %}
               <div class="detail-item">
                 <strong>Boot partition</strong>
                 <span>Mount: {{ result.boot_mount | e }}</span><br>

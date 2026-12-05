@@ -260,7 +260,7 @@ def test_the_fleet_verdict_and_score_account_for_them(adhoc_fleet) -> None:
     assert summary["failing_host_count"] == 0
     assert summary["overall_status"] == "FAIL"
     assert "3 Not Checked" in summary["snippet"]
-    assert report["schema_version"] == "2.5"
+    assert report["schema_version"] == "2.6"
 
 
 def test_the_dashboard_names_them_outside_the_filterable_table(adhoc_fleet) -> None:

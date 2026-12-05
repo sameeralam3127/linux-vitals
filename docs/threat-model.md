@@ -81,6 +81,7 @@ What degrades without escalation, rather than failing:
 | Bootloader default entry | `grubby`/`grub2-editenv` typically needs root; a config present but unreadable reports `bootloader_mismatch` `unknown` with the tools' stderr, not a silent pass (#150) |
 | `service_facts` | Unit list is readable; some states are not |
 | `sshd -T` (#36) | Needs root to read host key material; reported `unknown`/unsupported, not guessed at (see [#36](https://github.com/sameeralam3127/linux-vitals/issues/36)) |
+| `apt-get -s`, `dnf -C`, `dnf5 --cacheonly`, `yum -C`, `zypper --no-refresh` (#82) | Not needed: `apt-get -s` with `Debug::NoLocking` takes no lock, and the cache-only `dnf`/`yum` calls read the system cache read-only. None refreshes metadata or changes a package |
 
 **Recommendation:** grant `become` narrowly. The scan needs to *read*
 privileged state, not to write anything. A sudoers rule limited to the probe

@@ -152,6 +152,7 @@
     "/boot/vmlinuz-0-rescue-ec2a71d43b9e4c2f8d156a0b7c9e1f42"
   ],
   "running_kernel": "6.1.112-122.189.amzn2023.x86_64",
+  "security_updates_pending_count": 0,
   "selinux_status": "Enforcing",
   "services_healed": [],
   "severity": "warning",
@@ -171,6 +172,9 @@
   "time_sync_source": "chronyc",
   "time_sync_synchronised": true,
   "unknown_count": 0,
+  "updates_metadata_age_days": 1,
+  "updates_pending_count": 0,
+  "updates_source": "dnf",
   "uptime": "6d 0h 1m",
   "virtualization_type": "xen"
 }

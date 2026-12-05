@@ -52,6 +52,9 @@ provisioner:
         # chronyd does not start on GitHub's runners. Then chronyc cannot
         # reach it, the source is unavailable, and time_sync_inactive covers
         # the stopped unit.
+        # Pending updates (#82): the package manager that answers.
+        vitals_expected_updates_sources:
+          - zypper
         vitals_expected_time_sync_sources:
           - chronyc
           - unavailable

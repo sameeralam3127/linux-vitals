@@ -8,6 +8,36 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **The scan reports pending package updates, and fires on pending security
+  updates** ([#82](https://github.com/sameeralam3127/linux-vitals/issues/82)).
+  It could not say what a patch window should apply, or whether the window
+  applied it. A new probe asks the host's package manager, cache-only and
+  read-only: `apt-get -s dist-upgrade` (security = upgrades from a
+  `-security` pocket), `dnf5`/`dnf`/`yum` check-update plus their security
+  advisories, or `zypper list-updates` plus needed security patches. It never
+  refreshes metadata (no `apt-get update`, `dnf makecache` or `zypper
+  refresh`), and reports the age of the cache it read. Two new findings:
+
+  - `security_updates_pending` (`warning`): more security updates are pending
+    than `linux_vitals_security_updates_threshold` (default `0`). `unknown`,
+    with a reason, when nothing trustworthy could be counted: no cached
+    metadata, metadata older than `linux_vitals_package_metadata_max_age_days`
+    (default `7`), a failed query, or no supported package manager. The counts
+    are then `null`, never `0`.
+  - `updates_pending` (`info`): opt-in with
+    `linux_vitals_updates_pending_enabled`, against
+    `linux_vitals_updates_pending_threshold`. Off by default, because almost
+    every host has some update pending and the default
+    `linux_vitals_fail_on_severity` would fail it.
+
+  The host result gains `updates_pending_count`,
+  `security_updates_pending_count`, `updates_source` and
+  `updates_metadata_age_days`. The JSON report carries them per host as
+  `updates` and moves to `schema_version` `2.6`, and the dashboard shows a
+  Package updates card. A host with a pending security update, or whose
+  package cache is missing or older than a week, now fails where it passed
+  before.
+
 - **The dashboard shows the TLS certificate summary**
   ([#191](https://github.com/sameeralam3127/linux-vitals/issues/191)). The
   JSON report carried the `certificates` object from `vitals_certs`, but the

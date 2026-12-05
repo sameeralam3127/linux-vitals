@@ -148,3 +148,14 @@ state:
         ==============================================================================
         *192.0.2.10      .GPS.            1 u   33   64  377    0.512 -250.312   0.021
         +192.0.2.11      192.0.2.10       2 u   12   64  377    0.611 -249.874   0.034
+    package_updates:
+      ran: true
+      rc: 0
+      stdout: |-
+        source=dnf
+        metadata_age_days=1
+        updates_exit=0
+        updates=0
+        security_exit=0
+        security=0
+        detail=

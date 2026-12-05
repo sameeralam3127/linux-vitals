@@ -185,6 +185,7 @@
   "rescue_image_available": false,
   "rescue_image_paths": [],
   "running_kernel": "6.4.0-150600.23.22-default",
+  "security_updates_pending_count": 0,
   "selinux_status": "not-installed",
   "services_healed": [],
   "severity": "critical",
@@ -204,6 +205,9 @@
   "time_sync_source": "timedatectl",
   "time_sync_synchronised": false,
   "unknown_count": 3,
+  "updates_metadata_age_days": 1,
+  "updates_pending_count": 0,
+  "updates_source": "zypper",
   "uptime": "3d 0h 0m",
   "virtualization_type": "kvm"
 }

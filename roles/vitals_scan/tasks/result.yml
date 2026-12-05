@@ -9,6 +9,9 @@
 - name: Evaluate time synchronisation findings
   ansible.builtin.import_tasks: time_sync_findings.yml
 
+- name: Evaluate pending-update findings
+  ansible.builtin.import_tasks: package_updates_findings.yml
+
 - name: Build host health findings
   # Each finding is {id, message}: the id is stable, what severity is keyed
   # on, what the baseline/postcheck comparison diffs on, and what a future
@@ -43,6 +46,8 @@
       {%- endif -%}
       {#- Time sync quality (#83): state and offset, built in time_sync_findings.yml, raised only while the daemon runs. -#}
       {%- set _ = findings.extend(linux_vitals_time_sync_findings | default([])) -%}
+      {#- Pending package updates (#82), built in package_updates_findings.yml. -#}
+      {%- set _ = findings.extend(linux_vitals_package_updates_findings | default([])) -%}
       {#- Operator-declared required services (#32), additive on top of the
           three above: one finding per inactive name, same shape as
           sssd_inactive/time_sync_inactive. -#}
@@ -263,6 +268,23 @@
            'time_sync_synchronised': linux_vitals_time_sync.synchronised,
            'time_offset_ms': linux_vitals_time_sync.offset_ms,
            'time_sync_source': linux_vitals_time_sync.source,
+         }) }}
+  tags:
+    - result
+    - reporting
+
+- name: Add pending package updates to the host result
+  # Pending updates (#82), from package_updates_facts.yml. Merged as one dict
+  # for the reason the time sync fields are: the counts and the metadata age
+  # are null when nothing could be counted, and ansible-core 2.16 stores a
+  # scalar null template as an empty string.
+  ansible.builtin.set_fact:
+    linux_vitals_result: >-
+      {{ linux_vitals_result | combine({
+           'updates_pending_count': linux_vitals_package_updates.updates_count,
+           'security_updates_pending_count': linux_vitals_package_updates.security_count,
+           'updates_source': linux_vitals_package_updates.source,
+           'updates_metadata_age_days': linux_vitals_package_updates.metadata_age_days,
          }) }}
   tags:
     - result

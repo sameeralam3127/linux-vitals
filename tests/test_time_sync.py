@@ -432,5 +432,5 @@ def _render_report(tmp_path: Path, **fields) -> dict:
 )
 def test_the_json_report_carries_time_sync_per_host(tmp_path: Path, fields: dict, expected: dict) -> None:
     report = _render_report(tmp_path, **fields)
-    assert report["schema_version"] == "2.5"
+    assert report["schema_version"] == "2.6"
     assert report["hosts"][0]["time_sync"] == expected

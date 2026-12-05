@@ -5,7 +5,7 @@
 > refactor ([#98](https://github.com/sameeralam3127/linux-vitals/issues/98))
 > builds against, written before the tasks that produce it, and it is what
 > `tests/fixtures/state/` encodes. The shipped report keeps its own
-> `schema_version` (`2.5`) — the two version independently, which is the point
+> `schema_version` (`2.6`) — the two version independently, which is the point
 > of separating them.
 
 One JSON document per host, produced by the **collect** layer. It records
@@ -199,6 +199,7 @@ Then per probe:
 | `kernel_taint` | `stdout` (the raw `/proc/sys/kernel/tainted` value) | `kernel_tainted` |
 | `deleted_libs` | `supported`, `source`, `detail`, `processes[]` (`pid:name`) | `reboot_blocking_deleted_libs` |
 | `time_sync` | `stdout`: a `source=` line (`chronyc`, `ntpq`, `timedatectl` or `none`), an `exit=` line (that tool's exit code), then the tool's own output, stdout and stderr together | `time_unsynchronised`, `time_offset_high` |
+| `package_updates` | `stdout`: `key=value` lines `source` (`apt`, `dnf5`, `dnf`, `yum`, `zypper` or `none`), `metadata_age_days` (empty when nothing is cached), `updates_exit`, `updates`, `security_exit`, `security`, and `detail` (a failing query's first output line) | `security_updates_pending`, `updates_pending` |
 
 Two deliberate choices:
 

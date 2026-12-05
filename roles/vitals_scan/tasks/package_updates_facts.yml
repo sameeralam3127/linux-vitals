@@ -1,0 +1,77 @@
+---
+# Evaluate the pending-updates probe (package_updates.yml) (#82) into
+# linux_vitals_package_updates. result.yml reports four of its keys as
+# updates_pending_count, security_updates_pending_count, updates_source and
+# updates_metadata_age_days, and package_updates_findings.yml raises
+# security_updates_pending and updates_pending from it.
+#
+# The probe prints key=value lines: source, metadata_age_days, updates_exit,
+# updates, security_exit, security and detail.
+#
+# Anything that stops a trustworthy count sets `reason`, and then both counts
+# are null and `status` is `Unknown`: the probe not running or failing, no
+# supported package manager, no cached metadata, a query exiting with an
+# error, a count that does not parse, or metadata older than
+# linux_vitals_package_metadata_max_age_days. Stale or missing metadata is
+# never "up to date": a host whose cache was last refreshed a month ago would
+# otherwise report zero pending updates, which is exactly the false all-clear
+# the #62 contract rules out.
+#
+# `source` names the tool whenever one was found, even when its answer could
+# not be used, so a report says which manager answered (or failed to);
+# it is `unavailable` only when no supported manager exists.
+- name: Evaluate pending package updates
+  ansible.builtin.set_fact:
+    linux_vitals_package_updates: >-
+      {%- set cmd = linux_vitals_package_updates_cmd | default({'skipped': true}) -%}
+      {%- set kv = {} -%}
+      {%- for line in cmd.stdout_lines | default([]) -%}
+      {%- set parts = line.split('=', 1) -%}
+      {%- if parts | length == 2 -%}
+      {%- set _ = kv.update({parts[0] | trim: parts[1] | trim}) -%}
+      {%- endif -%}
+      {%- endfor -%}
+      {%- set tool = kv.source | default('') -%}
+      {%- set labels = {
+            'apt': 'apt lists', 'dnf5': 'dnf5 cache', 'dnf': 'dnf cache',
+            'yum': 'yum cache', 'zypper': 'zypper cache'} -%}
+      {%- set label = labels[tool] | default('package metadata') -%}
+      {%- set max_age = linux_vitals_package_metadata_max_age_days | int -%}
+      {%- set age_text = kv.metadata_age_days | default('') -%}
+      {%- set age = (age_text | int) if age_text is match('^[0-9]+$') else none -%}
+      {%- set updates = (kv.updates | int) if kv.updates | default('') is match('^[0-9]+$') else none -%}
+      {%- set security = (kv.security | int) if kv.security | default('') is match('^[0-9]+$') else none -%}
+      {%- set reason = namespace(text='') -%}
+      {%- if cmd.skipped | default(false) -%}
+      {%- set reason.text = 'the pending-updates probe did not run' -%}
+      {%- elif cmd.rc | default(1) | int != 0 -%}
+      {%- set reason.text = 'the pending-updates probe exited ' ~ cmd.rc | default('unknown') ~ ': '
+            ~ (cmd.stderr | default('', true) or cmd.msg | default('no output', true)) | trim | truncate(200) -%}
+      {%- elif tool == 'none' -%}
+      {%- set reason.text = kv.detail | default('no supported package manager found', true) -%}
+      {%- elif tool not in labels -%}
+      {%- set reason.text = 'the pending-updates probe named no package manager: '
+            ~ cmd.stdout_lines | default([]) | first | default('no output', true) | truncate(200) -%}
+      {%- elif age is none -%}
+      {#- Checked before the query: apt-get -s happily reports nothing to
+          upgrade from empty lists. -#}
+      {%- set reason.text = 'the ' ~ label ~ ' are empty' if tool == 'apt' else 'the ' ~ label ~ ' is empty' -%}
+      {%- elif kv.detail | default('') -%}
+      {%- set reason.text = kv.detail -%}
+      {%- elif updates is none or security is none -%}
+      {%- set reason.text = 'could not read the ' ~ tool ~ ' counts: updates=' ~ kv.updates | default('')
+            ~ ', security=' ~ kv.security | default('') -%}
+      {%- elif age > max_age -%}
+      {%- set reason.text = 'the ' ~ label ~ (' are ' if tool == 'apt' else ' is ') ~ age ~ ' days old, older than '
+            ~ 'linux_vitals_package_metadata_max_age_days (' ~ max_age ~ ')' -%}
+      {%- endif -%}
+      {{ {
+        'source': 'unavailable' if tool not in labels else tool,
+        'metadata_age_days': age,
+        'updates_count': none if reason.text else updates,
+        'security_count': none if reason.text else security,
+        'status': 'Unknown' if reason.text else 'Known',
+        'reason': reason.text,
+      } }}
+  tags:
+    - discovery

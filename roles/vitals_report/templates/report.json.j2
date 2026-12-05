@@ -1,5 +1,5 @@
 {
-  "schema_version": "2.5",
+  "schema_version": "2.6",
   "generated_at": {{ linux_vitals_effective_archive_timestamp | default(now(utc=true, fmt='%Y%m%dT%H%M%SZ')) | to_json }},
   "report": {
     "title": {{ linux_vitals_report_title | to_json }},
@@ -100,6 +100,16 @@
         "synchronised": {{ result.time_sync_synchronised | default(false) | bool | to_json }},
         "offset_ms": {{ (result.time_offset_ms | float) if result.time_offset_ms | default(none) not in [none, ''] else 'null' }},
         "source": {{ result.time_sync_source | default('unavailable') | to_json }}
+      },
+      {#- Pending package updates (#82, schema 2.6). The counts are null,
+         never 0, when nothing could be counted (no cache, stale cache, a
+         failed query); the reason is on the security_updates_pending
+         finding. A result from an older role has none of the fields. #}
+      "updates": {
+        "pending_count": {{ (result.updates_pending_count | int) if result.updates_pending_count | default(none) not in [none, ''] else 'null' }},
+        "security_pending_count": {{ (result.security_updates_pending_count | int) if result.security_updates_pending_count | default(none) not in [none, ''] else 'null' }},
+        "source": {{ result.updates_source | default('unavailable') | to_json }},
+        "metadata_age_days": {{ (result.updates_metadata_age_days | int) if result.updates_metadata_age_days | default(none) not in [none, ''] else 'null' }}
       },
       "security": {
         "selinux_status": {{ result.selinux_status | to_json }},

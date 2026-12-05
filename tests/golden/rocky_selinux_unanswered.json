@@ -132,6 +132,7 @@
     "/boot/vmlinuz-0-rescue-5b4c1d3f7d9f6a0c1e439f6a7b8c0d12"
   ],
   "running_kernel": "5.14.0-427.13.1.el9_4.x86_64",
+  "security_updates_pending_count": 0,
   "selinux_status": "not-installed",
   "services_healed": [],
   "severity": "warning",
@@ -151,6 +152,9 @@
   "time_sync_source": "chronyc",
   "time_sync_synchronised": true,
   "unknown_count": 1,
+  "updates_metadata_age_days": 1,
+  "updates_pending_count": 0,
+  "updates_source": "dnf",
   "uptime": "2d 3h 46m",
   "virtualization_type": "kvm"
 }

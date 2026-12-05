@@ -88,12 +88,12 @@ keep the working view small even when the underlying table is large. What the
 
 ## JSON report
 
-`reports/linux_vitals_report.json` -- schema `2.5`, intended for ingestion
+`reports/linux_vitals_report.json` -- schema `2.6`, intended for ingestion
 by log shippers, SIEMs, or your own dashboards.
 
 ```json
 {
-  "schema_version": "2.5",
+  "schema_version": "2.6",
   "generated_at": "20260712T120000Z",
   "report": { "title": "...", "html_output_path": "...", "json_output_path": "..." },
   "maintenance": { "phase": "postcheck", "maintenance_id": "2026-07-12-patch-window" },
@@ -132,6 +132,7 @@ by log shippers, SIEMs, or your own dashboards.
       "bootloader": { "supported": true, "default_status": "resolved", "default_matches_latest": true, "validation_message": "Default boot entry selects the latest installed kernel" },
       "reboot": { "required": false, "detection_supported": true, "source": "reboot-required-file", "pending_packages": [], "reason": "No reboot required (reboot-required-file)" },
       "time_sync": { "synchronised": true, "offset_ms": -0.012, "source": "chronyc" },
+      "updates": { "pending_count": 14, "security_pending_count": 3, "source": "apt", "metadata_age_days": 1 },
       "security": { "selinux_status": "not-installed", "apparmor_status": "enabled", "failed_login_count": 0, "last_failed_login": "No failed login attempts found", "firewall": {"active": true, "detection_supported": true, "source": "ufw", "detail": "Status: active"}, "ssh_hardening": {"detection_supported": true, "source": "sshd-T", "permit_root_login": "no", "password_authentication": "no", "permit_empty_passwords": "no"}, "kernel_taint": {"value": 0, "supported": true, "reasons": []}, "reboot_blocking_processes": {"supported": true, "source": "lsof", "processes": []} },
       "boot_space": { "mount": "/boot", "free_pct": 65.3, "status": "Healthy", "rescue_image_available": true, "rescue_image_paths": ["..."] },
       "memory": { "status": "OK", "used_pct": 42.5, "used_mb": 3480.0, "total_mb": 8192.0 },
@@ -223,6 +224,26 @@ named. Those runs already exited non-zero. See
 ([#83](https://github.com/sameeralam3127/linux-vitals/issues/83)), what the
 host's time source reports. Nothing was removed or renamed, and no field
 changed type.
+
+`2.6` is additive over `2.5`: each host gains `updates`
+([#82](https://github.com/sameeralam3127/linux-vitals/issues/82)), its pending
+package updates. Nothing was removed or renamed, and no field changed type.
+
+`updates` comes from the host result's `updates_pending_count`,
+`security_updates_pending_count`, `updates_source` and
+`updates_metadata_age_days`:
+
+- `pending_count` and `security_pending_count`: pending updates, and the
+  security subset. On SUSE the security count is security patches, which is
+  how zypper reports security fixes. Both are `null`, never `0`, when nothing
+  could be counted: no cached metadata, metadata older than
+  `linux_vitals_package_metadata_max_age_days`, a failed query, or no
+  supported package manager. The `security_updates_pending` finding then
+  carries `status: unknown` and the reason.
+- `source`: the package manager that answered (`apt`, `dnf5`, `dnf`, `yum`,
+  `zypper`), or `unavailable` when there is none.
+- `metadata_age_days`: the age in whole days of the newest cached metadata.
+  The scan never refreshes it. `null` when nothing is cached.
 
 `time_sync` comes from the host result's `time_sync_synchronised`,
 `time_offset_ms` and `time_sync_source`:
@@ -650,6 +671,8 @@ at its highest level, so the numbers partition the fleet) and
 | `time_sync_inactive` | warning | The resolved time-sync service is not running |
 | `time_unsynchronised` | warning | The time-sync daemon is running, but its source reports no selected source: `chronyc` says `Leap status: Not synchronised`, `ntpq` has no peer tallied `*`, or `timedatectl` says `NTPSynchronized=no`. `unknown`, with a `reason` naming the tool and the failure (e.g. `chronyc exited 1: 506 Cannot talk to daemon`), when no tool is installed, the query fails, or its output cannot be parsed. Not raised while the daemon is missing or stopped: `time_sync_absent` or `time_sync_inactive` covers that ([#83](https://github.com/sameeralam3127/linux-vitals/issues/83)) |
 | `time_offset_high` | warning or critical | The absolute clock offset reported by `chronyc` or `ntpq` is at or above `linux_vitals_time_offset_warning_ms` (default 100 ms, warning) or `linux_vitals_time_offset_critical_ms` (default 1000 ms, critical). Never raised from `timedatectl`, which reports no offset |
+| `security_updates_pending` | warning | More security updates are pending than `linux_vitals_security_updates_threshold` (default `0`, so any), counted from the local package cache: `apt-get -s dist-upgrade` upgrades from a `-security` pocket, `dnf`/`dnf5`/`yum` security advisories, or `zypper` needed security patches (on SUSE the count is patches). `unknown`, with a `reason`, when nothing trustworthy could be counted: no cached metadata, metadata older than `linux_vitals_package_metadata_max_age_days` (default 7), a query that failed, or no supported package manager. The scan never refreshes metadata ([#82](https://github.com/sameeralam3127/linux-vitals/issues/82)) |
+| `updates_pending` | info | **Opt-in** (`linux_vitals_updates_pending_enabled`): more package updates of any kind are pending than `linux_vitals_updates_pending_threshold` (default `0`). Off by default, because almost every host has some and the default `linux_vitals_fail_on_severity` would fail it. Never `unknown`: `security_updates_pending` already reports a count that could not be made |
 | `reboot_required` | warning | Per-distro reboot detection fired -- see [kernel-reboot-detection.md](kernel-reboot-detection.md) |
 | `kernel_not_latest` | warning | The running kernel is not the latest installed one. `unknown` when the latest-kernel probe produced no answer (`/lib/modules` unreadable or empty); then no reboot is inferred from the comparison either (#150) |
 | `bootloader_mismatch` | warning | The default boot entry does not select the latest installed kernel. `unknown` when the boot environment is present but unreadable (e.g. no privileges to read it), with the tools' stderr as the reason; nothing on a host with no boot configuration at all (#150) |
