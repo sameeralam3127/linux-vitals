@@ -1423,6 +1423,10 @@ in inventory. That is deliberate: it means you choose the blast radius, and
 <td><code>sshd -T</code> (#36)</td>
 <td>Needs root to read host key material; reported <code>unknown</code>/unsupported, not guessed at (see <a href="https://github.com/sameeralam3127/linux-vitals/issues/36">#36</a>)</td>
 </tr>
+<tr>
+<td><code>apt-get -s</code>, <code>dnf -C</code>, <code>dnf5 --cacheonly</code>, <code>yum -C</code>, <code>zypper --no-refresh</code> (#82)</td>
+<td>Not needed: <code>apt-get -s</code> with <code>Debug::NoLocking</code> takes no lock, and the cache-only <code>dnf</code>/<code>yum</code> calls read the system cache read-only. None refreshes metadata or changes a package</td>
+</tr>
 </tbody>
 </table>
 <p><strong>Recommendation:</strong> grant <code>become</code> narrowly. The scan needs to <em>read</em>

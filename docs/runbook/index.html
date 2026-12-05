@@ -657,6 +657,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#security_updates_pending----security-updates-are-pending" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        security_updates_pending -- security updates are pending
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#updates_pending----package-updates-are-pending-opt-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        updates_pending -- package updates are pending (opt-in)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#time_offset_high----the-clock-is-offset-from-its-reference" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1709,6 +1731,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#security_updates_pending----security-updates-are-pending" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        security_updates_pending -- security updates are pending
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#updates_pending----package-updates-are-pending-opt-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        updates_pending -- package updates are pending (opt-in)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#time_offset_high----the-clock-is-offset-from-its-reference" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2381,6 +2425,55 @@ and UDP 123 must be open outbound. Fix the reachability or the configuration,
 not the daemon: restarting a daemon that cannot reach a server does not
 synchronise it. For <code>unknown</code>, install the missing client or find why the
 daemon is not answering on its socket (<code>journalctl -u chronyd</code>).</p>
+<h3 id="security_updates_pending----security-updates-are-pending"><code>security_updates_pending</code> -- security updates are pending<a class="headerlink" href="#security_updates_pending----security-updates-are-pending" title="Permanent link">&para;</a></h3>
+<p><strong>Means:</strong> the local package cache lists more pending security updates than
+<code>linux_vitals_security_updates_threshold</code> (default <code>0</code>, so any). The message
+gives the count and the package manager. On SUSE the count is security
+patches, which is how zypper reports security fixes. Before a maintenance
+window this is the list the window should apply; after one, it is what the
+window missed. The baseline/postcheck comparison shows the finding as
+resolved once they are installed.</p>
+<p>The scan never refreshes package metadata (no <code>apt-get update</code>, <code>dnf
+makecache</code> or <code>zypper refresh</code>): it reads what the host already has cached.
+So the count is as fresh as the cache, and when there is no cache, the cache
+is older than <code>linux_vitals_package_metadata_max_age_days</code> (default 7), or a
+query fails, the finding is <code>unknown</code> with the reason instead, and both
+counts are <code>null</code>, never <code>0</code>. Typical reasons: <code>the apt lists are empty</code> (a
+container image, or lists cleaned to save space), <code>the dnf cache is 30 days
+old, older than linux_vitals_package_metadata_max_age_days (7)</code> (nothing on
+the host refreshes it, for example with <code>dnf-makecache.timer</code> disabled), or
+<code>zypper list-updates exited 106: ...</code> (a repository could not be read).</p>
+<p><strong>Confirm:</strong>
+<div class="highlight"><pre><span></span><code>apt<span class="w"> </span>list<span class="w"> </span>--upgradable<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>--<span class="w"> </span>-security<span class="w">   </span><span class="c1"># Debian/Ubuntu</span>
+dnf<span class="w"> </span>-C<span class="w"> </span>updateinfo<span class="w"> </span>list<span class="w"> </span>--security<span class="w">                      </span><span class="c1"># RHEL, Rocky, Amazon Linux</span>
+dnf5<span class="w"> </span>--cacheonly<span class="w"> </span>advisory<span class="w"> </span>list<span class="w"> </span>--security<span class="w">              </span><span class="c1"># Fedora</span>
+zypper<span class="w"> </span>--no-refresh<span class="w"> </span>list-patches<span class="w"> </span>--category<span class="w"> </span>security<span class="w">   </span><span class="c1"># SUSE</span>
+ls<span class="w"> </span>-l<span class="w"> </span>--time-style<span class="o">=</span>+%F<span class="w"> </span>/var/lib/apt/lists<span class="w"> </span>/var/cache/dnf<span class="w"> </span>/var/cache/libdnf5<span class="w"> </span>/var/cache/zypp/raw<span class="w"> </span><span class="m">2</span>&gt;/dev/null
+</code></pre></div></p>
+<p><strong>Do:</strong> apply the updates in the window (<code>apt-get upgrade</code>, <code>dnf upgrade
+--security</code>, <code>zypper patch --category security</code>), then reboot if
+<code>reboot_required</code> follows. For <code>unknown</code>, refresh the metadata the way the
+host normally does (<code>apt-get update</code>, <code>dnf makecache</code>, <code>zypper refresh</code>, or
+the distro's timer), or raise <code>linux_vitals_package_metadata_max_age_days</code> if
+the cache is refreshed on a slower schedule on purpose. A higher
+<code>linux_vitals_security_updates_threshold</code> tolerates a backlog, but a pending
+security update is usually the thing worth fixing.</p>
+<h3 id="updates_pending----package-updates-are-pending-opt-in"><code>updates_pending</code> -- package updates are pending (opt-in)<a class="headerlink" href="#updates_pending----package-updates-are-pending-opt-in" title="Permanent link">&para;</a></h3>
+<p><strong>Means:</strong> only raised with <code>linux_vitals_updates_pending_enabled: true</code>.
+More package updates of any kind are pending than
+<code>linux_vitals_updates_pending_threshold</code> (default <code>0</code>). Severity <code>info</code>. It
+is off by default because almost every host has some non-security update
+pending, and under the default <code>linux_vitals_fail_on_severity</code> (<code>info</code>) a
+default-on finding would fail most of a fleet.</p>
+<p>It raises no <code>unknown</code> of its own. When the counts could not be made,
+<code>security_updates_pending</code> already says so, with the reason.</p>
+<p><strong>Confirm:</strong>
+<div class="highlight"><pre><span></span><code>apt-get<span class="w"> </span>-s<span class="w"> </span>dist-upgrade<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s1">'^Inst '</span><span class="w">   </span><span class="c1"># Debian/Ubuntu</span>
+dnf<span class="w"> </span>-C<span class="w"> </span>check-update<span class="w">                           </span><span class="c1"># RHEL family (exit 100 = updates)</span>
+zypper<span class="w"> </span>--no-refresh<span class="w"> </span>list-updates<span class="w">              </span><span class="c1"># SUSE</span>
+</code></pre></div></p>
+<p><strong>Do:</strong> apply them in a window, or raise the threshold to the backlog you
+accept.</p>
 <h3 id="time_offset_high----the-clock-is-offset-from-its-reference"><code>time_offset_high</code> -- the clock is offset from its reference<a class="headerlink" href="#time_offset_high----the-clock-is-offset-from-its-reference" title="Permanent link">&para;</a></h3>
 <p>Raised as <code>warning</code> or <code>critical</code> by threshold.</p>
 <p><strong>Means:</strong> the daemon is synchronised, but <code>chronyc</code> or <code>ntpq</code> reports the

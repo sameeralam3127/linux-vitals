@@ -1264,7 +1264,7 @@ emits this document today. It is the contract the collection/evaluation
 refactor (<a href="https://github.com/sameeralam3127/linux-vitals/issues/98">#98</a>)
 builds against, written before the tasks that produce it, and it is what
 <code>tests/fixtures/state/</code> encodes. The shipped report keeps its own
-<code>schema_version</code> (<code>2.5</code>) — the two version independently, which is the point
+<code>schema_version</code> (<code>2.6</code>) — the two version independently, which is the point
 of separating them.</p>
 </blockquote>
 <p>One JSON document per host, produced by the <strong>collect</strong> layer. It records
@@ -1587,6 +1587,11 @@ reads arbitrary units.</p>
 <td><code>time_sync</code></td>
 <td><code>stdout</code>: a <code>source=</code> line (<code>chronyc</code>, <code>ntpq</code>, <code>timedatectl</code> or <code>none</code>), an <code>exit=</code> line (that tool's exit code), then the tool's own output, stdout and stderr together</td>
 <td><code>time_unsynchronised</code>, <code>time_offset_high</code></td>
+</tr>
+<tr>
+<td><code>package_updates</code></td>
+<td><code>stdout</code>: <code>key=value</code> lines <code>source</code> (<code>apt</code>, <code>dnf5</code>, <code>dnf</code>, <code>yum</code>, <code>zypper</code> or <code>none</code>), <code>metadata_age_days</code> (empty when nothing is cached), <code>updates_exit</code>, <code>updates</code>, <code>security_exit</code>, <code>security</code>, and <code>detail</code> (a failing query's first output line)</td>
+<td><code>security_updates_pending</code>, <code>updates_pending</code></td>
 </tr>
 </tbody>
 </table>

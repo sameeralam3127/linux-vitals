@@ -1379,6 +1379,26 @@ a play's <code>hosts:</code> is resolved before inventory and group vars are loa
 <td>Absolute clock offset, in milliseconds, at or above which <code>time_offset_high</code> is raised as <code>critical</code>. At a second, log ordering across hosts and clustered stores break; Kerberos's default tolerance is 5 minutes, so this fires well before authentication fails.</td>
 </tr>
 <tr>
+<td><code>linux_vitals_security_updates_threshold</code></td>
+<td><code>0</code></td>
+<td><code>security_updates_pending</code> is raised when more security updates than this are pending, so <code>0</code> means any. On SUSE the count is security patches. <a href="https://github.com/sameeralam3127/linux-vitals/issues/82">#82</a></td>
+</tr>
+<tr>
+<td><code>linux_vitals_updates_pending_enabled</code></td>
+<td><code>false</code></td>
+<td>Raise <code>updates_pending</code> (<code>info</code>) for pending updates of any kind. Off by default: almost every host has some, and under the default <code>linux_vitals_fail_on_severity</code> a default-on finding would fail most of a fleet.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_updates_pending_threshold</code></td>
+<td><code>0</code></td>
+<td>With <code>linux_vitals_updates_pending_enabled</code>, <code>updates_pending</code> is raised when more updates than this are pending.</td>
+</tr>
+<tr>
+<td><code>linux_vitals_package_metadata_max_age_days</code></td>
+<td><code>7</code></td>
+<td>The scan never refreshes package metadata. When the newest cached metadata is older than this many days, or there is none, the counts are not trusted and <code>security_updates_pending</code> is raised as <code>unknown</code> with the age as its reason.</td>
+</tr>
+<tr>
 <td><code>linux_vitals_required_services</code></td>
 <td><code>[]</code></td>
 <td>Extra must-run systemd units, checked by exact unit name exactly like <code>sssd</code>, <code>systemd-journald</code> and the resolved time-sync unit always are: a <code>required_service_inactive</code> finding when one is not running. Additive, not a replacement -- the built-in three are always checked regardless, which is why the empty default reproduces every earlier release's behaviour exactly (<a href="https://github.com/sameeralam3127/linux-vitals/issues/32">#32</a>). E.g. <code>[nginx.service, postgresql.service, docker.service]</code>.</td>
