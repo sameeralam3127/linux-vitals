@@ -51,6 +51,7 @@ build_ignore:
   - inventory
   - ansible.cfg
   - requirements-dev.txt
+  - requirements
   - requirements.yml
   - pytest.ini
   - tests

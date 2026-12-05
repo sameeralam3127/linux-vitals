@@ -35,6 +35,8 @@
 # Dependencies: swapping a package or collection source is code execution
 # at install time.
 (^|/)requirements[^/]*\.(txt|yml)$
+# The hashed lockfiles CI installs from (#74).
+^requirements/
 ^molecule/collections\.yml$
 ^\.gitmodules$
 
