@@ -1667,7 +1667,9 @@ throughout.</p>
   body.</li>
 </ul>
 <p><strong>What this does not cover.</strong> <code>.env</code> is plain text on the control node, at
-whatever mode you created it with -- <code>chmod 600</code> it. <code>.env</code> and <code>.envrc</code> are
+whatever mode you created it with -- <code>chmod 600</code> it. Any code you run in that
+directory can read it, and that includes a pull request's tests. Keep the
+inventory and <code>.env</code> outside any clone you test changes in. <code>.env</code> and <code>.envrc</code> are
 gitignored, but a <code>.env</code> you place beside an inventory in <em>another</em> repo is
 that repo's problem. If you need secrets at rest encrypted, use
 <code>ansible-vault</code> and set the variables directly rather than through <code>.env</code>; the
