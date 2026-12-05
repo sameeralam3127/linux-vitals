@@ -1,0 +1,146 @@
+---
+# Object storage, the upload half (#65). Included from main.yml after the
+# reports are rendered and before any notification is sent, only when
+# linux_vitals_storage_enabled is true. storage_fetch.yml is the other half.
+#
+# What goes up, under linux_vitals_storage_prefix:
+#
+#   snapshots/<maintenance id>/<phase>/<host>.json
+#                   each reached host's snapshot, in a baseline or postcheck
+#                   run, from the task for that host, so uploads run in
+#                   parallel across forks
+#   snapshots/<maintenance id>/<phase>/.shards/<shard>.json
+#                   this run's shard manifest. Written once and never
+#                   replaced, as snapshot.yml treats it on disk.
+#   reports/<report name>-<timestamp>.html|.json
+#                   the dashboard and the JSON report, when
+#                   linux_vitals_storage_upload_reports is true. Named as
+#                   render.yml names an archive, so each run adds a report and
+#                   none replaces another. The archived copy is uploaded when
+#                   there is one: the report at linux_vitals_output_path may
+#                   already be another run's (#26).
+#
+# Nothing is pruned in the bucket. linux_vitals_report_retention_count governs
+# the local archive only; retention in a bucket belongs to its lifecycle rules.
+#
+# A failed upload does not stop the run here. It is recorded, the run goes on
+# to notify and page, and storage_check.yml fails it afterwards, before the
+# gate:
+# a storage outage must not cost the fleet its Slack summary or a page, and a
+# notification outage must not cost the next run its baseline.
+
+# Cleared first, so an error recorded by an earlier play in the same run is
+# not reported again.
+- name: Clear the upload errors of any earlier play
+  ansible.builtin.set_fact:
+    linux_vitals_storage_host_upload_error: ""
+    linux_vitals_storage_run_upload_error: ""
+  tags:
+    - reporting
+
+- name: Upload this host's snapshot
+  when: linux_vitals_phase in ['baseline', 'postcheck']
+  tags:
+    - reporting
+  block:
+    - name: Upload this host's snapshot for the current phase
+      amazon.aws.s3_object:
+        mode: put
+        bucket: "{{ linux_vitals_storage_bucket | trim }}"
+        object: "{{ linux_vitals_storage_snapshot_root }}/{{ linux_vitals_phase }}/{{ inventory_hostname }}.json"
+        src: "{{ linux_vitals_snapshot_phase_dir }}/{{ inventory_hostname }}.json"
+        overwrite: always
+        encrypt: "{{ linux_vitals_storage_server_side_encryption | bool }}"
+        region: "{{ linux_vitals_storage_region | default(omit, true) }}"
+        endpoint_url: "{{ linux_vitals_storage_endpoint_url | default(omit, true) }}"
+        profile: "{{ linux_vitals_storage_profile | default(omit, true) }}"
+      delegate_to: localhost
+  rescue:
+    - name: Record that this host's snapshot was not stored
+      ansible.builtin.set_fact:
+        linux_vitals_storage_host_upload_error: >-
+          {{ (ansible_failed_result.msg | default('the upload failed', true) | string | trim)[:300] }}
+
+- name: Upload this run's shard manifest and reports
+  delegate_to: localhost
+  run_once: true
+  tags:
+    - reporting
+  block:
+    # overwrite: never keeps the first manifest recorded for a shard, the one
+    # storage_fetch.yml fetched and snapshot.yml checked this run against.
+    - name: Upload this run's shard manifest
+      amazon.aws.s3_object:
+        mode: put
+        bucket: "{{ linux_vitals_storage_bucket | trim }}"
+        object: >-
+          {{ linux_vitals_storage_snapshot_root }}/{{ linux_vitals_phase }}/.shards/{{ linux_vitals_snapshot_shard_manifest | basename }}
+        src: "{{ linux_vitals_snapshot_shard_manifest }}"
+        overwrite: never
+        encrypt: "{{ linux_vitals_storage_server_side_encryption | bool }}"
+        region: "{{ linux_vitals_storage_region | default(omit, true) }}"
+        endpoint_url: "{{ linux_vitals_storage_endpoint_url | default(omit, true) }}"
+        profile: "{{ linux_vitals_storage_profile | default(omit, true) }}"
+      when: linux_vitals_phase in ['baseline', 'postcheck']
+
+    - name: Upload this run's reports
+      amazon.aws.s3_object:
+        mode: put
+        bucket: "{{ linux_vitals_storage_bucket | trim }}"
+        object: "{{ linux_vitals_storage_key_root }}/reports/{{ item.name }}"
+        src: "{{ item.src }}"
+        overwrite: always
+        encrypt: "{{ linux_vitals_storage_server_side_encryption | bool }}"
+        region: "{{ linux_vitals_storage_region | default(omit, true) }}"
+        endpoint_url: "{{ linux_vitals_storage_endpoint_url | default(omit, true) }}"
+        profile: "{{ linux_vitals_storage_profile | default(omit, true) }}"
+      loop: >-
+        {%- set reports = [{
+              'src': linux_vitals_archive_html_path if linux_vitals_archive_html_reports | bool else linux_vitals_output_path,
+              'name': linux_vitals_archive_html_path | basename}] -%}
+        {%- if linux_vitals_json_output_path | default('', true) | trim | length > 0 -%}
+        {%- set _ = reports.append({
+              'src': linux_vitals_archive_json_path if linux_vitals_archive_json_reports | bool else linux_vitals_json_output_path,
+              'name': linux_vitals_archive_json_path | basename}) -%}
+        {%- endif -%}
+        {{ reports }}
+      loop_control:
+        label: "{{ item.name }}"
+      when: linux_vitals_storage_upload_reports | bool
+  rescue:
+    - name: Record that this run's manifest or reports were not stored
+      ansible.builtin.set_fact:
+        linux_vitals_storage_run_upload_error: >-
+          {{ (ansible_failed_result.msg | default('the upload failed', true) | string | trim)[:300] }}
+
+- name: Collect what object storage did not take
+  ansible.builtin.set_fact:
+    linux_vitals_storage_upload_failures: >-
+      {%- set failures = [] -%}
+      {%- if linux_vitals_storage_run_upload_error | default('') | length > 0 -%}
+      {%- set _ = failures.append('shard manifest or reports: ' ~ linux_vitals_storage_run_upload_error) -%}
+      {%- endif -%}
+      {%- for host in ansible_play_hosts | sort -%}
+      {%- if hostvars[host].linux_vitals_storage_host_upload_error | default('') | length > 0 -%}
+      {%- set _ = failures.append(host ~ ' snapshot: ' ~ hostvars[host].linux_vitals_storage_host_upload_error) -%}
+      {%- endif -%}
+      {%- endfor -%}
+      {{ failures }}
+  delegate_to: localhost
+  run_once: true
+  tags:
+    - reporting
+
+- name: Say where this run's files were stored
+  ansible.builtin.debug:
+    msg: >-
+      Stored this run's
+      {{ ((['snapshots'] if linux_vitals_phase in ['baseline', 'postcheck'] else [])
+          + (['reports'] if linux_vitals_storage_upload_reports | bool else []))
+         | join(' and ') | default('shard manifest', true) }}
+      under s3://{{ linux_vitals_storage_bucket | trim }}/{{ linux_vitals_storage_key_root }}/.
+  delegate_to: localhost
+  run_once: true
+  when: linux_vitals_storage_upload_failures | length == 0
+  tags:
+    - reporting

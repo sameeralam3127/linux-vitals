@@ -157,6 +157,20 @@ a play's `hosts:` is resolved before inventory and group vars are loaded.
 | `linux_vitals_opsgenie_api_key` | `""` | The Opsgenie API integration key. Falls back to `.env`'s `OPSGENIE_API_KEY` if blank. A credential. |
 | `linux_vitals_opsgenie_alerts_url` | `https://api.opsgenie.com/v2/alerts` | Create Alert endpoint. Change it for the EU instance or another region. |
 
+## `vitals_report` -- object storage
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `linux_vitals_storage_enabled` | `false` | Copy snapshots and reports to object storage, and fetch the snapshots a baseline or postcheck run needs from it, so the phases can run on different control nodes. Needs `amazon.aws` and `boto3` on the control node. [#65](https://github.com/sameeralam3127/linux-vitals/issues/65) |
+| `linux_vitals_storage_backend` | `s3` | The backend. `s3` is the only one, and covers S3-compatible stores through the endpoint below. |
+| `linux_vitals_storage_bucket` | `""` | The bucket. Required when storage is enabled; a blank one fails the run at the start. |
+| `linux_vitals_storage_prefix` | `linux-vitals` | Key prefix for every object. Leading and trailing `/` are ignored; `.`/`..` or empty segments are refused. |
+| `linux_vitals_storage_region` | `""` | The bucket's region. Blank leaves it to the AWS chain. |
+| `linux_vitals_storage_endpoint_url` | `""` | Endpoint of an S3-compatible store such as MinIO. Blank uses Amazon S3. |
+| `linux_vitals_storage_profile` | `""` | A profile from the AWS shared config. Blank leaves it to the AWS chain. There is no variable for a key: credentials come from the environment, a profile, or an instance or pod role. |
+| `linux_vitals_storage_server_side_encryption` | `true` | Ask for SSE-S3 (AES256) on upload. Turn it off for an S3-compatible store without key management, which refuses it. |
+| `linux_vitals_storage_upload_reports` | `true` | Upload the HTML dashboard and JSON report of every run under `<prefix>/reports/`. Snapshots are uploaded regardless in a baseline or postcheck run. |
+
 ## Facts computed at runtime (not overridable defaults)
 
 These are set by role tasks, not `defaults/main.yml`, but are useful to

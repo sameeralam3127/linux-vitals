@@ -11,3 +11,9 @@
 collections:
   - name: community.general
     version: ">=9.0.0,<13.0.0"
+  # Optional at runtime: only linux_vitals_storage_enabled needs it (#65), so
+  # it stays out of galaxy.yml's dependencies. Installed here so CI tests the
+  # S3 upload and fetch. 10.x is the newest major that supports ansible-core
+  # 2.16, the collection's floor.
+  - name: amazon.aws
+    version: ">=10.0.0,<11.0.0"

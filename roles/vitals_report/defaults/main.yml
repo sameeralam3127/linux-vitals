@@ -94,3 +94,33 @@ linux_vitals_opsgenie_enabled: false
 linux_vitals_opsgenie_api_key: ""
 # Override for the EU instance or another region.
 linux_vitals_opsgenie_alerts_url: "https://api.opsgenie.com/v2/alerts"
+
+# Object storage (#65): copy this run's snapshots and reports to an S3 bucket,
+# and fetch the snapshots a run needs back from it, so a baseline taken in one
+# pipeline run is there for a postcheck in another -- on an ephemeral CI
+# runner or an execution-environment pod that keeps nothing between runs.
+# Off by default. Needs the amazon.aws collection and boto3 on the control
+# node; neither is needed while this stays off. Credentials come from the
+# standard AWS chain (environment, shared profile, instance or pod role) and
+# are never set here. See docs/runbook.md#procedure-baseline-and-postcheck-in-separate-pipeline-runs.
+linux_vitals_storage_enabled: false
+# The only backend so far. Any S3-compatible store (MinIO, Ceph RGW, ...)
+# works through linux_vitals_storage_endpoint_url.
+linux_vitals_storage_backend: "s3"
+linux_vitals_storage_bucket: ""
+# Every key this collection writes starts with this prefix:
+#   <prefix>/snapshots/<maintenance id>/<phase>/<host>.json
+#   <prefix>/snapshots/<maintenance id>/<phase>/.shards/<shard>.json
+#   <prefix>/reports/<report name>-<timestamp>.html|.json
+linux_vitals_storage_prefix: "linux-vitals"
+# Blank leaves each to the AWS chain (AWS_REGION, AWS_PROFILE, the profile's
+# config).
+linux_vitals_storage_region: ""
+linux_vitals_storage_endpoint_url: ""
+linux_vitals_storage_profile: ""
+# Ask for SSE-S3 (AES256) encryption on upload. Turn it off for an
+# S3-compatible store that has no key management configured and refuses it.
+linux_vitals_storage_server_side_encryption: true
+# Upload the HTML dashboard and JSON report of every run. Snapshots are always
+# uploaded in a baseline or postcheck run while storage is on.
+linux_vitals_storage_upload_reports: true

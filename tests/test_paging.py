@@ -732,5 +732,8 @@ def test_the_role_only_pages_when_an_integration_is_switched_on() -> None:
         "linux_vitals_pagerduty_enabled | bool or linux_vitals_opsgenie_enabled | bool"
     )
     # Before the gate, which must stay last so it never hides a failed page.
-    assert names.index(paging["name"]) == len(names) - 2
+    # Only the object-storage failure check (#65) may sit between them: it too
+    # waits for the pages to go out before it fails the run.
+    assert names.index(paging["name"]) == len(names) - 3
+    assert tasks[-2]["ansible.builtin.include_tasks"]["file"] == "storage_check.yml"
     assert tasks[-1]["name"].startswith("Apply optional fleet health pipeline gate")

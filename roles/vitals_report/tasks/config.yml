@@ -169,3 +169,43 @@
   tags:
     - always
     - config
+
+# Object storage (#65) is checked here, before anything is scanned into a
+# snapshot or rendered, so a misconfigured bucket fails the run at once rather
+# than after the reports are written.
+- name: Check the object storage configuration
+  ansible.builtin.assert:
+    that:
+      - linux_vitals_storage_backend in ['s3']
+      - linux_vitals_storage_bucket | default('', true) | string | trim | length > 0
+      - linux_vitals_storage_key_prefix | length > 0
+      - ('/' ~ linux_vitals_storage_key_prefix ~ '/') is not search('/[.][.]?/')
+      - linux_vitals_storage_key_prefix is not search('//|[\\x00-\\x1f\\x7f]')
+    fail_msg: >-
+      linux_vitals_storage_enabled is true, but the object storage
+      configuration cannot be used. linux_vitals_storage_backend must be s3
+      (it is {{ linux_vitals_storage_backend | to_json }}),
+      linux_vitals_storage_bucket must name a bucket (it is
+      {{ linux_vitals_storage_bucket | default('', true) | to_json }}), and
+      linux_vitals_storage_prefix must be a non-empty key prefix with no '.'
+      or '..' segment, no empty segment and no control characters (it is
+      {{ linux_vitals_storage_prefix | to_json }}).
+    quiet: true
+  vars:
+    linux_vitals_storage_key_prefix: "{{ linux_vitals_storage_prefix | default('', true) | string | trim | trim('/') }}"
+  delegate_to: localhost
+  run_once: true
+  when: linux_vitals_storage_enabled | bool
+  tags:
+    - always
+    - config
+
+- name: Compute the object storage key root
+  ansible.builtin.set_fact:
+    linux_vitals_storage_key_root: "{{ linux_vitals_storage_prefix | string | trim | trim('/') }}"
+  delegate_to: localhost
+  run_once: true
+  when: linux_vitals_storage_enabled | bool
+  tags:
+    - always
+    - config

@@ -1,0 +1,19 @@
+---
+# Runs the whole vitals_report role with object storage switched on (#65),
+# against the S3 server tests/test_object_storage.py starts on 127.0.0.1.
+#
+# Each inventory host stands in for a scanned server: it is never connected
+# to, and gets the linux_vitals_result a scan would have left from the
+# inventory variable fixture_result. Every run of this play gets an inventory
+# directory of its own, which is the point: that directory is the control
+# node's local state, and a run in a fresh one is a run on a fresh pipeline
+# runner.
+- name: Report on the fleet, keeping snapshots and reports in object storage
+  hosts: storage_fleet
+  gather_facts: false
+  pre_tasks:
+    - name: Leave each host the result a scan would have left
+      ansible.builtin.set_fact:
+        linux_vitals_result: "{{ fixture_result }}"
+  roles:
+    - role: sameeralam3127.linux_vitals.vitals_report

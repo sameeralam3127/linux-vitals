@@ -37,6 +37,19 @@
   tags:
     - reporting
 
+# Right after the reports, before anything is sent, so a notification that
+# fails cannot cost the next run its baseline. A failed upload is recorded
+# here and fails the run below, once the notifications and pages are out.
+- name: Copy this run's snapshots and reports to object storage
+  ansible.builtin.include_tasks:
+    file: storage_upload.yml
+    apply:
+      tags:
+        - reporting
+  when: linux_vitals_storage_enabled | bool
+  tags:
+    - reporting
+
 - name: Send notifications
   ansible.builtin.include_tasks:
     file: notify.yml
@@ -60,6 +73,18 @@
   tags:
     - reporting
     - notifications
+
+# After the pages, for the reason storage_upload.yml gives: a storage outage
+# must not cost the fleet its notifications or pages.
+- name: Fail the run when object storage did not take this run's files
+  ansible.builtin.include_tasks:
+    file: storage_check.yml
+    apply:
+      tags:
+        - reporting
+  when: linux_vitals_storage_enabled | bool
+  tags:
+    - reporting
 
 # Keep this last: the gate must never suppress reports, archives, or notifications.
 - name: Apply optional fleet health pipeline gate
