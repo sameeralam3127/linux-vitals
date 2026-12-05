@@ -1526,12 +1526,7 @@ the order of the tasks. Every task also carries <code>discovery</code>, applied 
   pairs into one task breaks it.</li>
 </ul>
 <p>A new check belongs in its own file, imported from <code>discovery.yml</code> at the
-point its inputs exist. <code>tests/test_scan_task_size.py</code> fails if a task file
-in the role grows past 250 lines, and nothing is exempt any more.
-<code>bootloader.yml</code> was the last exception, pinned while its single task
-embedded a ~350-line shell script, until that script moved to
-<code>files/bootloader_probe.sh</code>
-(<a href="https://github.com/sameeralam3127/linux-vitals/issues/150">#150</a>).</p>
+point its inputs exist. Keep each task file under about 250 lines.</p>
 <p>A probe whose script outgrows its task file belongs in <code>files/</code>, read with
 <code>lookup('ansible.builtin.file', ...)</code> and still handed to <code>sh -c</code> as text.
 Not <code>ansible.builtin.script</code>: that transfers and executes a file on the

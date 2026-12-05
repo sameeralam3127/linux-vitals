@@ -1322,9 +1322,9 @@ also be started by hand from the Actions tab, or with
 an extra 4 minutes. In 100 CI runs its failures were container artefacts,
 one stale assertion in <code>verify.yml</code> and one HTTP 504. None of them was the only
 sign of a bug in the pull request. pytest and the 2.16 leg are what caught bugs
-before merge, so they stay blocking. <code>tests/test_molecule_scenarios.py</code> still
-checks every scenario's configuration on each pull request, and ansible-lint
-still lints <code>molecule/</code>.</p>
+before merge, so they stay blocking. ansible-lint still lints <code>molecule/</code> on each pull
+request, and <code>tests/test_release_contract.py</code> makes sure a release waits for
+the Molecule matrix.</p>
 <p><strong>Pull requests from forks</strong> run <code>ci.yml</code> under the <code>pull_request</code> event, with a
 read-only token and no secrets. A first-time contributor's run waits for a
 maintainer to approve it. Molecule, by label or by hand, runs the same way.
@@ -1451,9 +1451,7 @@ as described under <em>Tags</em> in <a href="../architecture/">architecture.md</
 <p><strong>Finding a task.</strong> Tests that read a task's production text look it up by
 name with <code>tests/scan_tasks.py</code> (<code>scan_task()</code>, <code>discovery_tasks()</code>) rather
 than by file, so moving a task between the role's task files does not break
-them. <code>tests/test_scan_task_size.py</code> keeps each of those files at 250 lines
-or fewer, except <code>bootloader.yml</code>, a single task, which is pinned at its
-current length and may only shrink.</p>
+them.</p>
 <h2 id="notification-delivery-tests">Notification delivery tests<a class="headerlink" href="#notification-delivery-tests" title="Permanent link">&para;</a></h2>
 <p><code>tests/test_notification_delivery.py</code> runs the real <code>vitals_report</code>
 <code>config.yml</code> and <code>notify.yml</code> and checks what actually arrives
