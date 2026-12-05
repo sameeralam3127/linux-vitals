@@ -72,6 +72,12 @@ writes a report on the control node. Reports worth a private disclosure:
   on purpose and are shipped in neither the published collection nor any
   production path.
 
+Static analysis follows this scope.
+[`sonar-project.properties`](../sonar-project.properties) leaves `molecule/`
+and `demo/` out of analysis, and records each finding that was reviewed and
+accepted, such as the TLS probe's disabled certificate verification, with the
+reason beside it. Keep the two files in step.
+
 ## Threat model
 
 [docs/threat-model.md](../docs/threat-model.md) is the design-level companion to

@@ -380,6 +380,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Security
 
+- **Static analysis findings that were reviewed and accepted are recorded,
+  each with its reason** ([#72](https://github.com/sameeralam3127/linux-vitals/issues/72)).
+  A SonarQube scan raised about 40 findings, most of them deliberate design
+  decisions the scanner cannot see the reason for, so every scan raised them
+  again and buried any real finding. The new `sonar-project.properties` keeps
+  `molecule/` and `demo/` out of analysis, as `SECURITY.md` keeps them out of
+  scope. It also records the decisions: the TLS probe's disabled certificate
+  and hostname verification (the feature: it reports what an endpoint serves),
+  the `EMAIL_SMTP_PASSWORD` regex (a key name, not a secret), the redaction
+  tests' sentinel secrets, and file modes in test fixtures. `SECURITY.md`
+  links to it, and a test keeps every recorded decision pointing at a file
+  that exists. The report and snapshot file modes stay analysed.
+
 - **A host's `inventory_hostname` is validated before it becomes a snapshot
   filename** ([#176](https://github.com/sameeralam3127/linux-vitals/issues/176)).
   `snapshot.yml` already refused a `linux_vitals_maintenance_id` or
