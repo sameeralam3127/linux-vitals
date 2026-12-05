@@ -1264,7 +1264,7 @@ emits this document today. It is the contract the collection/evaluation
 refactor (<a href="https://github.com/sameeralam3127/linux-vitals/issues/98">#98</a>)
 builds against, written before the tasks that produce it, and it is what
 <code>tests/fixtures/state/</code> encodes. The shipped report keeps its own
-<code>schema_version</code> (<code>2.4</code>) — the two version independently, which is the point
+<code>schema_version</code> (<code>2.5</code>) — the two version independently, which is the point
 of separating them.</p>
 </blockquote>
 <p>One JSON document per host, produced by the <strong>collect</strong> layer. It records
@@ -1583,6 +1583,11 @@ reads arbitrary units.</p>
 <td><code>supported</code>, <code>source</code>, <code>detail</code>, <code>processes[]</code> (<code>pid:name</code>)</td>
 <td><code>reboot_blocking_deleted_libs</code></td>
 </tr>
+<tr>
+<td><code>time_sync</code></td>
+<td><code>stdout</code>: a <code>source=</code> line (<code>chronyc</code>, <code>ntpq</code>, <code>timedatectl</code> or <code>none</code>), an <code>exit=</code> line (that tool's exit code), then the tool's own output, stdout and stderr together</td>
+<td><code>time_unsynchronised</code>, <code>time_offset_high</code></td>
+</tr>
 </tbody>
 </table>
 <p>Two deliberate choices:</p>
@@ -1602,6 +1607,13 @@ A value the probe could not read is <code>null</code>, never <code>0</code>: <co
 with the kernel's answer in <code>psi_reason</code> on a kernel without PSI, and the two
 swap rates are <code>null</code> when <code>swap_sample_seconds</code> is <code>0</code>. Adding the probe
 added fields, so <code>state_schema</code> stays <code>1</code> (see <a href="#versioning">Versioning</a>).</p>
+<p><code>time_sync</code> (<a href="https://github.com/sameeralam3127/linux-vitals/issues/83">#83</a>)
+is the exception to "parsed, not raw text": after its two header lines it
+holds the raw output of <code>chronyc -n tracking</code>, <code>ntpq -pn</code> or <code>timedatectl show
+-p NTPSynchronized</code>. Reading that output means per-tool rules -- the unit,
+the sign convention, which row is the selected peer -- so it is evaluator
+logic, and a fixture that holds the tool's real output is what tests it.
+Adding the probe added a field, so <code>state_schema</code> stays <code>1</code>.</p>
 <p><code>reboot_required.packages</code> is a list here; the probe prints it
 comma-separated and <code>reboot_facts.yml:41</code> splits it. Same reasoning as above.</p>
 <p><code>firewall.supported</code> is <code>true</code> even when no firewall tool answered at all --

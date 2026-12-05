@@ -646,6 +646,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#time_unsynchronised----the-time-sync-daemon-is-running-but-not-synchronised" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        time_unsynchronised -- the time-sync daemon is running but not synchronised
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#time_offset_high----the-clock-is-offset-from-its-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        time_offset_high -- the clock is offset from its reference
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#required_service_inactive----an-operator-declared-required-service-is-not-active" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1676,6 +1698,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#time_unsynchronised----the-time-sync-daemon-is-running-but-not-synchronised" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        time_unsynchronised -- the time-sync daemon is running but not synchronised
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#time_offset_high----the-clock-is-offset-from-its-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        time_offset_high -- the clock is offset from its reference
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#required_service_inactive----an-operator-declared-required-service-is-not-active" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2313,6 +2357,48 @@ timedatectl<span class="w"> </span>status
 <p><strong>Do:</strong> for <code>sssd</code>, expect authentication to be failing for directory users
 already. For time sync, check drift before restarting -- a host that is hours
 out may need <code>chronyc makestep</code> rather than a restart.</p>
+<h3 id="time_unsynchronised----the-time-sync-daemon-is-running-but-not-synchronised"><code>time_unsynchronised</code> -- the time-sync daemon is running but not synchronised<a class="headerlink" href="#time_unsynchronised----the-time-sync-daemon-is-running-but-not-synchronised" title="Permanent link">&para;</a></h3>
+<p><strong>Means:</strong> the daemon is up, so <code>time_sync_inactive</code> did not fire, but it
+reports no selected source: <code>chronyc</code> says <code>Leap status: Not synchronised</code>,
+<code>ntpq</code> has no peer tallied <code>*</code>, or <code>timedatectl</code> says <code>NTPSynchronized=no</code>.
+The clock is free-running and drifts from here on. The usual causes are
+servers that cannot be reached (a firewall or NTP configuration change during
+maintenance, a DNS change) or a clock stepped too far for the daemon to
+accept.</p>
+<p>As <code>unknown</code>, no tool could answer, and the <code>reason</code> names the tool and the
+failure: <code>chronyc exited 1: 506 Cannot talk to daemon</code> means chronyd is not
+listening on its command socket even though the unit is up;
+<code>no time synchronisation query tool is installed</code> means the daemon's own
+client (<code>chronyc</code>, <code>ntpq</code>) is missing and so is <code>timedatectl</code>.</p>
+<p><strong>Confirm:</strong>
+<div class="highlight"><pre><span></span><code>chronyc<span class="w"> </span>-n<span class="w"> </span>tracking<span class="p">;</span><span class="w"> </span>chronyc<span class="w"> </span>-n<span class="w"> </span>sources<span class="w"> </span>-v<span class="w">     </span><span class="c1"># chrony: Leap status, and the ^* source</span>
+ntpq<span class="w"> </span>-pn<span class="w">                                       </span><span class="c1"># ntpd: the * row is the selected peer</span>
+timedatectl<span class="w"> </span>show<span class="w"> </span>-p<span class="w"> </span>NTPSynchronized<span class="w">            </span><span class="c1"># systemd-timesyncd</span>
+timedatectl<span class="w"> </span>timesync-status
+</code></pre></div></p>
+<p><strong>Do:</strong> check that each server answers: <code>chronyc -n sources</code> shows its reach,
+and UDP 123 must be open outbound. Fix the reachability or the configuration,
+not the daemon: restarting a daemon that cannot reach a server does not
+synchronise it. For <code>unknown</code>, install the missing client or find why the
+daemon is not answering on its socket (<code>journalctl -u chronyd</code>).</p>
+<h3 id="time_offset_high----the-clock-is-offset-from-its-reference"><code>time_offset_high</code> -- the clock is offset from its reference<a class="headerlink" href="#time_offset_high----the-clock-is-offset-from-its-reference" title="Permanent link">&para;</a></h3>
+<p>Raised as <code>warning</code> or <code>critical</code> by threshold.</p>
+<p><strong>Means:</strong> the daemon is synchronised, but <code>chronyc</code> or <code>ntpq</code> reports the
+local clock at least <code>linux_vitals_time_offset_warning_ms</code> (default 100 ms)
+or <code>linux_vitals_time_offset_critical_ms</code> (default 1000 ms) away from its
+reference. The message says whether the host is ahead or behind. A healthy
+client sits within about 10 ms. Kerberos/SSSD rejects tickets beyond 5
+minutes, and log correlation and clustered databases break much sooner.
+<code>systemd-timesyncd</code> hosts never raise this: <code>timedatectl</code> reports no offset.</p>
+<p><strong>Confirm:</strong>
+<div class="highlight"><pre><span></span><code>chronyc<span class="w"> </span>-n<span class="w"> </span>tracking<span class="w">        </span><span class="c1"># System time: N seconds fast/slow of NTP time</span>
+ntpq<span class="w"> </span>-pn<span class="w">                   </span><span class="c1"># offset column of the * row, in ms</span>
+</code></pre></div></p>
+<p><strong>Do:</strong> a large offset that is shrinking is the daemon slewing after a step
+or a resume; re-check in a few minutes. One that holds or grows points at a
+bad source, a virtualisation clock problem, or a host suspended and resumed.
+<code>chronyc makestep</code> corrects it at once, but stepping a clock under running
+services can upset them, so do it in the maintenance window.</p>
 <h3 id="required_service_inactive----an-operator-declared-required-service-is-not-active"><code>required_service_inactive</code> -- an operator-declared required service is not active<a class="headerlink" href="#required_service_inactive----an-operator-declared-required-service-is-not-active" title="Permanent link">&para;</a></h3>
 <p><strong>Means:</strong> a unit named in <code>linux_vitals_required_services</code> -- a fleet's own
 must-run service, such as <code>nginx</code>, <code>postgresql</code>, or <code>docker</code> -- is not

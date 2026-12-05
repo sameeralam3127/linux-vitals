@@ -1369,6 +1369,16 @@ a play's <code>hosts:</code> is resolved before inventory and group vars are loa
 <td>Seconds between the two <code>/proc/vmstat</code> reads the swap rate is measured over. Every host waits this long once per scan. <code>0</code> skips the measurement and <code>swap_paging_high</code>; values above <code>60</code> are treated as <code>60</code>.</td>
 </tr>
 <tr>
+<td><code>linux_vitals_time_offset_warning_ms</code></td>
+<td><code>100</code></td>
+<td>Absolute clock offset from the time source, in milliseconds, at or above which <code>time_offset_high</code> is raised as <code>warning</code>. Read from <code>chronyc -n tracking</code> or <code>ntpq -pn</code> while the time-sync daemon runs and is synchronised. <code>timedatectl</code> reports no offset, so a <code>systemd-timesyncd</code> host is checked for synchronisation only. A healthy NTP client sits within about 10 ms, so the default is ten times that. <a href="https://github.com/sameeralam3127/linux-vitals/issues/83">#83</a></td>
+</tr>
+<tr>
+<td><code>linux_vitals_time_offset_critical_ms</code></td>
+<td><code>1000</code></td>
+<td>Absolute clock offset, in milliseconds, at or above which <code>time_offset_high</code> is raised as <code>critical</code>. At a second, log ordering across hosts and clustered stores break; Kerberos's default tolerance is 5 minutes, so this fires well before authentication fails.</td>
+</tr>
+<tr>
 <td><code>linux_vitals_required_services</code></td>
 <td><code>[]</code></td>
 <td>Extra must-run systemd units, checked by exact unit name exactly like <code>sssd</code>, <code>systemd-journald</code> and the resolved time-sync unit always are: a <code>required_service_inactive</code> finding when one is not running. Additive, not a replacement -- the built-in three are always checked regardless, which is why the empty default reproduces every earlier release's behaviour exactly (<a href="https://github.com/sameeralam3127/linux-vitals/issues/32">#32</a>). E.g. <code>[nginx.service, postgresql.service, docker.service]</code>.</td>
