@@ -1,0 +1,53 @@
+---
+# Pending-update findings (#82), from package_updates_facts.yml. In their own
+# file, like time_sync_findings.yml, to keep result.yml small.
+#
+#   security_updates_pending  the security count is above
+#                             linux_vitals_security_updates_threshold (0 by
+#                             default, so any pending security update);
+#                             `unknown`, with the reason, when nothing could
+#                             be counted -- no cache, stale cache, a failed
+#                             query, no package manager
+#   updates_pending           opt-in: only with
+#                             linux_vitals_updates_pending_enabled, when the
+#                             total is above
+#                             linux_vitals_updates_pending_threshold
+#
+# updates_pending is off by default because almost every host has some
+# non-security update pending, and under the default
+# linux_vitals_fail_on_severity (info) a default-on finding would fail most
+# of a fleet. It raises no `unknown` of its own: when nothing could be
+# counted, security_updates_pending already says so, and a second unknown
+# for the same cause would only repeat it.
+#
+# Every fact it reads is defaulted, for the reason pressure_findings.yml
+# gives: this file is imported ahead of the result, and must not move where a
+# partial `--tags` run stops.
+- name: Build the pending-update findings
+  ansible.builtin.set_fact:
+    linux_vitals_package_updates_findings: >-
+      {%- set findings = [] -%}
+      {%- set pkg = linux_vitals_package_updates | default({}) -%}
+      {%- if pkg.status | default('Unknown') == 'Unknown' -%}
+      {%- set _ = findings.append({
+        'id': 'security_updates_pending', 'message': 'Pending security updates could not be counted',
+        'status': 'unknown',
+        'reason': pkg.reason | default('', true) or 'the pending-updates probe did not run'}) -%}
+      {%- else -%}
+      {%- if pkg.security_count | int > linux_vitals_security_updates_threshold | int -%}
+      {%- set _ = findings.append({
+        'id': 'security_updates_pending',
+        'message': pkg.security_count ~ (' security patch(es)' if pkg.source == 'zypper' else ' security update(s)')
+                   ~ ' pending (' ~ pkg.source ~ ')'}) -%}
+      {%- endif -%}
+      {%- if linux_vitals_updates_pending_enabled | default(false) | bool
+             and pkg.updates_count | int > linux_vitals_updates_pending_threshold | int -%}
+      {%- set _ = findings.append({
+        'id': 'updates_pending',
+        'message': pkg.updates_count ~ ' package update(s) pending (' ~ pkg.source ~ ')'}) -%}
+      {%- endif -%}
+      {%- endif -%}
+      {{ findings }}
+  tags:
+    - result
+    - reporting

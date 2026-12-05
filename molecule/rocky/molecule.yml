@@ -47,6 +47,9 @@ provisioner:
         vitals_expected_reboot_sources:
           - "needs-restarting"
         vitals_expect_time_sync_active: true
+        # Pending updates (#82): the package manager that answers.
+        vitals_expected_updates_sources:
+          - dnf
         vitals_expected_time_sync_sources:
           - chronyc
         vitals_test_time_sync_service: chronyd.service

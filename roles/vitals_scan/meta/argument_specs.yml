@@ -151,6 +151,37 @@ argument_specs:
         description:
           - Absolute clock offset from the time source, in milliseconds, at or
             above which C(time_offset_high) is raised as C(critical).
+      linux_vitals_security_updates_threshold:
+        type: int
+        default: 0
+        description:
+          - C(security_updates_pending) is raised when more security updates
+            than this are pending. C(0) raises it for any.
+          - On SUSE the count is security patches, which is how zypper
+            reports security fixes.
+      linux_vitals_updates_pending_enabled:
+        type: bool
+        default: false
+        description:
+          - Raise C(updates_pending) (severity C(info)) for pending package
+            updates of any kind.
+          - Off by default, because almost every host has some, and under the
+            default C(linux_vitals_fail_on_severity) a default-on finding
+            would fail most of a fleet.
+      linux_vitals_updates_pending_threshold:
+        type: int
+        default: 0
+        description:
+          - With C(linux_vitals_updates_pending_enabled), C(updates_pending)
+            is raised when more updates than this are pending.
+      linux_vitals_package_metadata_max_age_days:
+        type: int
+        default: 7
+        description:
+          - The scan never refreshes package metadata. When the newest cached
+            metadata is older than this many days, or there is none, the
+            pending counts are not trusted and C(security_updates_pending)
+            is raised as C(unknown) with the age as its reason.
       linux_vitals_disk_warning_threshold:
         type: int
         default: 80
@@ -288,6 +319,8 @@ argument_specs:
           time_sync_inactive: warning
           time_unsynchronised: warning
           time_offset_high: warning
+          security_updates_pending: warning
+          updates_pending: info
           selinux_disabled: warning
           apparmor_disabled: warning
           cpu_load_high: warning

@@ -172,6 +172,7 @@
     "/boot/initramfs-0-rescue-8f2c1d4e5a6b7c8d9e0f1a2b3c4d5e6f.img"
   ],
   "running_kernel": "6.10.10-200.fc40.x86_64",
+  "security_updates_pending_count": 0,
   "selinux_status": "Enforcing",
   "services_healed": [],
   "severity": "warning",
@@ -191,6 +192,9 @@
   "time_sync_source": "chronyc",
   "time_sync_synchronised": true,
   "unknown_count": 1,
+  "updates_metadata_age_days": 1,
+  "updates_pending_count": 0,
+  "updates_source": "dnf",
   "uptime": "14d 0h 0m",
   "virtualization_type": "NA"
 }

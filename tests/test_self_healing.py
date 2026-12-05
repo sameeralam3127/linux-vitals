@@ -1337,7 +1337,7 @@ def test_dashboard_and_json_say_why_a_restart_was_not_fixed(tmp_path: Path) -> N
     assert html.count("Could not verify:") == 1
 
     # JSON carries every field through unchanged.
-    assert report["schema_version"] == "2.5"
+    assert report["schema_version"] == "2.6"
     assert report["hosts"][0]["self_healing"]["healing_results"] == result["healing_results"]
 
 

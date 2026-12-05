@@ -1,0 +1,161 @@
+---
+# Probe: pending package updates, and the security subset (#82).
+# package_updates_facts.yml parses what it prints.
+#
+# It asks the first package manager it finds, in this order:
+#
+#   apt-get  apt-get -s -o Debug::NoLocking=true dist-upgrade
+#            (a simulation: every `Inst` line is a pending update, and one
+#            whose origin names a -security pocket is a security update)
+#   dnf5     dnf5 --cacheonly -q check-upgrade
+#            dnf5 --cacheonly -q advisory list --security
+#   dnf      dnf -C -q check-update
+#            dnf -C -q updateinfo list --security
+#   yum      yum -C -q check-update
+#            yum -C -q updateinfo list security
+#   zypper   zypper --non-interactive --no-refresh list-updates
+#            zypper --non-interactive --no-refresh list-patches --category security
+#
+# Never refreshes package metadata: no apt-get update, dnf makecache or
+# zypper refresh, and every dnf, yum and zypper call is cache-only. A refresh
+# means outbound network calls and time, on every host, on every scan.
+# Because the answer is only as fresh as the cache, the probe also reports
+# the age in whole days of the newest cached metadata file. The facts task
+# treats missing or stale metadata as a check that could not run, never as
+# "up to date".
+#
+# On SUSE the security count is security patches, not packages: zypper
+# reports security fixes as patches.
+#
+# It prints key=value lines: source= (the tool, or none), metadata_age_days=
+# (empty when there is no cached metadata), updates_exit=, updates=,
+# security_exit=, security=, and detail=, the first line of a failing
+# query's output, so the reason reaches the report rather than being dropped.
+# stderr is merged into each query's output for the same reason.
+#
+# Every query is read-only and needs no privileges: apt-get -s with
+# Debug::NoLocking takes no lock, and dnf's and yum's -C lets a regular user
+# read the system cache.
+- name: Collect pending package updates
+  ansible.builtin.command:
+    argv:
+      - sh
+      - -c
+      - |
+          now="$(date +%s)"
+          age_days() {
+            newest=0
+            for f in "$@"; do
+              [ -e "$f" ] || continue
+              m="$(stat -c %Y -- "$f")" || continue
+              if [ "$m" -gt "$newest" ]; then newest="$m"; fi
+            done
+            if [ "$newest" -gt 0 ]; then echo $(( (now - newest) / 86400 )); fi
+          }
+          first_line() {
+            printf '%s\n' "$1" | sed -n '/[^[:space:]]/{p;q;}' | cut -c1-200
+          }
+          report() {
+            printf 'source=%s\nmetadata_age_days=%s\nupdates_exit=%s\nupdates=%s\nsecurity_exit=%s\nsecurity=%s\ndetail=%s\n' \
+              "$1" "$2" "$3" "$4" "$5" "$6" "$7"
+          }
+          # Counts the name.arch rows check-update/check-upgrade print, up to
+          # dnf4's "Obsoleting Packages" section.
+          count_rpm_updates() {
+            awk '/^Obsoleting/ {exit} NF >= 3 && $1 ~ /^[^[:space:]]+[.][A-Za-z0-9_]+$/ {n++} END {print n+0}'
+          }
+
+          if command -v apt-get >/dev/null; then
+            age="$(age_days /var/lib/apt/lists/*_Packages /var/lib/apt/lists/*_Packages.*)"
+            out="$(apt-get -s -o Debug::NoLocking=true dist-upgrade 2>&1)"
+            rc=$?
+            if [ "$rc" -eq 0 ]; then
+              updates="$(printf '%s\n' "$out" | grep -c '^Inst ')"
+              security="$(printf '%s\n' "$out" | awk '/^Inst / {s = $0; sub(/^[^(]*[(]/, "", s); if (s ~ /[Ss]ecurity/) n++} END {print n+0}')"
+              report apt "$age" 0 "$updates" 0 "$security" ""
+            else
+              report apt "$age" "$rc" "" "$rc" "" "apt-get -s dist-upgrade exited $rc: $(first_line "$out")"
+            fi
+            exit 0
+          fi
+
+          for tool in dnf5 dnf yum; do
+            command -v "$tool" >/dev/null && break
+            tool=""
+          done
+          if [ -n "$tool" ]; then
+            case "$tool" in
+              dnf5)
+                age="$(age_days /var/cache/libdnf5/*/repodata/repomd.xml)"
+                up_name="dnf5 check-upgrade"; sec_name="dnf5 advisory list"
+                up="$(dnf5 --cacheonly -q check-upgrade 2>&1)"; up_rc=$?
+                sec="$(dnf5 --cacheonly -q advisory list --security 2>&1)"; sec_rc=$?
+                security="$(printf '%s\n' "$sec" | awk '$2 == "security" && !seen[$4]++ {n++} END {print n+0}')"
+                ;;
+              *)
+                age="$(age_days /var/cache/dnf/*/repodata/repomd.xml /var/cache/yum/*/*/*/repomd.xml)"
+                up_name="$tool check-update"; sec_name="$tool updateinfo list"
+                up="$("$tool" -C -q check-update 2>&1)"; up_rc=$?
+                if [ "$tool" = yum ]; then
+                  sec="$(yum -C -q updateinfo list security 2>&1)"; sec_rc=$?
+                else
+                  sec="$(dnf -C -q updateinfo list --security 2>&1)"; sec_rc=$?
+                fi
+                security="$(printf '%s\n' "$sec" | awk '$2 ~ /[Ss]ec[.]$/ && !seen[$3]++ {n++} END {print n+0}')"
+                ;;
+            esac
+            # check-update exits 100 when updates are available, 0 when none.
+            if [ "$up_rc" -ne 0 ] && [ "$up_rc" -ne 100 ]; then
+              report "$tool" "$age" "$up_rc" "" "$sec_rc" "" "$up_name exited $up_rc: $(first_line "$up")"
+            elif [ "$sec_rc" -ne 0 ]; then
+              report "$tool" "$age" "$up_rc" "" "$sec_rc" "" "$sec_name exited $sec_rc: $(first_line "$sec")"
+            else
+              report "$tool" "$age" "$up_rc" "$(printf '%s\n' "$up" | count_rpm_updates)" 0 "$security" ""
+            fi
+            exit 0
+          fi
+
+          if command -v zypper >/dev/null; then
+            age="$(age_days /var/cache/zypp/raw/*/repodata/repomd.xml)"
+            up="$(zypper --non-interactive --no-refresh list-updates 2>&1)"; up_rc=$?
+            sec="$(zypper --non-interactive --no-refresh list-patches --category security 2>&1)"; sec_rc=$?
+            # 100-103 are zypper's informational codes (updates, security
+            # updates, reboot or restart needed). 106 means repositories were
+            # skipped, so the answer is incomplete: a failure here.
+            ok() { case "$1" in 0|100|101|102|103) return 0 ;; *) return 1 ;; esac; }
+            if ! ok "$up_rc"; then
+              report zypper "$age" "$up_rc" "" "$sec_rc" "" "zypper list-updates exited $up_rc: $(first_line "$up")"
+            elif ! ok "$sec_rc"; then
+              report zypper "$age" "$up_rc" "" "$sec_rc" "" "zypper list-patches exited $sec_rc: $(first_line "$sec")"
+            else
+              updates="$(printf '%s\n' "$up" | awk -F'|' '$1 ~ /^[[:space:]]*v[[:space:]]*$/ {n++} END {print n+0}')"
+              # A needed patch has a cell reading exactly "needed".
+              security="$(printf '%s\n' "$sec" | awk -F'|' '
+                {
+                  for (i = 1; i <= NF; i++) {
+                    f = $i
+                    gsub(/^[[:space:]]+|[[:space:]]+$/, "", f)
+                    if (f == "needed") { n++; break }
+                  }
+                }
+                END { print n+0 }')"
+              report zypper "$age" 0 "$updates" 0 "$security" ""
+            fi
+            exit 0
+          fi
+
+          report none "" "" "" "" "" "no supported package manager found (looked for apt-get, dnf5, dnf, yum, zypper)"
+  environment:
+    LC_ALL: C
+  register: linux_vitals_package_updates_cmd
+  changed_when: false
+  # A cache-only dnf or zypper query over many repositories can take a while;
+  # past this the task fails, and package_updates_facts.yml reports it as a
+  # check that could not run.
+  timeout: 180
+  # Not a failure of the play: package_updates_facts.yml reads rc, each
+  # query's exit code and the metadata age, and anything that stops a count
+  # raises security_updates_pending as `unknown` with the reason (#62).
+  failed_when: false
+  tags:
+    - discovery

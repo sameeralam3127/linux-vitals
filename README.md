@@ -117,6 +117,7 @@ before/after panel. Step by step: [Running a maintenance window](https://sameera
 | **Services** | Every failed enabled unit, `sssd`, `journald`, time sync state and clock offset, and the units you name |
 | **Logs** | Journal errors in a bounded window, kernel and bootloader install failures |
 | **Kernel and boot** | Running vs. latest kernel, bootloader default, reboot required, `/boot` space, rescue image |
+| **Patching** | Pending security updates (and, opt-in, all pending updates) from the local package cache, never refreshed |
 | **Security** | SELinux, AppArmor, failed logins, firewall, SSH hardening, kernel taint, deleted libraries in use |
 | **TLS** *(opt-in)* | Expiry, weak signatures, old TLS versions, served certificate not matching the one on disk |
 

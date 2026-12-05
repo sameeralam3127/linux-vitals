@@ -150,7 +150,7 @@
     - name: Assert discovery identified the platform correctly
       ansible.builtin.assert:
         that:
-          - report.schema_version == '2.5'
+          - report.schema_version == '2.6'
           - host_report.os.family == vitals_expected_os_family
           - host_report.os.package_manager == vitals_expected_package_manager
           - host_report.os.log_source == 'journald'
@@ -281,6 +281,30 @@
               | list | length == 1
             )
         fail_msg: "Time sync quality: {{ host_report.time_sync }} {{ host_report.findings }}"
+
+    - name: Assert pending updates reported the package manager that answered
+      # (#82) The source per distro family, from each scenario's
+      # vitals_expected_updates_sources. Whether a container image has
+      # pending updates, or any cached metadata at all, depends on the image
+      # and the day, so only the shape is asserted: counts are integers or
+      # null, never a count without metadata, and null counts always come
+      # with an unknown security_updates_pending and its reason.
+      ansible.builtin.assert:
+        that:
+          - host_report.updates.source in vitals_expected_updates_sources
+          - host_report.updates.pending_count is none or host_report.updates.pending_count is number
+          - host_report.updates.security_pending_count is none or host_report.updates.security_pending_count is number
+          - host_report.updates.security_pending_count is none or host_report.updates.metadata_age_days is number
+          - >-
+            host_report.updates.security_pending_count is not none
+            or (
+              host_report.findings
+              | selectattr('id', 'equalto', 'security_updates_pending')
+              | selectattr('status', 'equalto', 'unknown')
+              | rejectattr('reason', 'equalto', '')
+              | list | length == 1
+            )
+        fail_msg: "Pending updates: {{ host_report.updates }} {{ host_report.findings }}"
 
     # ------------------------------------------------------------------
     # Reboot detection (per-distro, see docs/kernel-reboot-detection.md)

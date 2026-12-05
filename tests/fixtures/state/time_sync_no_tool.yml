@@ -146,3 +146,14 @@ state:
         source=none
         exit=
         no time synchronisation query tool is installed (looked for timedatectl)
+    package_updates:
+      ran: true
+      rc: 0
+      stdout: |-
+        source=apt
+        metadata_age_days=1
+        updates_exit=0
+        updates=0
+        security_exit=0
+        security=0
+        detail=

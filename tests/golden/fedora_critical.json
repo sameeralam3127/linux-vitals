@@ -170,6 +170,7 @@
   "rescue_image_available": false,
   "rescue_image_paths": [],
   "running_kernel": "6.10.10-200.fc40.x86_64",
+  "security_updates_pending_count": 0,
   "selinux_status": "Disabled",
   "services_healed": [],
   "severity": "critical",
@@ -189,6 +190,9 @@
   "time_sync_source": "unavailable",
   "time_sync_synchronised": false,
   "unknown_count": 0,
+  "updates_metadata_age_days": 1,
+  "updates_pending_count": 0,
+  "updates_source": "dnf",
   "uptime": "0d 2h 0m",
   "virtualization_type": "kvm"
 }

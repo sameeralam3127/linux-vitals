@@ -143,6 +143,7 @@
   "rescue_image_available": false,
   "rescue_image_paths": [],
   "running_kernel": "6.8.0-45-generic",
+  "security_updates_pending_count": 0,
   "selinux_status": "not-installed",
   "services_healed": [],
   "severity": "warning",
@@ -162,6 +163,9 @@
   "time_sync_source": "timedatectl",
   "time_sync_synchronised": true,
   "unknown_count": 1,
+  "updates_metadata_age_days": 1,
+  "updates_pending_count": 0,
+  "updates_source": "apt",
   "uptime": "2d 3h 7m",
   "virtualization_type": "VMware"
 }

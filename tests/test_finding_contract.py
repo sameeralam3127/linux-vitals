@@ -145,7 +145,7 @@ def test_html_and_json_show_an_unknown_check_distinctly(tmp_path: Path) -> None:
     assert html.count("Could not check:") == 1
 
     # JSON: the counts, and the finding with its status and reason.
-    assert report["schema_version"] == "2.5"
+    assert report["schema_version"] == "2.6"
     assert report["summary"]["unknown_host_count"] == 1
     host = report["hosts"][0]
     assert host["unknown_count"] == 1
@@ -245,6 +245,11 @@ def test_html_and_json_show_finding_references(tmp_path: Path) -> None:
 #   does not parse, or the probe itself failing raises time_unsynchronised as
 #   `unknown` with a reason naming the tool and the failure, via
 #   time_sync_facts.yml; the clock is never read as synchronised.
+# - Pending updates (#82): no package manager, no cached metadata, metadata
+#   older than linux_vitals_package_metadata_max_age_days, a query exiting
+#   with an error or the probe itself failing raises security_updates_pending
+#   as `unknown` with the reason, via package_updates_facts.yml; a count is
+#   never reported as zero in that case.
 #
 # Adding a name here is a review decision, not a way to make this test pass:
 # the probe must tell "ran and found nothing" from "could not run", and raise
@@ -282,6 +287,10 @@ REVIEWED_PROBES_THAT_IGNORE_FAILURE = {
     # finding with the tool's exit code and output as the reason, in
     # time_sync_facts.yml and time_sync_findings.yml (#83).
     "Collect time synchronisation state",
+    # Anything that stops a trustworthy count becomes an unknown
+    # security_updates_pending finding with the reason, in
+    # package_updates_facts.yml and package_updates_findings.yml (#82).
+    "Collect pending package updates",
 }
 
 

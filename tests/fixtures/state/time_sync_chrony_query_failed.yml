@@ -145,3 +145,14 @@ state:
         source=chronyc
         exit=1
         506 Cannot talk to daemon
+    package_updates:
+      ran: true
+      rc: 0
+      stdout: |-
+        source=dnf
+        metadata_age_days=1
+        updates_exit=0
+        updates=0
+        security_exit=0
+        security=0
+        detail=

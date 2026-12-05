@@ -62,6 +62,9 @@
 - name: Probe time synchronisation state and offset
   ansible.builtin.import_tasks: time_sync.yml
 
+- name: Probe pending package updates
+  ansible.builtin.import_tasks: package_updates.yml
+
 # 3. Derived facts. Each reads facts set above it, never ones it sets itself.
 - name: Evaluate the journal probes
   ansible.builtin.import_tasks: journal_facts.yml
@@ -74,6 +77,9 @@
 
 - name: Evaluate the time synchronisation probe
   ansible.builtin.import_tasks: time_sync_facts.yml
+
+- name: Evaluate the pending-updates probe
+  ansible.builtin.import_tasks: package_updates_facts.yml
 
 - name: Evaluate firewall state
   ansible.builtin.import_tasks: firewall_facts.yml

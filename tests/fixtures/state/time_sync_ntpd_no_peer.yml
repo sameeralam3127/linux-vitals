@@ -148,3 +148,14 @@ state:
         ==============================================================================
          192.0.2.10      .INIT.          16 u    -   64    0    0.000    0.000   0.000
          192.0.2.11      .INIT.          16 u    -   64    0    0.000    0.000   0.000
+    package_updates:
+      ran: true
+      rc: 0
+      stdout: |-
+        source=dnf
+        metadata_age_days=1
+        updates_exit=0
+        updates=0
+        security_exit=0
+        security=0
+        detail=

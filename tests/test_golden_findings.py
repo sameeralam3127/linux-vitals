@@ -75,6 +75,7 @@ PROBE_FOR_REGISTER = {
     "linux_vitals_kernel_taint_cmd": "kernel_taint",
     "linux_vitals_deleted_libs_cmd": "deleted_libs",
     "linux_vitals_time_sync_cmd": "time_sync",
+    "linux_vitals_package_updates_cmd": "package_updates",
 }
 
 # The key=value blocks the shell probes print, in the order they print them.
@@ -561,3 +562,45 @@ def test_a_stopped_daemon_raises_only_its_liveness_finding(scan_output: dict) ->
         assert "time_unsynchronised" not in ids and "time_offset_high" not in ids, name
         assert _normalise(result["time_sync_synchronised"]) is False, name
         assert result["time_sync_source"] == "unavailable", name
+
+
+@pytest.mark.parametrize(
+    ("name", "expected", "counts"),
+    [
+        ("updates_security_pending_apt",
+         {"id": "security_updates_pending", "severity": "warning", "status": "fail"}, (14, 3)),
+        ("updates_stale_cache_dnf",
+         {"id": "security_updates_pending", "severity": "warning", "status": "unknown"}, (None, None)),
+        ("updates_no_cache_dnf5",
+         {"id": "security_updates_pending", "severity": "warning", "status": "unknown"}, (None, None)),
+        ("updates_opt_in_zypper",
+         {"id": "updates_pending", "severity": "info", "status": "fail"}, (5, 0)),
+    ],
+)
+def test_pending_updates_raise_one_finding_per_host(
+    scan_output: dict, name: str, expected: dict, counts: tuple
+) -> None:
+    # (#82) Each fixture is a healthy host but for its package updates, so the
+    # update finding is the only one. Stale or missing metadata is unknown
+    # with a reason, and its counts are null -- never the zero a stale cache
+    # would report.
+    result = scan_output[name]["result"]
+    [finding] = result["findings"]
+    assert {key: finding[key] for key in expected} == expected
+    assert (finding["status"] == "unknown") == bool(finding.get("reason"))
+    assert (result["updates_pending_count"], result["security_updates_pending_count"]) == counts
+
+
+def test_pending_update_fields_report_the_source_on_healthy_hosts(scan_output: dict) -> None:
+    # The "report your source" pattern: which package manager answered.
+    expected = {
+        "ubuntu_healthy": "apt",
+        "rocky_healthy": "dnf",
+        "fedora_healthy": "dnf",
+        "opensuse_healthy": "zypper",
+    }
+    for name, source in expected.items():
+        result = scan_output[name]["result"]
+        assert result["updates_source"] == source, name
+        assert result["security_updates_pending_count"] == 0, name
+        assert not [f for f in result["findings"] if "updates_pending" in f["id"]], name

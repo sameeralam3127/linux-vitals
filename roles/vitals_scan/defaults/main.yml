@@ -34,6 +34,17 @@ linux_vitals_swap_sample_seconds: 2
 # hosts and clustered stores break, far inside Kerberos's 5-minute tolerance.
 linux_vitals_time_offset_warning_ms: 100
 linux_vitals_time_offset_critical_ms: 1000
+# Pending package updates (#82). security_updates_pending fires when more
+# security updates than this are pending, so 0 means any. updates_pending
+# (every pending update) is opt-in: almost every host has some, and under the
+# default linux_vitals_fail_on_severity a default-on finding would fail most
+# of a fleet. The probe never refreshes metadata, so a cache older than
+# linux_vitals_package_metadata_max_age_days makes the count unknown rather
+# than trusted.
+linux_vitals_security_updates_threshold: 0
+linux_vitals_updates_pending_enabled: false
+linux_vitals_updates_pending_threshold: 0
+linux_vitals_package_metadata_max_age_days: 7
 # Filesystem capacity and inode checks, across every real mount (#30).
 linux_vitals_disk_warning_threshold: 80
 linux_vitals_disk_critical_threshold: 95
@@ -140,6 +151,9 @@ linux_vitals_finding_severities:
   # warning or critical by threshold; this entry is only the fallback.
   time_unsynchronised: warning
   time_offset_high: warning
+  # Pending package updates (#82). updates_pending is opt-in.
+  security_updates_pending: warning
+  updates_pending: info
   selinux_disabled: warning
   apparmor_disabled: warning
   # Saturation (#34). Each of these carries its own severity, warning or

@@ -153,3 +153,14 @@ state:
         Root dispersion : 0.000456789 seconds
         Update interval : 64.3 seconds
         Leap status     : Normal
+    package_updates:
+      ran: true
+      rc: 0
+      stdout: |-
+        source=zypper
+        metadata_age_days=1
+        updates_exit=0
+        updates=0
+        security_exit=0
+        security=0
+        detail=

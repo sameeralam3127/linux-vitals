@@ -413,6 +413,67 @@ not the daemon: restarting a daemon that cannot reach a server does not
 synchronise it. For `unknown`, install the missing client or find why the
 daemon is not answering on its socket (`journalctl -u chronyd`).
 
+### `security_updates_pending` -- security updates are pending
+
+**Means:** the local package cache lists more pending security updates than
+`linux_vitals_security_updates_threshold` (default `0`, so any). The message
+gives the count and the package manager. On SUSE the count is security
+patches, which is how zypper reports security fixes. Before a maintenance
+window this is the list the window should apply; after one, it is what the
+window missed. The baseline/postcheck comparison shows the finding as
+resolved once they are installed.
+
+The scan never refreshes package metadata (no `apt-get update`, `dnf
+makecache` or `zypper refresh`): it reads what the host already has cached.
+So the count is as fresh as the cache, and when there is no cache, the cache
+is older than `linux_vitals_package_metadata_max_age_days` (default 7), or a
+query fails, the finding is `unknown` with the reason instead, and both
+counts are `null`, never `0`. Typical reasons: `the apt lists are empty` (a
+container image, or lists cleaned to save space), `the dnf cache is 30 days
+old, older than linux_vitals_package_metadata_max_age_days (7)` (nothing on
+the host refreshes it, for example with `dnf-makecache.timer` disabled), or
+`zypper list-updates exited 106: ...` (a repository could not be read).
+
+**Confirm:**
+```bash
+apt list --upgradable 2>/dev/null | grep -- -security   # Debian/Ubuntu
+dnf -C updateinfo list --security                      # RHEL, Rocky, Amazon Linux
+dnf5 --cacheonly advisory list --security              # Fedora
+zypper --no-refresh list-patches --category security   # SUSE
+ls -l --time-style=+%F /var/lib/apt/lists /var/cache/dnf /var/cache/libdnf5 /var/cache/zypp/raw 2>/dev/null
+```
+
+**Do:** apply the updates in the window (`apt-get upgrade`, `dnf upgrade
+--security`, `zypper patch --category security`), then reboot if
+`reboot_required` follows. For `unknown`, refresh the metadata the way the
+host normally does (`apt-get update`, `dnf makecache`, `zypper refresh`, or
+the distro's timer), or raise `linux_vitals_package_metadata_max_age_days` if
+the cache is refreshed on a slower schedule on purpose. A higher
+`linux_vitals_security_updates_threshold` tolerates a backlog, but a pending
+security update is usually the thing worth fixing.
+
+### `updates_pending` -- package updates are pending (opt-in)
+
+**Means:** only raised with `linux_vitals_updates_pending_enabled: true`.
+More package updates of any kind are pending than
+`linux_vitals_updates_pending_threshold` (default `0`). Severity `info`. It
+is off by default because almost every host has some non-security update
+pending, and under the default `linux_vitals_fail_on_severity` (`info`) a
+default-on finding would fail most of a fleet.
+
+It raises no `unknown` of its own. When the counts could not be made,
+`security_updates_pending` already says so, with the reason.
+
+**Confirm:**
+```bash
+apt-get -s dist-upgrade | grep -c '^Inst '   # Debian/Ubuntu
+dnf -C check-update                           # RHEL family (exit 100 = updates)
+zypper --no-refresh list-updates              # SUSE
+```
+
+**Do:** apply them in a window, or raise the threshold to the backlog you
+accept.
+
 ### `time_offset_high` -- the clock is offset from its reference
 
 Raised as `warning` or `critical` by threshold.
