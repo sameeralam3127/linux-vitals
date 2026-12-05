@@ -1303,7 +1303,7 @@
 <td>A <code>v*</code> tag</td>
 <td><code>release.yml</code></td>
 <td>Every Molecule scenario, then the fast checks, against the tagged commit</td>
-<td>Publishing to Galaxy</td>
+<td>Publishing to Galaxy, then the GitHub Release</td>
 </tr>
 <tr>
 <td>Before each release, by the maintainer</td>
@@ -1324,7 +1324,8 @@ one stale assertion in <code>verify.yml</code> and one HTTP 504. None of them wa
 sign of a bug in the pull request. pytest and the 2.16 leg are what caught bugs
 before merge, so they stay blocking. ansible-lint still lints <code>molecule/</code> on each pull
 request, and <code>tests/test_release_contract.py</code> makes sure a release waits for
-the Molecule matrix.</p>
+the Molecule matrix, and that only the job creating the GitHub Release can
+write to the repository.</p>
 <p><strong>Pull requests from forks</strong> run <code>ci.yml</code> under the <code>pull_request</code> event, with a
 read-only token and no secrets. A first-time contributor's run waits for a
 maintainer to approve it. Molecule, by label or by hand, runs the same way.
