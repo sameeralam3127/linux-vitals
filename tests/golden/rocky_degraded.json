@@ -174,6 +174,9 @@
     "permit_root_login": "yes",
     "source": "sshd-T"
   },
+  "time_offset_ms": -0.012,
+  "time_sync_source": "chronyc",
+  "time_sync_synchronised": true,
   "unknown_count": 0,
   "uptime": "36d 0h 0m",
   "virtualization_type": "kvm"

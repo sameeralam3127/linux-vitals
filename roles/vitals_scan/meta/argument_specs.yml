@@ -135,6 +135,22 @@ argument_specs:
             measured over. Every host waits this long once per scan.
           - C(0) skips the measurement, and with it C(swap_paging_high); values
             above 60 are treated as 60.
+      linux_vitals_time_offset_warning_ms:
+        type: int
+        default: 100
+        description:
+          - Absolute clock offset from the time source, in milliseconds, at or
+            above which C(time_offset_high) is raised as a C(warning).
+          - Read from C(chronyc -n tracking) or C(ntpq -pn) on a host whose
+            time-sync daemon is running and synchronised. C(timedatectl)
+            reports no offset, so a C(systemd-timesyncd) host is checked for
+            synchronisation only.
+      linux_vitals_time_offset_critical_ms:
+        type: int
+        default: 1000
+        description:
+          - Absolute clock offset from the time source, in milliseconds, at or
+            above which C(time_offset_high) is raised as C(critical).
       linux_vitals_disk_warning_threshold:
         type: int
         default: 80
@@ -270,6 +286,8 @@ argument_specs:
           sssd_inactive: warning
           time_sync_absent: warning
           time_sync_inactive: warning
+          time_unsynchronised: warning
+          time_offset_high: warning
           selinux_disabled: warning
           apparmor_disabled: warning
           cpu_load_high: warning

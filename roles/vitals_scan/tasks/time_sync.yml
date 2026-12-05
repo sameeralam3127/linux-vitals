@@ -1,0 +1,58 @@
+---
+# Probe: time synchronisation state and offset (#83). time_sync_facts.yml
+# parses what it prints. time_sync_absent and time_sync_inactive only check
+# that a daemon is running; this asks the daemon what it actually reports.
+#
+# It asks one tool, chosen by the time-sync unit facts.yml resolved:
+#
+#   chrony*             chronyc -n tracking, then timedatectl
+#   ntp*                ntpq -pn, then timedatectl
+#   systemd-timesyncd*  timedatectl show -p NTPSynchronized
+#   anything else       chronyc, ntpq, then timedatectl
+#
+# It moves to the next tool only when one is not installed. A tool that is
+# installed but fails is the answer: chronyc failing with "506 Cannot talk to
+# daemon" says something about chronyd that timedatectl's kernel flag would
+# hide. It prints `source=` (the tool, or `none`), `exit=` (its exit code),
+# then the tool's own output, stdout and stderr together, so a failure's
+# reason reaches the report rather than being dropped.
+#
+# Every query is read-only. None needs privileges, installs anything or
+# changes the clock.
+- name: Collect time synchronisation state
+  ansible.builtin.command:
+    argv:
+      - sh
+      - -c
+      - |
+          case "$1" in
+            chrony*) tools="chronyc timedatectl" ;;
+            ntp*) tools="ntpq timedatectl" ;;
+            systemd-timesyncd*) tools="timedatectl" ;;
+            *) tools="chronyc ntpq timedatectl" ;;
+          esac
+          looked=""
+          for tool in $tools; do
+            looked="${looked:+$looked, }$tool"
+            command -v "$tool" >/dev/null || continue
+            case "$tool" in
+              chronyc) out="$(chronyc -n tracking 2>&1)"; rc=$? ;;
+              ntpq) out="$(ntpq -pn 2>&1)"; rc=$? ;;
+              *) out="$(timedatectl show -p NTPSynchronized 2>&1)"; rc=$? ;;
+            esac
+            printf 'source=%s\nexit=%s\n%s\n' "$tool" "$rc" "$out"
+            exit 0
+          done
+          printf 'source=none\nexit=\nno time synchronisation query tool is installed (looked for %s)\n' "$looked"
+      - linux-vitals-time-sync
+      - "{{ linux_vitals_time_sync_service }}"
+  environment:
+    LC_ALL: C
+  register: linux_vitals_time_sync_cmd
+  changed_when: false
+  # Not a failure of the play: time_sync_facts.yml reads rc and the tool's
+  # exit code, and a query that could not answer raises time_unsynchronised
+  # as `unknown` with the reason (#62).
+  failed_when: false
+  tags:
+    - discovery

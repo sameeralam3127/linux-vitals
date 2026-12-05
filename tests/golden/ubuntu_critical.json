@@ -214,6 +214,9 @@
     "permit_root_login": "no",
     "source": "sshd-T"
   },
+  "time_offset_ms": null,
+  "time_sync_source": "timedatectl",
+  "time_sync_synchronised": false,
   "unknown_count": 0,
   "uptime": "1d 0h 0m",
   "virtualization_type": "VMware"

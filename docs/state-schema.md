@@ -5,7 +5,7 @@
 > refactor ([#98](https://github.com/sameeralam3127/linux-vitals/issues/98))
 > builds against, written before the tasks that produce it, and it is what
 > `tests/fixtures/state/` encodes. The shipped report keeps its own
-> `schema_version` (`2.4`) — the two version independently, which is the point
+> `schema_version` (`2.5`) — the two version independently, which is the point
 > of separating them.
 
 One JSON document per host, produced by the **collect** layer. It records
@@ -198,6 +198,7 @@ Then per probe:
 | `ssh_hardening` | `supported`, `source`, `detail`, `permitrootlogin`, `passwordauthentication`, `permitemptypasswords` | `ssh_permit_root_login_insecure`, `ssh_password_authentication_enabled`, `ssh_permit_empty_passwords_enabled` |
 | `kernel_taint` | `stdout` (the raw `/proc/sys/kernel/tainted` value) | `kernel_tainted` |
 | `deleted_libs` | `supported`, `source`, `detail`, `processes[]` (`pid:name`) | `reboot_blocking_deleted_libs` |
+| `time_sync` | `stdout`: a `source=` line (`chronyc`, `ntpq`, `timedatectl` or `none`), an `exit=` line (that tool's exit code), then the tool's own output, stdout and stderr together | `time_unsynchronised`, `time_offset_high` |
 
 Two deliberate choices:
 
@@ -216,6 +217,14 @@ A value the probe could not read is `null`, never `0`: `psi` is `unsupported`
 with the kernel's answer in `psi_reason` on a kernel without PSI, and the two
 swap rates are `null` when `swap_sample_seconds` is `0`. Adding the probe
 added fields, so `state_schema` stays `1` (see [Versioning](#versioning)).
+
+`time_sync` ([#83](https://github.com/sameeralam3127/linux-vitals/issues/83))
+is the exception to "parsed, not raw text": after its two header lines it
+holds the raw output of `chronyc -n tracking`, `ntpq -pn` or `timedatectl show
+-p NTPSynchronized`. Reading that output means per-tool rules -- the unit,
+the sign convention, which row is the selected peer -- so it is evaluator
+logic, and a fixture that holds the tool's real output is what tests it.
+Adding the probe added a field, so `state_schema` stays `1`.
 
 `reboot_required.packages` is a list here; the probe prints it
 comma-separated and `reboot_facts.yml:41` splits it. Same reasoning as above.

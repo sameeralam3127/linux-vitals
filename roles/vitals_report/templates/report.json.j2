@@ -1,5 +1,5 @@
 {
-  "schema_version": "2.4",
+  "schema_version": "2.5",
   "generated_at": {{ linux_vitals_effective_archive_timestamp | default(now(utc=true, fmt='%Y%m%dT%H%M%SZ')) | to_json }},
   "report": {
     "title": {{ linux_vitals_report_title | to_json }},
@@ -91,6 +91,15 @@
         "source": {{ result.reboot_required_source | default('unavailable') | to_json }},
         "pending_packages": {{ result.reboot_required_packages | default([]) | to_json }},
         "reason": {{ result.reboot_reason | default('') | to_json }}
+      },
+      {#- Time sync quality (#83, schema 2.5): what the time source reported.
+         offset_ms is null, never 0, when nothing measured it, and source is
+         `unavailable` when no tool could answer. A result from an older role
+         has none of the fields, and reads as not synchronised. #}
+      "time_sync": {
+        "synchronised": {{ result.time_sync_synchronised | default(false) | bool | to_json }},
+        "offset_ms": {{ (result.time_offset_ms | float) if result.time_offset_ms | default(none) not in [none, ''] else 'null' }},
+        "source": {{ result.time_sync_source | default('unavailable') | to_json }}
       },
       "security": {
         "selinux_status": {{ result.selinux_status | to_json }},
