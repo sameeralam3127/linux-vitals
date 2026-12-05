@@ -139,3 +139,10 @@ state:
       source: lsof
       detail: ''
       processes: []
+    time_sync:
+      ran: true
+      rc: 0
+      stdout: |-
+        source=chronyc
+        exit=1
+        506 Cannot talk to daemon

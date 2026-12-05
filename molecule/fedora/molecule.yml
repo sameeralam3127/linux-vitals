@@ -48,6 +48,8 @@ provisioner:
           - "needs-restarting"
           - "dnf-needs-restarting"
         vitals_expect_time_sync_active: true
+        vitals_expected_time_sync_sources:
+          - chronyc
         vitals_test_time_sync_service: chronyd.service
         vitals_test_system_bus_service: dbus-broker.service
         vitals_test_packages:

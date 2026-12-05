@@ -137,3 +137,10 @@ state:
       detail: ''
       processes:
         - 4821:httpd
+    time_sync:
+      ran: true
+      rc: 0
+      stdout: |-
+        source=ntpq
+        exit=1
+        ntpq: read: Connection refused

@@ -74,6 +74,7 @@ PROBE_FOR_REGISTER = {
     "linux_vitals_ssh_hardening_cmd": "ssh_hardening",
     "linux_vitals_kernel_taint_cmd": "kernel_taint",
     "linux_vitals_deleted_libs_cmd": "deleted_libs",
+    "linux_vitals_time_sync_cmd": "time_sync",
 }
 
 # The key=value blocks the shell probes print, in the order they print them.
@@ -506,3 +507,57 @@ def test_boot_space_measures_the_filesystem_that_holds_the_kernels(
     assert (result["boot_mount"], result["boot_space_status"]) == (mount, status)
     fired = [item["id"] for item in result["findings"]]
     assert ("boot_space_low" in fired) == (status == "Low")
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("time_sync_chrony_unsynchronised", {"id": "time_unsynchronised", "severity": "warning", "status": "fail"}),
+        ("time_sync_chrony_offset_critical", {"id": "time_offset_high", "severity": "critical", "status": "fail"}),
+        ("time_sync_ntpd_offset_warning", {"id": "time_offset_high", "severity": "warning", "status": "fail"}),
+        ("time_sync_ntpd_no_peer", {"id": "time_unsynchronised", "severity": "warning", "status": "fail"}),
+        ("time_sync_timesyncd_unsynchronised", {"id": "time_unsynchronised", "severity": "warning", "status": "fail"}),
+        ("time_sync_chrony_query_failed", {"id": "time_unsynchronised", "severity": "warning", "status": "unknown"}),
+        ("time_sync_no_tool", {"id": "time_unsynchronised", "severity": "warning", "status": "unknown"}),
+    ],
+)
+def test_time_sync_quality_raises_one_finding_per_host(scan_output: dict, name: str, expected: dict) -> None:
+    # (#83) Each fixture is a healthy host but for its clock, so the time
+    # finding is the only one. A query that could not answer is unknown with
+    # a reason, and the clock never reads as synchronised.
+    result = scan_output[name]["result"]
+    [finding] = result["findings"]
+    assert {key: finding[key] for key in expected} == expected
+    assert (finding["status"] == "unknown") == bool(finding.get("reason"))
+    synchronised = _normalise(result["time_sync_synchronised"])
+    assert synchronised is (finding["id"] == "time_offset_high")
+    if finding["status"] == "unknown":
+        assert result["time_sync_source"] == "unavailable"
+        assert result["time_offset_ms"] is None
+
+
+def test_time_sync_fields_report_the_source_on_healthy_hosts(scan_output: dict) -> None:
+    # The "report your source" pattern reboot detection uses: which tool
+    # answered, per distro family.
+    expected = {
+        "rocky_healthy": ("chronyc", -0.012),
+        "fedora_healthy": ("chronyc", -0.012),
+        "opensuse_healthy": ("chronyc", -0.012),
+        "ubuntu_healthy": ("timedatectl", None),
+    }
+    for name, (source, offset) in expected.items():
+        result = scan_output[name]["result"]
+        assert result["time_sync_source"] == source, name
+        assert _normalise(result["time_sync_synchronised"]) is True, name
+        assert result["time_offset_ms"] == offset, name
+        assert not [f for f in result["findings"] if f["id"].startswith("time_")], name
+
+
+def test_a_stopped_daemon_raises_only_its_liveness_finding(scan_output: dict) -> None:
+    for name in ("rocky_critical", "fedora_critical"):
+        result = scan_output[name]["result"]
+        ids = [finding["id"] for finding in result["findings"]]
+        assert "time_sync_inactive" in ids, name
+        assert "time_unsynchronised" not in ids and "time_offset_high" not in ids, name
+        assert _normalise(result["time_sync_synchronised"]) is False, name
+        assert result["time_sync_source"] == "unavailable", name

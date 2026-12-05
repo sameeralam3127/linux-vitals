@@ -1,0 +1,47 @@
+---
+# Time synchronisation quality findings (#83), from time_sync_facts.yml. In
+# their own file, like pressure_findings.yml, to keep result.yml small.
+#
+# They sit beside time_sync_absent and time_sync_inactive, which are
+# unchanged, and are raised only when the daemon is running. A missing or
+# stopped daemon already fails the host through one of those two, and a
+# second finding for it would only repeat it.
+#
+#   time_unsynchronised  the source reports no selected source, or
+#                        NTPSynchronized=no; `unknown`, with the reason,
+#                        when no tool could answer
+#   time_offset_high     the absolute offset is at or above
+#                        linux_vitals_time_offset_warning_ms (warning) or
+#                        linux_vitals_time_offset_critical_ms (critical)
+#
+# Every fact it reads is defaulted, for the reason pressure_findings.yml
+# gives: this file is imported ahead of the result, and must not move where a
+# partial `--tags` run stops.
+- name: Build the time synchronisation findings
+  ansible.builtin.set_fact:
+    linux_vitals_time_sync_findings: >-
+      {%- set findings = [] -%}
+      {%- set daemon = (linux_vitals_service_status | default({})).time_sync | default({}) -%}
+      {%- set sync = linux_vitals_time_sync | default({}) -%}
+      {%- if daemon.state | default('') in ['running', 'active'] -%}
+      {%- if sync.status | default('Unknown') == 'Unknown' -%}
+      {%- set _ = findings.append({
+        'id': 'time_unsynchronised', 'message': 'Time synchronisation state could not be read',
+        'status': 'unknown',
+        'reason': sync.reason | default('', true) or 'the time synchronisation probe did not run'}) -%}
+      {%- elif sync.status == 'Unsynchronised' -%}
+      {%- set _ = findings.append({
+        'id': 'time_unsynchronised',
+        'message': sync.source ~ ' reports the clock is not synchronised (' ~ sync.detail ~ ')'}) -%}
+      {%- elif sync.offset_status | default('') in ['Warning', 'Critical'] -%}
+      {%- set _ = findings.append({
+        'id': 'time_offset_high', 'severity': sync.offset_status | lower,
+        'message': 'Clock is ' ~ sync.offset_ms | float | abs ~ ' ms '
+                   ~ ('ahead of' if sync.offset_ms | float > 0 else 'behind')
+                   ~ ' its reference (' ~ sync.source ~ ')'}) -%}
+      {%- endif -%}
+      {%- endif -%}
+      {{ findings }}
+  tags:
+    - result
+    - reporting

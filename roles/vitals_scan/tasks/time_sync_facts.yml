@@ -1,0 +1,134 @@
+---
+# Evaluate the time synchronisation probe (time_sync.yml) (#83) into
+# linux_vitals_time_sync. result.yml reports three of its keys as
+# time_sync_synchronised, time_offset_ms and time_sync_source, and
+# time_sync_findings.yml raises time_unsynchronised and time_offset_high from
+# it.
+#
+# The probe prints `source=` and `exit=`, then the raw output of the one tool
+# it asked, parsed here:
+#
+#   chronyc -n tracking    `Leap status` (`Not synchronised` means no source
+#                          is selected) and `System time`, in seconds fast
+#                          or slow of NTP time
+#   ntpq -pn               the selected peer, the row tallied `*` (or `o`
+#                          for a PPS peer), and its offset column, already
+#                          in ms; no such row means no source is selected
+#   timedatectl show       NTPSynchronized=yes|no, systemd's flag; it gives
+#                          no offset
+#
+# One unit: milliseconds. offset_ms is the local clock minus the reference,
+# so positive means this host is ahead. chronyc's `fast` is positive; ntpq's
+# offset is the peer relative to this host, so its sign flips. It is null,
+# never 0, when nothing measured it: an unsynchronised clock has no reference
+# to be offset from, and timedatectl reports none.
+#
+# Anything that stops a verdict sets `reason`: the probe not running, no tool
+# installed, the tool exiting non-zero, or output that does not parse. Then
+# `source` is `unavailable`, `synchronised` is false and `status` is
+# `Unknown`, so a clock nobody could read is never reported as synchronised.
+# `source` names a tool only when that tool's answer was read, the same
+# "report your source" rule reboot detection follows.
+- name: Evaluate time synchronisation state and offset
+  ansible.builtin.set_fact:
+    linux_vitals_time_sync: >-
+      {%- set cmd = linux_vitals_time_sync_cmd | default({'skipped': true}) -%}
+      {%- set lines = cmd.stdout_lines | default([]) | list -%}
+      {%- set head = {} -%}
+      {%- for line in lines[:2] -%}
+      {%- set parts = line.split('=', 1) -%}
+      {%- if parts | length == 2 -%}
+      {%- set _ = head.update({parts[0] | trim: parts[1] | trim}) -%}
+      {%- endif -%}
+      {%- endfor -%}
+      {%- set tool = head.source | default('') -%}
+      {%- set body = lines[2:] -%}
+      {%- set text = body | join('\n') -%}
+      {%- set first_line = body | map('trim') | select | first | default('no output', true) | truncate(200) -%}
+      {%- set out = namespace(synchronised=false, offset=none, detail='', reason='') -%}
+      {%- if cmd.skipped | default(false) -%}
+      {%- set out.reason = 'the time synchronisation probe did not run' -%}
+      {%- elif cmd.rc | default(1) | int != 0 -%}
+      {%- set out.reason = 'the time synchronisation probe exited ' ~ cmd.rc | default('unknown') ~ ': '
+            ~ (cmd.stderr | default('', true) or cmd.msg | default('no output', true)) | trim | truncate(200) -%}
+      {%- elif tool == 'none' -%}
+      {%- set out.reason = first_line -%}
+      {%- elif tool not in ['chronyc', 'ntpq', 'timedatectl'] -%}
+      {%- set out.reason = 'the time synchronisation probe named no tool: '
+            ~ lines | first | default('no output', true) | truncate(200) -%}
+      {%- elif head.exit | default('') != '0' -%}
+      {%- set out.reason = tool ~ ' exited ' ~ head.exit | default('', true) ~ ': ' ~ first_line -%}
+      {%- elif tool == 'chronyc' -%}
+      {%- set leap = text | regex_findall('(?m)^Leap status *: *(.*)$') | map('trim') | first | default('') -%}
+      {%- set system = text | regex_findall('(?m)^System time *: *([0-9.]+) seconds (fast|slow) of NTP time') | first | default([]) -%}
+      {%- if not leap or system | length != 2 -%}
+      {%- set out.reason = 'could not parse the chronyc output: ' ~ first_line -%}
+      {%- else -%}
+      {%- set out.synchronised = leap != 'Not synchronised' -%}
+      {%- set out.detail = 'Leap status: ' ~ leap -%}
+      {%- if out.synchronised -%}
+      {%- set out.offset = ((system[0] | float) * 1000 * (1 if system[1] == 'fast' else -1)) | round(3) -%}
+      {%- endif -%}
+      {%- endif -%}
+      {%- elif tool == 'ntpq' -%}
+      {%- set peer = namespace(fields=[]) -%}
+      {%- for line in body -%}
+      {%- if not peer.fields and line[:1] in ['*', 'o'] -%}
+      {%- set fields = line[1:].split() -%}
+      {#- A remote longer than its column is printed on a line of its own. -#}
+      {%- if fields | length == 1 and not loop.last -%}
+      {%- set fields = fields + body[loop.index].split() -%}
+      {%- endif -%}
+      {%- set peer.fields = fields -%}
+      {%- endif -%}
+      {%- endfor -%}
+      {%- if body | select('match', ' *remote +refid') | list | length == 0 -%}
+      {%- set out.reason = 'could not parse the ntpq output: ' ~ first_line -%}
+      {%- elif not peer.fields -%}
+      {%- set out.detail = 'no peer is selected' -%}
+      {%- elif peer.fields | length < 10 or peer.fields[8] is not match('^[-+]?[0-9]+([.][0-9]+)?$') -%}
+      {%- set out.reason = 'could not parse the ntpq output: ' ~ peer.fields | join(' ') | truncate(200) -%}
+      {%- else -%}
+      {%- set out.synchronised = true -%}
+      {%- set out.detail = 'selected peer ' ~ peer.fields[0] -%}
+      {%- set out.offset = (0 - peer.fields[8] | float) | round(3) -%}
+      {%- endif -%}
+      {%- else -%}
+      {%- set flag = text | regex_findall('(?m)^NTPSynchronized=(.*)$') | map('trim') | first | default('') -%}
+      {%- if flag not in ['yes', 'no'] -%}
+      {%- set out.reason = 'could not parse the timedatectl output: ' ~ first_line -%}
+      {%- else -%}
+      {%- set out.synchronised = flag == 'yes' -%}
+      {%- set out.detail = 'NTPSynchronized=' ~ flag -%}
+      {%- endif -%}
+      {%- endif -%}
+      {#- Adding 0.0 turns a -0.0 (0 seconds slow) into 0.0. -#}
+      {%- set offset = (out.offset + 0.0) if out.offset is not none and not out.reason else none -%}
+      {%- set magnitude = offset | abs if offset is not none else 0 -%}
+      {%- if out.reason -%}
+      {%- set status = 'Unknown' -%}
+      {%- elif out.synchronised -%}
+      {%- set status = 'Synchronised' -%}
+      {%- else -%}
+      {%- set status = 'Unsynchronised' -%}
+      {%- endif -%}
+      {%- if offset is none -%}
+      {%- set offset_status = 'Not measured' -%}
+      {%- elif magnitude >= linux_vitals_time_offset_critical_ms | float -%}
+      {%- set offset_status = 'Critical' -%}
+      {%- elif magnitude >= linux_vitals_time_offset_warning_ms | float -%}
+      {%- set offset_status = 'Warning' -%}
+      {%- else -%}
+      {%- set offset_status = 'OK' -%}
+      {%- endif -%}
+      {{ {
+        'synchronised': out.synchronised and not out.reason,
+        'offset_ms': offset,
+        'source': 'unavailable' if out.reason else tool,
+        'status': status,
+        'offset_status': offset_status,
+        'detail': out.detail,
+        'reason': out.reason,
+      } }}
+  tags:
+    - discovery
