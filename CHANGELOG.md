@@ -157,6 +157,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Yes/no switches passed as strings (for example `"false"` from an AAP survey)
+  are now read as booleans everywhere. Before, `linux_vitals_slack_include_host_breakdown`
+  rendered the host breakdown when set to `"false"`, and the email, webhook and
+  archive switches could fail or enable when given strings
+  ([#141](https://github.com/sameeralam3127/linux-vitals/issues/141)).
+
 - **`cert_scan_unavailable` and `cert_endpoint_unreachable` report
   `status: unknown`**
   ([#119](https://github.com/sameeralam3127/linux-vitals/issues/119)).

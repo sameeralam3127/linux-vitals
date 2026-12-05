@@ -818,3 +818,26 @@ def test_slack_block_kit_caps_hosts_and_orders_worst_first(tmp_path: Path) -> No
     # A backtick in host-supplied text would break out of the code fence and
     # spill the rest of the table into the message as plain text.
     assert rendered.count("```") == 2
+
+
+def test_string_false_switch_drops_host_breakdown(tmp_path: Path) -> None:
+    """AAP survey answers arrive as strings, so "false" must still turn the host
+    breakdown off. Without | bool in the Slack templates the string is truthy and
+    the table is rendered anyway, leaking per-host detail the operator opted out of."""
+    env = _base_env(tmp_path)
+    survey_answer = json.dumps({"linux_vitals_slack_include_host_breakdown": "false"})
+
+    subprocess.run(
+        [_ansible_playbook_bin(), str(SLACK_FLEET_PLAYBOOK), "-e", survey_answer],
+        check=True,
+        cwd=REPO_ROOT,
+        env=env,
+    )
+
+    payload = json.loads((tmp_path / "slack_fleet.json").read_text(encoding="utf-8"))
+    blocks = payload["attachments"][0]["blocks"]
+    breakdown = [
+        b for b in blocks
+        if b["type"] == "section" and b.get("text", {}).get("text", "").startswith("*Host breakdown*")
+    ]
+    assert not breakdown, f"string \"false\" still rendered the host breakdown: {len(breakdown)} block(s)"

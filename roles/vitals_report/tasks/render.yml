@@ -93,7 +93,7 @@
   delegate_to: localhost
   run_once: true
   when:
-    - linux_vitals_archive_html_reports or linux_vitals_archive_json_reports
+    - (linux_vitals_archive_html_reports | bool) or (linux_vitals_archive_json_reports | bool)
 
 # ansible_play_hosts drops a host the moment it fails or goes unreachable, so
 # building the report from it alone made a host nobody could scan vanish
@@ -435,7 +435,7 @@
     mode: "{{ linux_vitals_report_file_mode }}"
   delegate_to: localhost
   run_once: true
-  when: linux_vitals_archive_html_reports
+  when: linux_vitals_archive_html_reports | bool
 
 - name: Archive JSON report
   ansible.builtin.template:
@@ -445,7 +445,7 @@
   delegate_to: localhost
   run_once: true
   when:
-    - linux_vitals_archive_json_reports
+    - linux_vitals_archive_json_reports | bool
     - linux_vitals_json_output_path | trim | length > 0
 
 - name: Find archived HTML reports
@@ -459,7 +459,7 @@
   delegate_to: localhost
   run_once: true
   when:
-    - linux_vitals_archive_html_reports
+    - linux_vitals_archive_html_reports | bool
     - linux_vitals_report_retention_count | int > 0
 
 - name: Find archived JSON reports
@@ -473,7 +473,7 @@
   delegate_to: localhost
   run_once: true
   when:
-    - linux_vitals_archive_json_reports
+    - linux_vitals_archive_json_reports | bool
     - linux_vitals_json_output_path | trim | length > 0
     - linux_vitals_report_retention_count | int > 0
 
@@ -490,7 +490,7 @@
   delegate_to: localhost
   run_once: true
   when:
-    - linux_vitals_archive_html_reports
+    - linux_vitals_archive_html_reports | bool
     - linux_vitals_report_retention_count | int > 0
 
 - name: Sort archived JSON report paths for retention pruning
@@ -507,7 +507,7 @@
   delegate_to: localhost
   run_once: true
   when:
-    - linux_vitals_archive_json_reports
+    - linux_vitals_archive_json_reports | bool
     - linux_vitals_json_output_path | trim | length > 0
     - linux_vitals_report_retention_count | int > 0
 
@@ -521,7 +521,7 @@
   delegate_to: localhost
   run_once: true
   when:
-    - linux_vitals_archive_html_reports
+    - linux_vitals_archive_html_reports | bool
     - linux_vitals_report_retention_count | int > 0
     - ansible_loop.index0 >= (linux_vitals_report_retention_count | int)
 
@@ -535,7 +535,7 @@
   delegate_to: localhost
   run_once: true
   when:
-    - linux_vitals_archive_json_reports
+    - linux_vitals_archive_json_reports | bool
     - linux_vitals_json_output_path | trim | length > 0
     - linux_vitals_report_retention_count | int > 0
     - ansible_loop.index0 >= (linux_vitals_report_retention_count | int)

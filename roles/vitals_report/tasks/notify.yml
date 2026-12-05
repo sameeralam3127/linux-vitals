@@ -96,7 +96,7 @@
   delegate_to: localhost
   run_once: true
   when:
-    - linux_vitals_email_enabled
+    - linux_vitals_email_enabled | bool
     - linux_vitals_email_to | length > 0
     - linux_vitals_email_attach_report | bool
   tags:
@@ -114,7 +114,7 @@
   delegate_to: localhost
   run_once: true
   when:
-    - linux_vitals_email_enabled
+    - linux_vitals_email_enabled | bool
     - linux_vitals_email_to | length > 0
   tags:
     - reporting
@@ -129,7 +129,7 @@
   delegate_to: localhost
   run_once: true
   when:
-    - linux_vitals_email_enabled
+    - linux_vitals_email_enabled | bool
     - linux_vitals_email_to | length > 0
   tags:
     - reporting
@@ -155,7 +155,7 @@
   delegate_to: localhost
   run_once: true
   when:
-    - linux_vitals_email_enabled
+    - linux_vitals_email_enabled | bool
     - linux_vitals_email_to | length > 0
   tags:
     - reporting
@@ -195,7 +195,7 @@
   delegate_to: localhost
   run_once: true
   when:
-    - linux_vitals_generic_webhook_enabled
+    - linux_vitals_generic_webhook_enabled | bool
     - linux_vitals_effective_generic_webhook_url | length > 0
   tags:
     - reporting
@@ -215,7 +215,7 @@
   delegate_to: localhost
   run_once: true
   when:
-    - linux_vitals_generic_webhook_enabled
+    - linux_vitals_generic_webhook_enabled | bool
     - linux_vitals_effective_generic_webhook_url | length > 0
   tags:
     - reporting
