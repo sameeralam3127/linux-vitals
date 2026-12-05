@@ -84,6 +84,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   [#180](https://github.com/sameeralam3127/linux-vitals/issues/180); this
   change documents the limit rather than hiding it.
 
+- **Each release is a GitHub Release with a checksum and build provenance**
+  ([#195](https://github.com/sameeralam3127/linux-vitals/issues/195)). The
+  release workflow published to Galaxy but never created a GitHub Release, so
+  the repository's latest release lagged Galaxy and nothing tied the Galaxy
+  tarball to a commit. After the Galaxy publish, a new `github-release` job
+  now creates the Release from the tag, with that version's CHANGELOG section
+  as notes, and attaches the tarball and a `SHA256SUMS` file. It first checks
+  the tarball is byte-identical to the one Galaxy serves, and attests its build
+  provenance, so `gh attestation verify <tarball> --repo
+  sameeralam3127/linux-vitals` ties a Galaxy download to the tagged commit.
+  Only that job gets `contents: write`, `id-token: write` and
+  `attestations: write`; the publish job, which holds the Galaxy key, stays
+  read-only.
+
 ### Added
 
 - **The dashboard shows the TLS certificate summary**

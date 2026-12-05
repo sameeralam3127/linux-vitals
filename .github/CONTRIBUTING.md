@@ -184,8 +184,26 @@ change:
    There is no manual `ansible-galaxy collection publish` step and no API key
    on anyone's machine; the key is the repository's `API_KEY` secret.
 
+   Its `github-release` job then creates the GitHub Release for the tag. The
+   notes are the tag's `## [X.Y.Z]` section of `CHANGELOG.md`. The assets are
+   the tarball and a `SHA256SUMS` file, and the tarball gets a build provenance
+   attestation. The job refuses to attach a tarball that differs from the one
+   Galaxy serves. That happens when a rerun follows an earlier run whose upload
+   Galaxy accepted, since the rebuilt tarball is not byte-identical. In that
+   case, download the tarball from Galaxy and create the Release by hand with
+   `gh release create vX.Y.Z --verify-tag --notes-file <notes> <tarball> SHA256SUMS`.
+   A Release made that way has no provenance attestation.
+
 4. Verify on the [Galaxy collection page](https://galaxy.ansible.com/ui/repo/published/sameeralam3127/linux_vitals/)
-   that the README, tags, and version rendered as expected.
+   that the README, tags, and version rendered as expected, and that the
+   [GitHub Release](https://github.com/sameeralam3127/linux-vitals/releases)
+   exists. Check the attestation against a Galaxy download:
+
+   ```bash
+   ansible-galaxy collection download sameeralam3127.linux_vitals:X.Y.Z -p /tmp/lv
+   gh attestation verify /tmp/lv/sameeralam3127-linux_vitals-X.Y.Z.tar.gz \
+     --repo sameeralam3127/linux-vitals
+   ```
 
 `galaxy.yml`'s `build_ignore` already excludes dev-only files (`.github/`,
 `.dev-collections/`, `venv/`, `inventory/`, `ansible.cfg`,
