@@ -177,8 +177,13 @@
         mode: "0755"
 
     - name: Populate host-scoped health result fixture
+      # fixture_result_overrides lets a test add or replace top-level result
+      # keys (an optional object such as `certificates`, say) without
+      # restating the whole result through -e.
       ansible.builtin.set_fact:
-        linux_vitals_result: "{{ fixture_linux_vitals_result }}"
+        linux_vitals_result: >-
+          {{ fixture_linux_vitals_result
+             | combine(fixture_result_overrides | default({})) }}
 
     - name: Render HTML dashboard fixture
       ansible.builtin.template:
