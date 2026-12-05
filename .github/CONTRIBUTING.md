@@ -52,6 +52,11 @@ ansible-galaxy collection install -r requirements.yml
 pre-commit install
 ```
 
+CI installs the same tooling from hashed lockfiles instead (#74). If you
+change `requirements-dev.txt` or `requirements-docs.txt`, rerun
+`./.github/scripts/lock-tooling.sh` (it needs [uv](https://docs.astral.sh/uv/))
+and commit the lockfiles with it. See [docs/testing.md](../docs/testing.md).
+
 `pytest -q` creates the `.dev-collections` symlink automatically if it's
 missing. To run playbooks by hand, create it yourself first:
 

@@ -55,9 +55,10 @@ jobs:
           python-version: "3.13"
 
       - name: Install tooling
+        # From the hashed lockfile CI also uses (#74), so the release is built
+        # and tested with exactly the reviewed versions.
         run: |
-          python -m pip install --only-binary :all: --upgrade pip
-          python -m pip install --only-binary :all: -r requirements-dev.txt
+          python -m pip install --only-binary :all: --require-hashes -r requirements/ci.txt
           ./.github/scripts/install-collections.sh
 
       - name: Read the collection version
@@ -149,13 +150,14 @@ jobs:
       PUBLISHED: ${{ needs.build.outputs.published }}
 
     steps:
-      - name: Check out requirements-dev.txt only
-        # For its ansible-core pin, so the publishing core follows Dependabot.
+      - name: Check out the publish lockfile only
+        # ansible-core and its dependencies, hashed (#74). Dependabot keeps it
+        # at requirements-dev.txt's ansible-core pin.
         if: env.PUBLISHED == 'false'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          sparse-checkout: requirements-dev.txt
+          sparse-checkout: requirements/publish.txt
           sparse-checkout-cone-mode: false
 
       - name: Set up Python
@@ -167,8 +169,7 @@ jobs:
       - name: Install ansible-core alone
         if: env.PUBLISHED == 'false'
         run: |
-          grep -E '^ansible-core([^a-zA-Z0-9_-]|$)' requirements-dev.txt > "$RUNNER_TEMP/publish-requirements.txt"
-          python -m pip install --only-binary :all: -r "$RUNNER_TEMP/publish-requirements.txt"
+          python -m pip install --only-binary :all: --require-hashes -r requirements/publish.txt
 
       - name: Download the built artifact
         if: env.PUBLISHED == 'false'
