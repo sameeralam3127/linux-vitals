@@ -17,7 +17,7 @@ Plus `ansible-lint roles/ playbooks/ molecule/ demo/` and
 | Every push to a pull request, forks included | `ci.yml` | Syntax check, ansible-lint and pytest, on the latest ansible-core and on 2.16 | Merging: `validate` is the required check |
 | A maintainer adds the `run-molecule` label to a pull request | `molecule-on-label.yml`, which calls `molecule.yml` | Every Molecule scenario against that pull request | Nothing; the maintainer reads the result |
 | Saturday 03:17 UTC, on `main` | `weekly.yml` | All of `ci.yml` and `molecule.yml` | Nothing; a failure opens an issue |
-| A `v*` tag | `release.yml` | Every Molecule scenario, then the fast checks, against the tagged commit | Publishing to Galaxy |
+| A `v*` tag | `release.yml` | Every Molecule scenario, then the fast checks, against the tagged commit | Publishing to Galaxy, then the GitHub Release |
 | Before each release, by the maintainer | none (local) | The roles against real VMs ([#156](https://github.com/sameeralam3127/linux-vitals/issues/156)) | The release |
 
 A push to a branch with no pull request runs nothing, and merging does not
@@ -32,7 +32,8 @@ one stale assertion in `verify.yml` and one HTTP 504. None of them was the only
 sign of a bug in the pull request. pytest and the 2.16 leg are what caught bugs
 before merge, so they stay blocking. ansible-lint still lints `molecule/` on each pull
 request, and `tests/test_release_contract.py` makes sure a release waits for
-the Molecule matrix.
+the Molecule matrix, and that only the job creating the GitHub Release can
+write to the repository.
 
 **Pull requests from forks** run `ci.yml` under the `pull_request` event, with a
 read-only token and no secrets. A first-time contributor's run waits for a

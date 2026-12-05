@@ -6,9 +6,11 @@ on:
       - "v*"
   workflow_dispatch:
 
-# Least privilege: publishing needs no repository write access. Actions are
-# pinned to commit SHAs (a tag can be moved; a SHA cannot) and kept current by
-# Dependabot -- see .github/dependabot.yml.
+# Least privilege: publishing needs no repository write access. Only the
+# github-release job, which runs after Galaxy has the version, gets write
+# scopes, and it holds no Galaxy key. Actions are pinned to commit SHAs (a tag
+# can be moved; a SHA cannot) and kept current by Dependabot -- see
+# .github/dependabot.yml.
 permissions:
   contents: read
 
@@ -32,6 +34,8 @@ jobs:
     needs: molecule
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      version: ${{ steps.collection.outputs.version }}
 
     steps:
       - name: Check out repository
@@ -155,3 +159,113 @@ jobs:
         with:
           name: sameeralam3127-linux_vitals-${{ steps.collection.outputs.version }}
           path: dist/*.tar.gz
+
+  # Galaxy now has the version, so record the same tarball where a consumer
+  # can verify it: a GitHub Release with the CHANGELOG section as notes, the
+  # tarball, its SHA256SUMS and a build provenance attestation. This is the
+  # only job with write scopes; publish, which holds the Galaxy key, keeps the
+  # read-only default.
+  github-release:
+    name: Create the GitHub Release
+    needs: publish
+    # A manual run from a branch has no tag to release.
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # create the Release and upload its assets
+      id-token: write # the OIDC token Sigstore signs the attestation with
+      attestations: write # store the attestation on this repository
+    env:
+      VERSION: ${{ needs.publish.outputs.version }}
+
+    steps:
+      - name: Check out repository
+        # For CHANGELOG.md only.
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download the built artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sameeralam3127-linux_vitals-${{ needs.publish.outputs.version }}
+          path: dist/
+
+      - name: Extract the release notes from CHANGELOG.md
+        # The notes are the "## [X.Y.Z]" section, up to the next "## [" heading.
+        # tests/test_release_contract.py runs this step against CHANGELOG.md on
+        # every pull request and before publishing, so it fails here only if
+        # that guard was bypassed.
+        id: notes
+        run: |
+          notes="$RUNNER_TEMP/release-notes.md"
+          if ! awk -v ver="$VERSION" '
+            /^## \[/ {
+              if (found) exit
+              if (index($0, "## [" ver "]") == 1) { found = 1; next }
+            }
+            found { print }
+            END { if (!found) exit 1 }
+          ' CHANGELOG.md > "$notes"; then
+            echo "::error file=CHANGELOG.md::CHANGELOG.md has no '## [${VERSION}]' section." \
+                 "Galaxy already has ${VERSION}; create the Release by hand (see CONTRIBUTING.md)."
+            exit 1
+          fi
+          if ! grep -q '[^[:space:]]' "$notes"; then
+            echo "::error file=CHANGELOG.md::The '## [${VERSION}]' section of CHANGELOG.md is empty."
+            exit 1
+          fi
+          echo "path=$notes" >> "$GITHUB_OUTPUT"
+
+      - name: Check the tarball is the one Galaxy serves
+        # A rerun after Galaxy accepted an earlier upload skips the publish and
+        # builds a new tarball, which is not byte-identical. Attaching it would
+        # give consumers a checksum and attestation that match no file on
+        # Galaxy, so refuse instead.
+        run: |
+          tarball="dist/sameeralam3127-linux_vitals-${VERSION}.tar.gz"
+          url="https://galaxy.ansible.com/api/v3/plugin/ansible/content/published/collections/index/sameeralam3127/linux_vitals/versions/${VERSION}/"
+          galaxy_sha=$(curl -sS --fail --max-time 60 "$url" | jq -r '.artifact.sha256 // empty') || galaxy_sha=""
+          if [ -z "$galaxy_sha" ]; then
+            echo "::error::Could not read the sha256 of ${VERSION} from Galaxy."
+            exit 1
+          fi
+          local_sha=$(sha256sum "$tarball" | cut -d' ' -f1)
+          if [ "$local_sha" != "$galaxy_sha" ]; then
+            echo "::error::$tarball (sha256 $local_sha) is not the tarball Galaxy serves" \
+                 "(sha256 $galaxy_sha), which an earlier run uploaded. Create the Release" \
+                 "by hand from the Galaxy tarball (see CONTRIBUTING.md)."
+            exit 1
+          fi
+          echo "Galaxy serves this tarball (sha256 $local_sha)."
+
+      - name: Write SHA256SUMS
+        working-directory: dist
+        run: |
+          sha256sum -- "sameeralam3127-linux_vitals-${VERSION}.tar.gz" > SHA256SUMS
+          sha256sum --check SHA256SUMS
+
+      - name: Attest build provenance for the tarball
+        # Verify with:
+        #   gh attestation verify <tarball> --repo sameeralam3127/linux-vitals
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/sameeralam3127-linux_vitals-${{ needs.publish.outputs.version }}.tar.gz
+
+      - name: Create the GitHub Release
+        # A rerun finds the Release already there and refreshes it instead.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ steps.notes.outputs.path }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          assets=("dist/sameeralam3127-linux_vitals-${VERSION}.tar.gz" dist/SHA256SUMS)
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "::notice::Release $tag already exists; refreshing its notes and assets."
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes-file "$NOTES"
+            gh release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber "${assets[@]}"
+          else
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag \
+              --title "$tag" --notes-file "$NOTES" "${assets[@]}"
+          fi
