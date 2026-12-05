@@ -408,7 +408,8 @@ treated as a vulnerability, not a feature.
 
 ## What leaves your network
 
-Only notification bodies. They contain the run summary -- counts, health
+Notification bodies, and, only when object storage is switched on, the
+reports and snapshots (below). Notification bodies contain the run summary -- counts, health
 score, overall status -- and, when
 `linux_vitals_slack_include_host_breakdown` is `true` (the default), a
 per-host breakdown including hostnames and statuses.
@@ -424,7 +425,7 @@ indexed under the mail system's rules, not yours. Set
 mailboxes. `linux_vitals_slack_include_host_breakdown: false` also stops the
 attachment, as well as the email's host table. The email body itself names
 each host that needs attention with its findings and address, whatever either
-setting says. No other channel attaches or uploads the report.
+setting says. No other notification channel attaches the report.
 
 The email subject is generated from the run's result, or taken from
 `linux_vitals_email_subject`. Either way control characters are replaced with
@@ -437,6 +438,20 @@ address, OS and phase, each finding's message, and for a check that could not
 run, the reason it could not -- which can quote a probe's own error output. That
 goes to a third party, and unlike the Slack breakdown it has no switch to
 reduce it. Leave paging off if that detail must not leave your network.
+
+**Object storage sends the whole evidence set to a bucket**, when
+`linux_vitals_storage_enabled` is `true`. That means every host snapshot and
+the HTML and JSON reports, with everything listed under
+[what ends up in a report](#what-ends-up-in-a-report). Whoever can read the
+bucket can read the fleet's detail, and whoever can write to it can change
+the baseline a later postcheck compares against. Treat it like the report
+directory: a private bucket, read and write limited to the automation's role,
+and versioning if you need tamper evidence. Credentials come only from the
+AWS chain; the collection has no variable for a key, so none can end up in
+a vars file or a log. A fetch only ever reads keys the collection builds
+itself, from validated shard ids and the hosts in the play, and writes them
+to the paths [above](#paths-built-from-names-you-supply). A key someone else
+placed in the bucket therefore cannot steer a control-node write.
 
 For the generic webhook, `linux_vitals_generic_webhook_headers` is the
 documented place for an `Authorization` header; it is covered by the same

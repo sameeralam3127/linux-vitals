@@ -1,0 +1,153 @@
+---
+# Object storage, the fetch half (#65). Included from snapshot.yml once the
+# snapshot directory for this maintenance id and phase is known, and only when
+# linux_vitals_storage_enabled is true. storage_upload.yml is the other half.
+#
+# A run fetches what earlier runs left that it reads, and nothing else:
+#
+#   both phases  this phase's shard manifests, so snapshot.yml's host-set
+#                checks see the shards that other control nodes recorded
+#   postcheck    the baseline snapshot of each host this run targets, for
+#                compare.yml, and for render.yml's note on a targeted host
+#                that produced no result
+#
+# This phase's host snapshots are not fetched. The run writes its own, and
+# the checks that read the others only need the manifests, which every set
+# this release uploads has.
+#
+# The listing only says which keys exist. Every file fetched is one this run
+# would have written itself, under a name it builds: a manifest whose name is
+# a valid shard id, or a baseline named after a host in this play. A key put in
+# the bucket by anything else can therefore neither land outside the snapshot
+# directory nor be read as a snapshot.
+#
+# Any error fails the run here, before a snapshot is written. A postcheck that
+# could not read its baselines would report every host as having none, and a
+# shard check that could not see the other shards would pass the very conflict
+# it exists to catch.
+
+- name: Compute where this maintenance id's snapshots are stored
+  ansible.builtin.set_fact:
+    linux_vitals_storage_snapshot_root: >-
+      {{ linux_vitals_storage_key_root }}/snapshots/{{ linux_vitals_maintenance_id | string | trim }}
+  delegate_to: localhost
+  run_once: true
+  tags:
+    - reporting
+
+- name: List the snapshots stored for this maintenance id
+  amazon.aws.s3_object_info:
+    bucket_name: "{{ linux_vitals_storage_bucket | trim }}"
+    prefix: "{{ linux_vitals_storage_snapshot_root }}/"
+    region: "{{ linux_vitals_storage_region | default(omit, true) }}"
+    endpoint_url: "{{ linux_vitals_storage_endpoint_url | default(omit, true) }}"
+    profile: "{{ linux_vitals_storage_profile | default(omit, true) }}"
+  register: linux_vitals_storage_listing
+  delegate_to: localhost
+  run_once: true
+  tags:
+    - reporting
+
+- name: Pick out the stored files this run reads
+  ansible.builtin.set_fact:
+    # Shard ids are checked by snapshot.yml before this file is included, and
+    # the pattern here is the same one, so a manifest fetched is always one
+    # snapshot.yml could have written.
+    linux_vitals_storage_fetch_manifests: >-
+      {%- set found = [] -%}
+      {%- set dir = linux_vitals_storage_snapshot_root ~ '/' ~ linux_vitals_phase ~ '/.shards/' -%}
+      {%- for key in linux_vitals_storage_listing.s3_keys | default([]) -%}
+      {%- if key.startswith(dir) and key[(dir | length):] is match('^[A-Za-z0-9][A-Za-z0-9._-]*[.]json$') -%}
+      {%- set _ = found.append(key[(dir | length):]) -%}
+      {%- endif -%}
+      {%- endfor -%}
+      {{ found | sort }}
+    # Hosts in this play, reached or not, that have a stored baseline. A name
+    # that could not be a snapshot's filename is skipped: snapshot.yml refuses
+    # it for a reachable host, and an unreachable one needs nothing fetched.
+    linux_vitals_storage_fetch_baselines: >-
+      {%- set found = [] -%}
+      {%- set keys = linux_vitals_storage_listing.s3_keys | default([]) -%}
+      {%- if linux_vitals_phase == 'postcheck' -%}
+      {%- for host in ansible_play_hosts_all | unique -%}
+      {%- if host is not search('[/\\\\]') and host is not match('^[.]') and host is not search('[\\x00-\\x1f\\x7f-\\x9f]')
+             and (linux_vitals_storage_snapshot_root ~ '/baseline/' ~ host ~ '.json') in keys -%}
+      {%- set _ = found.append(host) -%}
+      {%- endif -%}
+      {%- endfor -%}
+      {%- endif -%}
+      {{ found }}
+  delegate_to: localhost
+  run_once: true
+  tags:
+    - reporting
+
+- name: Ensure the local directories for the fetched snapshots exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "{{ linux_vitals_report_dir_mode }}"
+  loop: >-
+    {{
+      [linux_vitals_snapshot_phase_dir ~ '/.shards']
+      + ([linux_vitals_snapshot_dir ~ '/' ~ linux_vitals_maintenance_id | string | trim ~ '/baseline']
+         if linux_vitals_storage_fetch_baselines | length > 0 else [])
+    }}
+  delegate_to: localhost
+  run_once: true
+  tags:
+    - reporting
+
+# The stored copy wins over a local one that differs: in a pipeline the local
+# directory is whatever the runner happened to keep, and the bucket is the
+# record every control node shares.
+- name: Fetch the shard manifests other runs recorded for this phase
+  amazon.aws.s3_object:
+    mode: get
+    bucket: "{{ linux_vitals_storage_bucket | trim }}"
+    object: "{{ linux_vitals_storage_snapshot_root }}/{{ linux_vitals_phase }}/.shards/{{ item }}"
+    dest: "{{ linux_vitals_snapshot_phase_dir }}/.shards/{{ item }}"
+    overwrite: different
+    region: "{{ linux_vitals_storage_region | default(omit, true) }}"
+    endpoint_url: "{{ linux_vitals_storage_endpoint_url | default(omit, true) }}"
+    profile: "{{ linux_vitals_storage_profile | default(omit, true) }}"
+  loop: "{{ linux_vitals_storage_fetch_manifests }}"
+  delegate_to: localhost
+  run_once: true
+  tags:
+    - reporting
+
+# One task per host, so the downloads run in parallel across forks the way the
+# snapshot writes do.
+- name: Fetch this host's baseline snapshot
+  amazon.aws.s3_object:
+    mode: get
+    bucket: "{{ linux_vitals_storage_bucket | trim }}"
+    object: "{{ linux_vitals_storage_snapshot_root }}/baseline/{{ inventory_hostname }}.json"
+    dest: "{{ linux_vitals_snapshot_dir }}/{{ linux_vitals_maintenance_id | string | trim }}/baseline/{{ inventory_hostname }}.json"
+    overwrite: different
+    region: "{{ linux_vitals_storage_region | default(omit, true) }}"
+    endpoint_url: "{{ linux_vitals_storage_endpoint_url | default(omit, true) }}"
+    profile: "{{ linux_vitals_storage_profile | default(omit, true) }}"
+  delegate_to: localhost
+  when: inventory_hostname in linux_vitals_storage_fetch_baselines
+  tags:
+    - reporting
+
+# Hosts that failed or were unreachable earlier in the play run no per-host
+# task, but render.yml still says whether each one had a baseline.
+- name: Fetch the baselines of targeted hosts that are no longer in the play
+  amazon.aws.s3_object:
+    mode: get
+    bucket: "{{ linux_vitals_storage_bucket | trim }}"
+    object: "{{ linux_vitals_storage_snapshot_root }}/baseline/{{ item }}.json"
+    dest: "{{ linux_vitals_snapshot_dir }}/{{ linux_vitals_maintenance_id | string | trim }}/baseline/{{ item }}.json"
+    overwrite: different
+    region: "{{ linux_vitals_storage_region | default(omit, true) }}"
+    endpoint_url: "{{ linux_vitals_storage_endpoint_url | default(omit, true) }}"
+    profile: "{{ linux_vitals_storage_profile | default(omit, true) }}"
+  loop: "{{ linux_vitals_storage_fetch_baselines | difference(ansible_play_hosts) }}"
+  delegate_to: localhost
+  run_once: true
+  tags:
+    - reporting

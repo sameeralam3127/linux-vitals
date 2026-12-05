@@ -32,7 +32,9 @@ def test_gate_runs_after_notifications() -> None:
     # Every notification channel, paging included (#65), comes before the gate.
     # The gate must never suppress a report, an archive or a notification, and a
     # failed page fails the run -- which the gate must not be what hides.
-    assert included[-3:] == ["notify.yml", "paging.yml", "gate.yml"]
+    # The object-storage failure check (#65) sits between paging and the gate
+    # for the same reason: a failed upload must not suppress a page either.
+    assert included[-5:] == ["storage_upload.yml", "notify.yml", "paging.yml", "storage_check.yml", "gate.yml"]
 
 
 def test_any_fail_mode_counts_failed_hosts() -> None:

@@ -221,6 +221,53 @@ file; remove obsolete exports explicitly, especially textfiles that would
 otherwise keep being scraped. The [report guide](report-guide.md#optional-prometheus-textfile-and-csv-exports)
 has a node_exporter scrape example, metric/CSV semantics and a file-age check.
 
+### Object storage
+
+Off by default. Switch it on to copy each run's snapshots and reports to an S3
+bucket, and to fetch the snapshots a baseline or postcheck run needs from it.
+That lets the two phases run on different control nodes, such as two CI jobs
+([runbook](runbook.md#procedure-baseline-and-postcheck-in-separate-pipeline-runs)).
+
+```yaml
+linux_vitals_storage_enabled: false
+linux_vitals_storage_backend: s3          # the only backend so far
+linux_vitals_storage_bucket: ""           # required when enabled
+linux_vitals_storage_prefix: linux-vitals
+linux_vitals_storage_region: ""           # blank: the AWS chain decides
+linux_vitals_storage_endpoint_url: ""     # MinIO, Ceph RGW, ...
+linux_vitals_storage_profile: ""          # blank: the AWS chain decides
+linux_vitals_storage_server_side_encryption: true
+linux_vitals_storage_upload_reports: true
+```
+
+It needs the `amazon.aws` collection (10.x) and `boto3` on the control node.
+Neither is a dependency of this collection, and neither is loaded while
+storage is off. Credentials come only from the standard AWS chain:
+environment, shared profile, or instance or pod role.
+
+What is stored, under the prefix:
+
+| Key | When | Written |
+| --- | --- | --- |
+| `snapshots/<maintenance id>/<phase>/<host>.json` | baseline and postcheck runs | each run, replacing the last |
+| `snapshots/<maintenance id>/<phase>/.shards/<shard>.json` | baseline and postcheck runs | once; never replaced |
+| `reports/<report name>-<timestamp>.html` and `.json` | every run, unless `linux_vitals_storage_upload_reports` is `false` | each run adds its own pair |
+
+Before the snapshot step, a baseline or postcheck run fetches this phase's
+shard manifests, so the shard checks see shards other control nodes recorded.
+A postcheck run also fetches the baseline of each host it targets. Only files
+the collection would have written itself are fetched, under names it builds
+from the shard ids and the hosts in the play, whatever else the bucket holds.
+
+The upload happens right after the reports are rendered and before any
+notification. A failed upload does not stop the notifications or pages. The
+run fails afterwards, before the pipeline gate, naming what was not stored. A
+failure to list the bucket fails the run before any snapshot is written. A
+missing bucket or an unusable prefix fails it at the start.
+
+Nothing in the bucket is ever deleted; set lifecycle rules on the bucket for
+retention.
+
 ## Notifications
 
 Slack, email and the generic webhook are independent and can be combined.

@@ -145,6 +145,7 @@ linux_vitals_certs_enabled: false         # opt in to TLS checks
 | Slack, email, webhook, PagerDuty, Opsgenie | [Notifications](https://sameeralam3127.github.io/linux-vitals/docs/configuration-reference/#notifications) |
 | TLS certificate checks | [Threat model: `vitals_certs`](https://sameeralam3127.github.io/linux-vitals/docs/threat-model/#vitals_certs-the-only-role-that-opens-a-connection) |
 | Prometheus textfile and CSV export | [Optional metrics and CSV destinations](https://sameeralam3127.github.io/linux-vitals/docs/configuration-reference/#optional-metrics-and-csv-destinations) |
+| Snapshots and reports in S3, for baseline and postcheck on different runners | [Baseline and postcheck in separate pipeline runs](https://sameeralam3127.github.io/linux-vitals/docs/runbook/#procedure-baseline-and-postcheck-in-separate-pipeline-runs) |
 
 Every variable, with its default: [Variable reference](https://sameeralam3127.github.io/linux-vitals/docs/variable-reference/).
 A commented starting file: [examples/group_vars/all.yml.example](examples/group_vars/all.yml.example).

@@ -76,6 +76,20 @@
   tags:
     - reporting
 
+# Before anything below reads the snapshot directory: the shard checks need
+# the manifests other control nodes recorded, and compare.yml the baselines.
+- name: Fetch the snapshots earlier runs stored in object storage
+  ansible.builtin.include_tasks:
+    file: storage_fetch.yml
+    apply:
+      tags:
+        - reporting
+  when:
+    - linux_vitals_phase in ['baseline', 'postcheck']
+    - linux_vitals_storage_enabled | bool
+  tags:
+    - reporting
+
 - name: Ensure the snapshot directory exists
   ansible.builtin.file:
     path: "{{ linux_vitals_snapshot_phase_dir }}"

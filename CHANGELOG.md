@@ -8,6 +8,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Snapshots and reports can be kept in object storage, so baseline and
+  postcheck can run in separate pipeline runs**
+  ([#65](https://github.com/sameeralam3127/linux-vitals/issues/65)). Reports
+  and snapshots only ever landed on the control node. An ephemeral one, such
+  as a CI runner or an AWX/EE pod, lost them, and a postcheck in a later job
+  found no baseline. With `linux_vitals_storage_enabled: true` and a
+  `linux_vitals_storage_bucket`, a baseline or postcheck run fetches the shard
+  manifests and baselines it reads from S3 before the snapshot step. After
+  rendering, every run uploads its snapshots, its shard manifest and its HTML
+  and JSON reports under `linux_vitals_storage_prefix`. S3-compatible stores
+  work through `linux_vitals_storage_endpoint_url`. The feature is off by
+  default and uses `amazon.aws` (10.x) and `boto3`, which are only needed
+  when it is on. Credentials come from the standard AWS chain. A failed upload
+  fails the run only after notifications and pages are sent. Nothing in the
+  bucket is pruned. The procedure is in `docs/runbook.md`. The PagerDuty and
+  Opsgenie half of #65 shipped earlier.
+
 - **The scan reports pending package updates, and fires on pending security
   updates** ([#82](https://github.com/sameeralam3127/linux-vitals/issues/82)).
   It could not say what a patch window should apply, or whether the window

@@ -12,3 +12,12 @@ PyYAML>=6.0.4
 molecule>=26.11.1
 # community.docker's docker_container module needs the Docker SDK for Python
 docker>=7.2.0
+# Object storage (#65). boto3 is what amazon.aws's S3 modules need on the
+# control node, for anyone who switches linux_vitals_storage_enabled on; here
+# it also lets tests/test_object_storage.py drive those modules end to end
+# against moto's S3 server, which needs flask and flask-cors. Dev-only: the
+# collection itself never imports any of them.
+boto3>=1.34.0
+moto[s3]>=5.1.0
+flask>=3.0
+flask-cors>=5.0

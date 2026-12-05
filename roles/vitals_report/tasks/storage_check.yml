@@ -1,0 +1,18 @@
+---
+# Object storage (#65): fails the run when storage_upload.yml recorded an
+# upload that did not succeed. Included from main.yml after notifications and
+# pages, and before the gate, so neither a storage outage nor the gate hides
+# the other's result.
+- name: Fail when object storage did not take this run's files
+  ansible.builtin.fail:
+    msg: >-
+      Object storage did not take {{ linux_vitals_storage_upload_failures | length }}
+      of this run's uploads to bucket {{ linux_vitals_storage_bucket | trim | to_json }}.
+      The local reports and snapshots were written and notifications were
+      sent, but a later run on another control node will not find what is
+      missing. {{ linux_vitals_storage_upload_failures[:10] | join(' | ') }}
+  delegate_to: localhost
+  run_once: true
+  when: linux_vitals_storage_upload_failures | default([]) | length > 0
+  tags:
+    - reporting

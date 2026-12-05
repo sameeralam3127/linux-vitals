@@ -862,6 +862,63 @@ Keep the snapshot directory until the window is signed off. Snapshots are not
 pruned by `linux_vitals_report_retention_count`; delete the maintenance-id
 directory when you are done.
 
+### Procedure: baseline and postcheck in separate pipeline runs
+
+The procedure above assumes both runs happen on one control node, which keeps
+the baseline in `linux_vitals_snapshot_dir` between them. A CI runner or an
+AWX/EE pod keeps nothing once the job ends, so the postcheck would find no
+baseline and report every host as **New**. Object storage carries the
+snapshots from one run to the next.
+
+1. **Install the optional pieces on the control node, or in the execution
+   environment.** They are not dependencies of the collection:
+   ```bash
+   ansible-galaxy collection install 'amazon.aws:>=10.0.0,<11.0.0'
+   python3 -m pip install 'boto3>=1.34.0'
+   ```
+   boto3 has to be importable by the Python that runs tasks delegated to
+   `localhost`, which is the one running `ansible-playbook` unless your
+   inventory says otherwise.
+2. **Give the job credentials through the standard AWS chain**: the
+   `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` environment variables, a profile
+   (`linux_vitals_storage_profile`), or the runner's instance or pod role. The
+   collection has no variable for a key. The policy needs `s3:ListBucket` on the
+   bucket and `s3:GetObject` and `s3:PutObject` on `<prefix>/*`.
+3. **Set the storage variables once**, in group vars or the job template, so
+   both phases use the same bucket and prefix:
+   ```yaml
+   linux_vitals_storage_enabled: true
+   linux_vitals_storage_bucket: ops-maintenance-evidence
+   linux_vitals_storage_prefix: linux-vitals/prod
+   linux_vitals_storage_region: eu-west-1
+   ```
+   For MinIO or another S3-compatible store, add
+   `linux_vitals_storage_endpoint_url`, and set
+   `linux_vitals_storage_server_side_encryption: false` if the store has no key
+   management configured.
+4. **Run the baseline job, then the postcheck job, with the same maintenance
+   id**, exactly as in [a maintenance window](#procedure-a-maintenance-window).
+   The baseline run uploads each host's snapshot and its shard manifest. The
+   postcheck run, on whatever runner it gets, first fetches the baseline of
+   each host it targets and the postcheck shard manifests, then compares as
+   usual. Both runs also upload their HTML and JSON reports under
+   `<prefix>/reports/`, named like the local archive copies.
+5. **Check the postcheck dashboard has no unexpected New hosts.** A host is
+   New when there is no `<prefix>/snapshots/<maintenance id>/baseline/<host>.json`
+   in the bucket. A different maintenance id, prefix or bucket between the two
+   jobs is the usual cause.
+
+A run whose uploads fail still writes its local reports and sends its
+notifications and pages, then fails with `Object storage did not take N of
+this run's uploads`. Re-run the job: snapshots are replaced, and a shard
+manifest already in the bucket is kept. A run that cannot list the bucket
+fails before writing any snapshot, because a postcheck that cannot see its
+baselines would otherwise report the whole fleet as New.
+
+Nothing in the bucket is pruned. `linux_vitals_report_retention_count` only
+applies to the local archive. Use the bucket's lifecycle rules to expire old
+reports and snapshots, after the window is signed off.
+
 ### Procedure: responding to a fleet-wide alert
 
 When the Slack summary shows many critical hosts at once, it is almost always

@@ -395,3 +395,63 @@ argument_specs:
         description:
           - The Opsgenie Create Alert endpoint. Change it for the EU instance or
             another region.
+      linux_vitals_storage_enabled:
+        type: bool
+        default: false
+        description:
+          - Copy this run's snapshots and reports to object storage, and fetch
+            the snapshots a baseline or postcheck run needs from it before the
+            snapshot step, so the two phases can run on different control
+            nodes.
+          - Needs the C(amazon.aws) collection and C(boto3) on the control
+            node. Credentials come from the standard AWS chain.
+      linux_vitals_storage_backend:
+        type: str
+        default: "s3"
+        choices: ["s3"]
+        description:
+          - The object storage backend. C(s3) covers Amazon S3 and
+            S3-compatible stores through O(linux_vitals_storage_endpoint_url).
+      linux_vitals_storage_bucket:
+        type: str
+        default: ""
+        description:
+          - The bucket. Required when O(linux_vitals_storage_enabled) is
+            C(true).
+      linux_vitals_storage_prefix:
+        type: str
+        default: "linux-vitals"
+        description:
+          - The key prefix every object starts with. Leading and trailing
+            C(/) are ignored, and it must not contain a C(..) segment.
+      linux_vitals_storage_region:
+        type: str
+        default: ""
+        description:
+          - The bucket's region. Blank leaves it to the AWS chain.
+      linux_vitals_storage_endpoint_url:
+        type: str
+        default: ""
+        description:
+          - The endpoint of an S3-compatible store, such as MinIO. Blank uses
+            Amazon S3.
+      linux_vitals_storage_profile:
+        type: str
+        default: ""
+        description:
+          - A named profile from the AWS shared config. Blank leaves it to the
+            AWS chain.
+      linux_vitals_storage_server_side_encryption:
+        type: bool
+        default: true
+        description:
+          - Ask for SSE-S3 (AES256) encryption on every upload. Turn it off for
+            an S3-compatible store with no key management configured, which
+            refuses the request.
+      linux_vitals_storage_upload_reports:
+        type: bool
+        default: true
+        description:
+          - Upload the HTML dashboard and JSON report of every run under
+            C(<prefix>/reports/). Snapshots are uploaded regardless, in a
+            baseline or postcheck run.

@@ -127,6 +127,16 @@
 # in a vault, rather than here.
 # linux_vitals_opsgenie_enabled: true          # Opsgenie support ends 5 April 2027
 #
+# Object storage (#65): keep snapshots and reports in an S3 bucket, so a
+# baseline taken in one pipeline run is there for the postcheck in another.
+# Needs the amazon.aws collection and boto3 on the control node. Credentials
+# come from the AWS chain (environment, profile, instance or pod role), never
+# from a variable.
+# linux_vitals_storage_enabled: true
+# linux_vitals_storage_bucket: "ops-maintenance-evidence"
+# linux_vitals_storage_prefix: "linux-vitals/prod"
+# linux_vitals_storage_endpoint_url: "https://minio.example.com"  # S3-compatible stores only
+#
 # Option 1: Set webhook/SMTP secrets directly here (not recommended for
 # version-controlled inventories).
 # linux_vitals_slack_webhook_url: "https://hooks.slack.com/services/your/team/webhook"
