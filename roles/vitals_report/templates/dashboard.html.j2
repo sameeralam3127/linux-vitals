@@ -827,6 +827,25 @@
                 {% set libs = result.reboot_blocking_processes | default({}) %}
                 <span>Deleted-library processes: {% if not libs.supported | default(false) %}unknown{% else %}{{ libs.processes | default([]) | length }}{% endif %}</span>
               </div>
+              {# Time sync quality (#83). A result built before it has none of
+                 the fields and gets no card. A source of `unavailable` means
+                 no tool could answer: unknown, never synced. #}
+              {% if result.time_sync_source is defined %}
+              {% set ts_source = result.time_sync_source | default('unavailable', true) %}
+              {% set ts_offset = result.time_offset_ms | default(none) %}
+              <div class="detail-item">
+                <strong>Time synchronisation</strong>
+                {% if ts_source == 'unavailable' %}
+                <span>Synchronised: <span class="pill pill--serious"><span class="dot"></span>unknown</span></span><br>
+                {% elif result.time_sync_synchronised | default(false) | bool %}
+                <span>Synchronised: <span class="pill pill--good"><span class="dot"></span>yes</span></span><br>
+                {% else %}
+                <span>Synchronised: <span class="pill pill--warning"><span class="dot"></span>no</span></span><br>
+                {% endif %}
+                <span>Offset: {% if ts_offset is none or ts_offset == '' %}<span class="muted">n/a</span>{% else %}{{ ts_offset | float }} ms{% endif %}</span><br>
+                <span>Source: {{ ts_source | e }}</span>
+              </div>
+              {% endif %}
               <div class="detail-item">
                 <strong>Boot partition</strong>
                 <span>Mount: {{ result.boot_mount | e }}</span><br>

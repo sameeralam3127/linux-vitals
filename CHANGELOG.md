@@ -48,6 +48,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   host is ahead, `null` when nothing measured it) and `time_sync_source`
   (`chronyc`, `ntpq`, `timedatectl`, or `unavailable`). The JSON report
   carries them per host as `time_sync`, and moves to `schema_version` `2.5`.
+  The dashboard's host detail shows them in a *Time synchronisation* card,
+  where a source of `unavailable` reads as unknown.
   A host whose daemon runs but is not synchronised, or is offset past a
   threshold, now fails where it passed before.
 
