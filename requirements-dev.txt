@@ -1,4 +1,4 @@
-ansible-core>=2.22.0,<2.23
+ansible-core>=2.22.1,<2.23
 ansible-lint>=26.11.1
 pytest>=9.2.0
 # Runs the suite on every CPU (`pytest -n auto`); CI and release use it.
@@ -9,6 +9,6 @@ pytest-xdist>=3.8.0
 # Jinja templates with no Python dependency.
 prometheus-client>=0.26.0,<1.0
 PyYAML>=6.0.4
-molecule>=26.11.1
+molecule>=26.12.0
 # community.docker's docker_container module needs the Docker SDK for Python
 docker>=7.2.0
