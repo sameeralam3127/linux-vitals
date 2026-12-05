@@ -1483,15 +1483,16 @@ runs -- comparison filter chips (All / Regressed / Improved / New). Expand
 all / Collapse all buttons and a Print / Export PDF button (uses the
 browser's native print dialog; "Save as PDF" there gives you an offline
 copy).</p>
-<p><strong>Host table.</strong> One row per host, sortable by clicking any column header
-(click again to reverse). Click the chevron (or the row) to expand an
-inline detail panel with everything the summary row doesn't show. A host
-with checks that could not run carries an <code>N unknown</code> pill beside its
-Pass/Fail status. Under each RAM meter, one line shows the host's saturation
-signals (<a href="https://github.com/sameeralam3127/linux-vitals/issues/34">#34</a>): the 5-minute load per CPU, the worst pressure stall
-and the swap rate, each with a dot coloured by its status. <code>n/a</code> means not
-measurable on that host (no PSI, or swap sampling off); <code>?</code> means the check
-could not run.</p>
+<p><strong>Host table.</strong> Tab to <strong>Skip to fleet table</strong> and activate it to reach the
+table directly. Use the buttons in the column headers to sort
+(activate again to reverse), and the detail button at the end of a row to
+expand that host's panel. <strong>Expand all</strong> opens panels for the hosts that
+match the current search and filters. A host with checks that could not run
+carries an <code>N unknown</code> pill beside its Pass/Fail status. Under each RAM meter,
+the 5-minute load per CPU, worst pressure stall and swap rate include their
+status in text.
+<code>n/a</code> means not measurable on that host (no PSI, or swap sampling off).
+<code>?</code> means the check could not run. <a href="https://github.com/sameeralam3127/linux-vitals/issues/34">Pressure and swap reporting #34</a></p>
 <ul>
 <li>Identity (OS family, package manager, log source, virtualization type,
   serial number)</li>
