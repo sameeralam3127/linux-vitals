@@ -1462,9 +1462,11 @@ never flagged read-only; no size or inode data means <code>filesystem_unavailabl
 (<code>status: unknown</code>), never 0% free. <code>mounts</code> can also hold the bare string
 <code>'N/A'</code> in place of a dict — a per-mount probe that errored outright, with
 no mount name left to report — which <code>filesystems.yml</code> counts into
-<code>filesystem_probe_degraded</code> rather than dropping. The preference for <code>/boot</code>
-over <code>/boot/efi</code> (<code>boot_space.yml:6</code>) is a policy and stays in the
-evaluator, so both are kept when both exist. An empty list means no mounts
+<code>filesystem_probe_degraded</code> rather than dropping. Which mount boot space
+measures — the one that contains <code>/boot</code>, or the ESP on systemd-boot (#142,
+<code>boot_space.yml</code>) — is a policy and stays in the evaluator, so <code>/</code>, <code>/boot</code>
+and the ESP are all kept when they exist. A fixture for a host with <code>/boot</code>
+on <code>/</code> must include <code>/</code>, as a real host's facts would. An empty list means no mounts
 were reported at all — which is a real observation, not a missing probe.</p>
 <h3 id="services"><code>services</code><a class="headerlink" href="#services" title="Permanent link">&para;</a></h3>
 <p><code>ansible_facts.services</code> reduced to <code>{state, status}</code> per unit, keys
@@ -1656,7 +1658,7 @@ each is a judgement:</p>
 </tr>
 <tr>
 <td><code>boot_free_pct</code>, <code>boot_space_status</code></td>
-<td><code>boot_space.yml:40</code>, <code>:52</code></td>
+<td><code>boot_space.yml</code> ("Finalize boot space facts")</td>
 <td>evaluate</td>
 </tr>
 <tr>

@@ -1472,7 +1472,7 @@ after a restart.</p>
 <tr>
 <td>17</td>
 <td><code>boot_space.yml</code></td>
-<td>the <code>/boot</code> mount and its free space</td>
+<td>the filesystem the kernels are on (the one holding <code>/boot</code>, or the ESP on systemd-boot) and its free space</td>
 <td><code>boot</code></td>
 </tr>
 <tr>
@@ -1516,6 +1516,9 @@ the order of the tasks. Every task also carries <code>discovery</code>, applied 
     <code>linux_vitals_bootloader_default_*</code> and
     <code>linux_vitals_latest_installed_kernel</code>. <code>extended_facts.yml</code> sets all of
     them, so both run after it.</li>
+<li><code>boot_space.yml</code> reads <code>ansible_facts.mounts</code> and
+    <code>linux_vitals_bootloader_default_source</code> from <code>extended_facts.yml</code>, to
+    measure the ESP only on systemd-boot (#142), so it runs after it.</li>
 <li><code>services.yml</code> reads <code>linux_vitals_time_sync_service</code> from <code>facts.yml</code>.</li>
 <li><code>result.yml</code>, from <code>main.yml</code>, reads all of the above.</li>
 <li><strong>A <code>set_fact</code> cannot read a fact it sets itself.</strong> Every value in the
