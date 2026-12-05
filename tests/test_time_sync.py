@@ -66,9 +66,12 @@ Root dispersion : 1.000000000 seconds
 Update interval : 0.0 seconds
 Leap status     : Not synchronised"""
 
-NTPQ_HEADER = """\
-     remote           refid      st t when poll reach   delay   offset  jitter
-=============================================================================="""
+# ntpq's separator row is 78 "=" characters. It is built rather than written
+# out, because a line of them reads as a merge conflict marker to some tools.
+NTPQ_HEADER = (
+    "     remote           refid      st t when poll reach   delay   offset  jitter\n"
+    + "=" * 78
+)
 NTPQ_SELECTED = NTPQ_HEADER + """
 *192.0.2.10      .GPS.            1 u   33   64  377    0.512   -0.143   0.021
 +192.0.2.11      192.0.2.10       2 u   12   64  377    0.611    0.087   0.034"""
