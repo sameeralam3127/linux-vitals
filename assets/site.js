@@ -705,9 +705,9 @@
 
   // The milestone plan, for when the milestones API is unreachable.
   var ROADMAP_FALLBACK = [
-    { title: "2.2.0", theme: "Trust", due: "2026-11-30", open: 7, closed: 1,
+    { title: "2.2.0", theme: "Trust", due: "2026-11-30", open: 1, closed: 7,
       desc: "The report can be believed. Nothing new on the dashboard except filesystem capacity.", url: GH + "/milestone/5" },
-    { title: "2.3.0", theme: "Coverage", due: "2027-01-31", open: 8, closed: 0,
+    { title: "2.3.0", theme: "Coverage", due: "2027-01-31", open: 2, closed: 6,
       desc: "The report is more complete, the task tree is one a contributor can navigate, and the fleet-size claim is measured.", url: GH + "/milestone/6" },
     { title: "2.1.0", theme: "Shipped", due: "2026-10-10", open: 0, closed: 3,
       desc: "The 2.16 floor fixes, the fleet health gate, the check-mode refusal, Debian 12 and Amazon Linux 2023 in CI.", url: GH + "/milestone/4" }
@@ -791,12 +791,14 @@
     each(document.querySelectorAll("[data-lv-version-bare]"), function (n) { n.textContent = rel.tag_name.replace(/^v/, ""); });
   }).catch(function () {});
 
-  get("/actions/workflows/ci.yml/runs?branch=main&status=completed&per_page=1").then(function (data) {
+  // ci.yml runs on pull requests only; weekly.yml re-tests main with CI and
+  // every Molecule scenario, so it is the honest signal for main.
+  get("/actions/workflows/weekly.yml/runs?branch=main&status=completed&per_page=1").then(function (data) {
     var run = data.workflow_runs && data.workflow_runs[0];
     if (!run) return;
     var ok = run.conclusion === "success";
     $("k-ci").textContent = ok ? "Passing" : "Failing";
-    $("v-ci").textContent = "CI on main · 6 distros";
+    $("v-ci").textContent = "weekly on main · 6 distros";
     mark("stat-ci", ok ? "ok" : "fail");
     var badge = $("feed-ci");
     badge.textContent = "";

@@ -124,13 +124,13 @@
         <div class="stats">
           <div class="stat" data-live="pending" id="stat-version">
             <span class="live-dot" aria-hidden="true"></span>
-            <span class="k" id="k-version" data-lv-version>2.2.0</span>
+            <span class="k" id="k-version" data-lv-version>2.3.0</span>
             <span class="v" id="v-version">latest release</span>
           </div>
           <div class="stat" data-live="pending" id="stat-ci">
             <span class="live-dot" aria-hidden="true"></span>
             <span class="k" id="k-ci">6 distros</span>
-            <span class="v" id="v-ci">tested every push</span>
+            <span class="v" id="v-ci">tested every release</span>
           </div>
           <div class="stat" data-live="pending" id="stat-stars">
             <span class="live-dot" aria-hidden="true"></span>
@@ -156,14 +156,14 @@
 
 <div class="strip">
   <div class="wrap strip-inner">
-    <span class="strip-label">Tested on every push in real systemd containers</span>
+    <span class="strip-label">Tested weekly and before every release in real systemd containers</span>
     <div class="distros">
       <span class="distro"><span class="tick">ok:</span> [Ubuntu 24.04]</span>
       <span class="distro"><span class="tick">ok:</span> [Debian 12]</span>
       <span class="distro"><span class="tick">ok:</span> [Rocky Linux 9]</span>
-      <span class="distro"><span class="tick">ok:</span> [Fedora 42]</span>
+      <span class="distro"><span class="tick">ok:</span> [Fedora 44]</span>
       <span class="distro"><span class="tick">ok:</span> [Amazon Linux 2023]</span>
-      <span class="distro"><span class="tick">ok:</span> [openSUSE Leap 15]</span>
+      <span class="distro"><span class="tick">ok:</span> [openSUSE Leap 16.0]</span>
     </div>
   </div>
 </div>
@@ -177,7 +177,9 @@
     <div class="role">
       <div class="role-head"><code>vitals_scan</code><p>Reads every host. Changes nothing.</p></div>
       <ul class="role-tasks">
-        <li><h3>Read-only scan</h3><p>Kernel &amp; bootloader validation, reboot-required per distro, <code>/boot</code> space, SELinux/AppArmor, failed logins, journal errors, memory pressure, core services — plus every enabled unit systemd reports as failed.</p></li>
+        <li><h3>Read-only scan</h3><p>Kernel &amp; bootloader validation, reboot-required per distro, <code>/boot</code> space, journal errors, memory pressure, core services — plus every enabled unit systemd reports as failed.</p></li>
+        <li><h3>Patches and the clock</h3><p>Pending security updates, read from each host's package cache without refreshing it, so a postcheck shows whether the window applied them. And whether the clock is actually synchronised, and how far off it is, not just whether chronyd runs.</p><span class="tag">security_updates_pending</span></li>
+        <li><h3>Security posture</h3><p>SELinux/AppArmor, failed logins, whether a firewall is active, the effective SSH settings from <code>sshd -T</code>, kernel taint, and processes still holding a deleted library after a patch.</p><span class="tag">firewall_inactive</span></li>
         <li><h3>Every mount, space and inodes</h3><p>Used space <em>and</em> used inodes on every real filesystem, not just <code>/boot</code> — plus a mount that unexpectedly went read-only, which is usually the kernel reacting to an I/O error.</p><span class="tag">filesystem_space_low</span></li>
         <li><h3>Saturation, not just free RAM</h3><p>5-minute load <em>per CPU</em>, PSI stall percentages for CPU, memory and I/O, and the swap paging rate — so a host thrashing with free RAM stops reading as healthy.</p><span class="tag">pressure_stall_high</span></li>
         <li><h3>Severity-based triage</h3><p>Every finding is <code>info</code>, <code>warning</code> or <code>critical</code>. Raise <code>linux_vitals_fail_on_severity</code> and only what matters fails a host — everything is still reported.</p><span class="tag">fail_on_severity</span></li>
@@ -187,7 +189,7 @@
     <div class="role">
       <div class="role-head"><code>vitals_heal</code><p>Off unless you turn it on.</p></div>
       <ul class="role-tasks">
-        <li><h3>Opt-in self-healing</h3><p>One restart attempt per enabled, failed systemd unit — and the report says whether it worked. Off by default; it never enables, installs, or masks a unit.</p></li>
+        <li><h3>Opt-in self-healing</h3><p>One restart attempt per enabled, failed systemd unit, bounded by include/exclude lists, a per-host cap, a time window and a timeout — and the report says whether it worked, or why a unit was left alone. Off by default; it never enables, installs, or masks a unit.</p></li>
       </ul>
     </div>
     <div class="role">
@@ -201,7 +203,8 @@
       <ul class="role-tasks">
         <li><h3>Baseline → postcheck diff</h3><p>Snapshot before a maintenance window, snapshot after, correlated by a maintenance id: improved and regressed hosts, RAM deltas, kernel changes, new and resolved findings.</p></li>
         <li><h3>Self-contained dashboard</h3><p>One HTML file plus a versioned JSON report. No CDN, no server — search, sort, filter, and expand any host, offline, forever.</p><span class="tag">dashboard.html.j2</span></li>
-        <li><h3>Notifications</h3><p>Slack Block Kit, email, and a generic webhook — each independent, with credentials kept in <code>.env</code> or vault, never on the command line.</p></li>
+        <li><h3>Notifications and paging</h3><p>Slack Block Kit, an HTML email, a generic webhook, and per-host PagerDuty or Opsgenie pages — each independent, with credentials kept in <code>.env</code> or vault, never on the command line.</p></li>
+        <li><h3>Exports and object storage</h3><p>Opt-in Prometheus textfile and CSV exports, and S3 storage for snapshots and reports, so a baseline taken on one CI runner reaches the postcheck on another.</p><span class="tag">linux_vitals_storage_enabled</span></li>
         <li><h3>A gate for your pipeline</h3><p><code>linux_vitals_fail_on_status</code> fails the run on failing or regressed hosts — after reports and notifications are written, so the evidence always exists.</p><span class="tag">fail_on_status</span></li>
       </ul>
     </div>
@@ -353,8 +356,8 @@
     </div>
 
     <p class="aside">
-      Too many hosts for one run? Shard the fleet: every shard keeps the window's maintenance id, and from the next release
-      each one sets its own <code>linux_vitals_snapshot_shard</code>, so a shard id reused for a different set of hosts is refused
+      Too many hosts for one run? Shard the fleet: every shard keeps the window's maintenance id and sets its own
+      <code>linux_vitals_snapshot_shard</code>, so a shard id reused for a different set of hosts is refused
       instead of silently merged into the comparison.
       <a href="docs/performance/#sharding-a-large-fleet">Sharding a large fleet ↗</a>
     </p>
@@ -387,7 +390,7 @@ ansible-galaxy collection install sameeralam3127.linux_vitals 'community.general
         <div class="code-head"><span class="fname">requirements.yml</span><button class="copy" data-copy="#c-req" type="button">Copy</button></div>
         <pre class="code" id="c-req"><span class="k">collections</span>:
   - <span class="k">name</span>: sameeralam3127.linux_vitals
-    <span class="k">version</span>: <span class="c">"&gt;=<span data-lv-version-bare>2.2.0</span>"</span></pre>
+    <span class="k">version</span>: <span class="c">"&gt;=<span data-lv-version-bare>2.3.0</span>"</span></pre>
       </div>
 
       <div class="panel" id="p-run" role="tabpanel" aria-labelledby="t-run">
@@ -455,7 +458,7 @@ cd linux-vitals/demo &amp;&amp; ./run.sh
           <div class="cb-field">
             <div class="cb-field-head"><label>Tags</label></div>
             <div class="cb-toolbar" id="cb-tags" style="margin:4px 0 0"></div>
-            <p class="cb-help">Leave all off to run everything. Include <code>reporting</code> with any focused tag, or the run produces no output file.</p>
+            <p class="cb-help">Leave all off to run everything. Include <code>reporting</code> with any focused tag, or the run produces no output file. <code>kernel</code>, <code>security</code> and <code>boot</code> also need <code>discovery</code>, or the scan stops before it starts.</p>
           </div>
         </div>
 

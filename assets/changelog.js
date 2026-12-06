@@ -8,6 +8,26 @@ window.LV_CHANGELOG = [
   "highlights": []
  },
  {
+  "version": "2.3.0",
+  "date": "2026-12-06",
+  "summary": "",
+  "sections": {
+   "Added": 9,
+   "Changed": 3,
+   "Fixed": 9,
+   "Security": 5,
+   "Documentation": 4
+  },
+  "highlights": [
+   "Snapshots and reports can be kept in object storage, so baseline and postcheck can run in separate pipeline runs",
+   "The scan reports pending package updates, and fires on pending security updates",
+   "The dashboard shows the TLS certificate summary",
+   "The scan checks whether the clock is actually synchronised, and by how much it is off",
+   "Self-healing can be told what it may restart, when, and how much",
+   "The report says which failed units self-healing did not attempt"
+  ]
+ },
+ {
   "version": "2.2.0",
   "date": "2026-11-03",
   "summary": "",

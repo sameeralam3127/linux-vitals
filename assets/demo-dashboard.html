@@ -95,6 +95,24 @@
 
   a { color: var(--brand); }
 
+  a:focus-visible, button:focus-visible, input:focus-visible, #host-table:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  .skip-link {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 1;
+    padding: 8px 12px;
+    background: var(--surface);
+    color: var(--ink);
+    transform: translateY(-150%);
+  }
+
+  .skip-link:focus { transform: none; }
+
   .topbar {
     display: flex;
     align-items: center;
@@ -271,13 +289,13 @@
     cursor: pointer;
   }
 
-  .chip.is-active {
+  .chip[aria-pressed="true"] {
     background: var(--brand);
     border-color: var(--brand);
-    color: #ffffff;
+    color: #000000;
   }
 
-  #visible-count { color: var(--ink-muted); font-size: 12px; margin-left: auto; }
+  #visible-count { color: var(--ink-secondary); font-size: 12px; margin-left: auto; }
 
   .table-wrap {
     background: var(--surface);
@@ -288,6 +306,7 @@
   }
 
   table { width: 100%; border-collapse: collapse; min-width: 780px; }
+  #host-table:focus-visible { outline-offset: -3px; }
 
   th, td {
     text-align: left;
@@ -298,20 +317,37 @@
   }
 
   th {
-    color: var(--ink-muted);
+    color: var(--ink-secondary);
     text-transform: uppercase;
     font-size: 11px;
     letter-spacing: 0.06em;
     font-weight: 700;
-    cursor: pointer;
     white-space: nowrap;
-    user-select: none;
   }
 
-  th:hover { color: var(--ink); }
+  th[data-sort] { padding: 0; }
 
-  th .arrow { opacity: 0.4; margin-left: 3px; }
-  th.is-sorted .arrow { opacity: 1; }
+  .sort-btn {
+    width: 100%;
+    padding: 12px 14px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    text-transform: inherit;
+    cursor: pointer;
+  }
+
+  .sort-btn:hover, .sort-btn:focus-visible { color: var(--ink); }
+  .sort-btn:focus-visible { outline-offset: -3px; }
+
+  .sort-arrow { opacity: 0.65; margin-left: 3px; }
+  .sort-arrow::before { content: "\21c5"; }
+  th[aria-sort] .sort-arrow { opacity: 1; }
+  th[aria-sort="ascending"] .sort-arrow::before { content: "\2191"; }
+  th[aria-sort="descending"] .sort-arrow::before { content: "\2193"; }
 
   tbody tr.row:hover { background: var(--muted-wash); }
 
@@ -326,6 +362,7 @@
     gap: 6px;
     padding: 4px 10px;
     border-radius: 999px;
+    color: var(--ink);
     font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
@@ -343,6 +380,21 @@
   .pill--critical .dot { background: var(--critical); }
   .pill--muted { background: var(--muted-wash); }
   .pill--muted .dot { background: var(--ink-muted); }
+
+  /* Hosts the play targeted that produced no result (#147). Washed like the
+     unknown-check pills rather than like a failing host: nobody looked. */
+  .not-checked {
+    background: var(--serious-wash);
+    border: 1px solid var(--serious);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 20px;
+  }
+
+  .not-checked h2 { font-size: 15px; margin: 0; }
+  .not-checked p { margin: 6px 0 0; font-size: 13px; color: var(--ink-secondary); }
+  .not-checked ul { margin: 10px 0 0; padding-left: 20px; }
+  .not-checked li { font-size: 13px; margin-bottom: 5px; }
 
   .meter { display: flex; align-items: center; gap: 8px; min-width: 130px; }
   .meter-track {
@@ -392,10 +444,9 @@
 
   .detail-item { font-size: 13px; }
 
-  /* CPU load, pressure stalls and swap (#34), under the RAM meter. The dot
-     carries the status, so the text can stay at full contrast. */
-  .signals { margin-top: 4px; font-size: 11px; color: var(--ink-secondary); white-space: nowrap; }
-  .sig + .sig { margin-left: 8px; }
+  /* CPU load, pressure stalls and swap (#34), under the RAM meter. */
+  .signals { margin-top: 4px; font-size: 11px; color: var(--ink-secondary); }
+  .sig { display: inline-block; margin-right: 8px; white-space: nowrap; }
   .sig::before {
     content: "";
     display: inline-block;
@@ -433,10 +484,14 @@
     table { min-width: 640px; }
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
   @media print {
     :root { --surface: #ffffff; --page: #ffffff; --ink: #000000; --ink-secondary: #333333; --ink-muted: #555555; --shadow: none; }
     body { padding: 0; }
-    .icon-btn, .hero-actions, .toolbar { display: none; }
+    .skip-link, .icon-btn, .hero-actions, .toolbar { display: none; }
     .table-wrap { overflow: visible; border: none; box-shadow: none; }
     table { min-width: 0; }
     .tile, .hero, .table-wrap { box-shadow: none; border: 1px solid #ccc; }
@@ -444,6 +499,7 @@
 </style>
 </head>
 <body>
+<a class="skip-link" href="#host-table">Skip to fleet table</a>
 <div class="page">
   <div class="topbar">
     <div class="brand">LinuxVitals</div>
@@ -455,8 +511,8 @@
       <h1>LinuxVitals Health Check Dashboard
                 <span class="badge">Postcheck</span>
         <span class="badge">ID: CHG-2026-1012</span>              </h1>
-      <p class="meta">Generated 2026-11-03 18:22:23 UTC for 11 managed host(s). 11 Servers Checked, 1 Auto-Fixed, 4 Failing Hosts</p>
-            <p class="meta">Baseline age limit: 72 hours; 0 older, 0 unknown.</p>
+      <p class="meta">Generated 2026-12-06 12:13:45 UTC for 11 managed host(s). 11 Servers Checked, 1 Auto-Fixed, 4 Failing Hosts</p>
+                  <p class="meta">Baseline age limit: 72 hours; 0 older, 0 unknown.</p>
                       </div>
     <div class="hero-actions">
       <button class="btn" id="expand-all" type="button">Expand all</button>
@@ -486,8 +542,11 @@
       <div class="tile-label">Failing</div>
     </div>
     <div class="tile tile--warning">
-      <div class="tile-value">1</div>
+      <div class="tile-value">3</div>
       <div class="tile-label">Hosts with unknown checks</div>
+    </div>    <div class="tile">
+      <div class="tile-value">0</div>
+      <div class="tile-label">Not checked</div>
     </div>
     <div class="tile tile--critical">
       <div class="tile-value">2</div>
@@ -515,41 +574,69 @@
     </div>
       </section>
 
+  
   <section class="toolbar">
-    <input id="search" type="search" placeholder="Search hostname, IP, OS, serial...">
-    <div class="chips" data-filter-group="status">
-      <button class="chip is-active" data-value="all" type="button">All statuses</button>
-      <button class="chip" data-value="Pass" type="button">Pass</button>
-      <button class="chip" data-value="Fail" type="button">Fail</button>
+    <input id="search" type="search" aria-label="Search hosts" placeholder="Search hostname, IP, OS, serial...">
+    <div class="chips" data-filter-group="status" role="group" aria-label="Filter by status">
+      <button class="chip" data-value="all" type="button" aria-pressed="true">All statuses</button>
+      <button class="chip" data-value="Pass" type="button" aria-pressed="false">Pass</button>
+      <button class="chip" data-value="Fail" type="button" aria-pressed="false">Fail</button>
     </div>
-    <div class="chips" data-filter-group="severity">
-      <button class="chip is-active" data-value="all" type="button">All severities</button>
-      <button class="chip" data-value="critical" type="button">Critical</button>
-      <button class="chip" data-value="warning" type="button">Warning</button>
-      <button class="chip" data-value="info" type="button">Info</button>
+    <div class="chips" data-filter-group="severity" role="group" aria-label="Filter by severity">
+      <button class="chip" data-value="all" type="button" aria-pressed="true">All severities</button>
+      <button class="chip" data-value="critical" type="button" aria-pressed="false">Critical</button>
+      <button class="chip" data-value="warning" type="button" aria-pressed="false">Warning</button>
+      <button class="chip" data-value="info" type="button" aria-pressed="false">Info</button>
     </div>
-        <div class="chips" data-filter-group="comparison">
-      <button class="chip is-active" data-value="all" type="button">All changes</button>
-      <button class="chip" data-value="regressed" type="button">Regressed</button>
-      <button class="chip" data-value="improved" type="button">Improved</button>
-      <button class="chip" data-value="new" type="button">New</button>
+        <div class="chips" data-filter-group="comparison" role="group" aria-label="Filter by change">
+      <button class="chip" data-value="all" type="button" aria-pressed="true">All changes</button>
+      <button class="chip" data-value="regressed" type="button" aria-pressed="false">Regressed</button>
+      <button class="chip" data-value="improved" type="button" aria-pressed="false">Improved</button>
+      <button class="chip" data-value="new" type="button" aria-pressed="false">New</button>
     </div>
-        <span id="visible-count"></span>
+        <span id="visible-count" role="status"></span>
   </section>
 
-  <section class="table-wrap">
-    <table id="host-table">
+    <section class="table-wrap">
+    <table id="host-table" tabindex="-1" aria-label="Fleet health">
       <thead>
         <tr>
-          <th data-sort="status">Status <span class="arrow">&#8645;</span></th>
-          <th data-sort="hostname">Host <span class="arrow">&#8645;</span></th>
-          <th data-sort="os">OS <span class="arrow">&#8645;</span></th>
-          <th data-sort="ram">RAM <span class="arrow">&#8645;</span></th>
-          <th data-sort="kernel">Kernel <span class="arrow">&#8645;</span></th>
-          <th data-sort="reboot">Reboot <span class="arrow">&#8645;</span></th>
-          <th data-sort="boot">Boot space <span class="arrow">&#8645;</span></th>
-          <th data-sort="logins">Failed logins <span class="arrow">&#8645;</span></th>
-          <th data-sort="comparison">Change <span class="arrow">&#8645;</span></th>          <th></th>
+            <th scope="col" data-sort="status"><button class="sort-btn" type="button">Status
+    <span class="sort-arrow" aria-hidden="true"></span>
+  </button></th>
+  
+            <th scope="col" data-sort="hostname"><button class="sort-btn" type="button">Host
+    <span class="sort-arrow" aria-hidden="true"></span>
+  </button></th>
+  
+            <th scope="col" data-sort="os"><button class="sort-btn" type="button">OS
+    <span class="sort-arrow" aria-hidden="true"></span>
+  </button></th>
+  
+            <th scope="col" data-sort="ram"><button class="sort-btn" type="button">RAM
+    <span class="sort-arrow" aria-hidden="true"></span>
+  </button></th>
+  
+            <th scope="col" data-sort="kernel"><button class="sort-btn" type="button">Kernel
+    <span class="sort-arrow" aria-hidden="true"></span>
+  </button></th>
+  
+            <th scope="col" data-sort="reboot"><button class="sort-btn" type="button">Reboot
+    <span class="sort-arrow" aria-hidden="true"></span>
+  </button></th>
+  
+            <th scope="col" data-sort="boot"><button class="sort-btn" type="button">Boot space
+    <span class="sort-arrow" aria-hidden="true"></span>
+  </button></th>
+  
+            <th scope="col" data-sort="logins"><button class="sort-btn" type="button">Failed logins
+    <span class="sort-arrow" aria-hidden="true"></span>
+  </button></th>
+  
+            <th scope="col" data-sort="comparison"><button class="sort-btn" type="button">Change
+    <span class="sort-arrow" aria-hidden="true"></span>
+  </button></th>
+            <th scope="col">Details</th>
         </tr>
       </thead>
       <tbody>
@@ -582,12 +669,12 @@
           <td>
             <div class="meter">
               <div class="meter-track"><div class="meter-fill meter-fill--good" style="width: 35.5%;"></div></div>
-              <span class="meter-value">35.5%</span>
+              <span class="meter-value">35.5% (OK)</span>
             </div>
                         <div class="signals">
-              <span class="sig sig--good" title="5-minute load average per CPU">Load 0.09/CPU</span>
-              <span class="sig sig--good" title="Worst pressure stall: share of the last minute tasks waited for CPU, memory or I/O (PSI some avg60)">PSI 0.85%</span>
-              <span class="sig sig--good" title="Pages swapped in and out per second">Swap 0/s</span>
+              <span class="sig sig--good" title="5-minute load average per CPU">Load 0.09/CPU (OK)</span>
+              <span class="sig sig--good" title="Worst pressure stall: share of the last minute tasks waited for CPU, memory or I/O (PSI some avg60)">PSI 0.85% (OK)</span>
+              <span class="sig sig--good" title="Pages swapped in and out per second">Swap 0/s (OK)</span>
             </div>
                       </td>
           <td>
@@ -607,7 +694,8 @@
                     <td>
                         <span class="pill pill--good"><span class="dot"></span>Improved</span>
                       </td>
-                    <td><button class="expand-btn" type="button" data-target="detail-1" aria-expanded="false">&#9662;</button></td>
+                    <td><button class="expand-btn" type="button" aria-controls="detail-1" aria-expanded="false"
+            aria-label="Details for web-01">&#9662;</button></td>
         </tr>
         <tr class="detail-row is-hidden" id="detail-1">
           <td colspan="10">
@@ -640,9 +728,26 @@
                 <span>SELinux: not-installed</span><br>
                 <span>AppArmor: enabled</span><br>
                 <span>Failed logins: 0</span><br>
-                <span>Last failed login: No failed login attempts found</span>
+                <span>Last failed login: No failed login attempts found</span><br>
+                                <span>Firewall (ufw): active</span><br>
+                                                <span>SSH (sshd-T): PermitRootLogin no, PasswordAuthentication no, PermitEmptyPasswords no</span><br>
+                                                <span>Kernel taint: clean</span><br>
+                                <span>Deleted-library processes: 0</span>
               </div>
-              <div class="detail-item">
+                                                                      <div class="detail-item">
+                <strong>Time synchronisation</strong>
+                                <span>Synchronised: <span class="pill pill--good"><span class="dot"></span>yes</span></span><br>
+                                <span>Offset: <span class="muted">n/a</span></span><br>
+                <span>Source: timedatectl</span>
+              </div>
+                                                                                                  <div class="detail-item">
+                <strong>Package updates</strong>
+                                <span>Security: <span class="pill pill--good"><span class="dot"></span>none pending</span></span><br>
+                                <span>All updates: 0</span><br>
+                <span>Metadata age: 1 day(s)</span><br>
+                <span>Source: apt</span>
+              </div>
+                            <div class="detail-item">
                 <strong>Boot partition</strong>
                 <span>Mount: /boot</span><br>
                 <span>Free: 1538.0 MB / 1829.8 MB (84.1%)</span><br>
@@ -684,24 +789,24 @@
               <div class="detail-item">
                 <strong>Self-healing</strong>
                                 <ul class="list"><li>nginx.service: Fixed</li></ul>
-                              </div>
+                                                              </div>
               <div class="detail-item">
                                 <strong>Failed units (0)</strong>
                                 <span class="muted">No failed units.</span>
                               </div>
-              <div class="detail-item">
+                                          <div class="detail-item">
                 <strong>Findings (0)</strong>
                                 <span class="muted">No findings -- all checks passed.</span>
                               </div>
                             <div class="detail-item">
                 <strong>Change vs. baseline</strong>
-                                <span>Baseline age: 0.0 hours (captured 2026-11-03T18:21:54Z)</span><br>
+                                <span>Baseline age: 0.0 hours (captured 2026-12-06T12:13:03Z)</span><br>
                                                 <span>Status: Fail &#8594; Pass</span><br>
                 <span>RAM: 88.0% &#8594; 35.5% (-52.5 pts)</span><br>
                 <span>Kernel: 6.8.0-45-generic &#8594; 6.8.0-45-generic</span><br>
                 <span>Reboot required: Yes &#8594; No</span>
                                                 <strong style="margin-top:8px;">Resolved findings</strong>
-                <ul class="list"><li>Swapping 240 pages/s (180 in, 60 out) over a 2 s sample</li><li>Recent logs contain error or failed entries</li><li>System reboot is required</li><li>Latest installed kernel is not currently running</li><li>Boot partition free space is low</li><li>Recent failed login attempts detected</li><li>/boot is 87.0% full</li></ul>
+                <ul class="list"><li>Swapping 240 pages/s (180 in, 60 out) over a 2 s sample</li><li>Recent logs contain error or failed entries</li><li>System reboot is required</li><li>Latest installed kernel is not currently running</li><li>Boot partition free space is low</li><li>Recent failed login attempts detected</li><li>sshd allows password authentication</li><li>/boot is 87.0% full</li></ul>
                               </div>
                           </div>
           </td>
@@ -735,12 +840,12 @@
           <td>
             <div class="meter">
               <div class="meter-track"><div class="meter-fill meter-fill--good" style="width: 35.5%;"></div></div>
-              <span class="meter-value">35.5%</span>
+              <span class="meter-value">35.5% (OK)</span>
             </div>
                         <div class="signals">
-              <span class="sig sig--good" title="5-minute load average per CPU">Load 0.09/CPU</span>
-              <span class="sig sig--good" title="Worst pressure stall: share of the last minute tasks waited for CPU, memory or I/O (PSI some avg60)">PSI 0.85%</span>
-              <span class="sig sig--good" title="Pages swapped in and out per second">Swap 0/s</span>
+              <span class="sig sig--good" title="5-minute load average per CPU">Load 0.09/CPU (OK)</span>
+              <span class="sig sig--good" title="Worst pressure stall: share of the last minute tasks waited for CPU, memory or I/O (PSI some avg60)">PSI 0.85% (OK)</span>
+              <span class="sig sig--good" title="Pages swapped in and out per second">Swap 0/s (OK)</span>
             </div>
                       </td>
           <td>
@@ -760,7 +865,8 @@
                     <td>
                         <span class="pill pill--muted"><span class="dot"></span>Unchanged</span>
                       </td>
-                    <td><button class="expand-btn" type="button" data-target="detail-2" aria-expanded="false">&#9662;</button></td>
+                    <td><button class="expand-btn" type="button" aria-controls="detail-2" aria-expanded="false"
+            aria-label="Details for web-02">&#9662;</button></td>
         </tr>
         <tr class="detail-row is-hidden" id="detail-2">
           <td colspan="10">
@@ -793,9 +899,26 @@
                 <span>SELinux: not-installed</span><br>
                 <span>AppArmor: enabled</span><br>
                 <span>Failed logins: 0</span><br>
-                <span>Last failed login: No failed login attempts found</span>
+                <span>Last failed login: No failed login attempts found</span><br>
+                                <span>Firewall (ufw): active</span><br>
+                                                <span>SSH (sshd-T): PermitRootLogin no, PasswordAuthentication no, PermitEmptyPasswords no</span><br>
+                                                <span>Kernel taint: clean</span><br>
+                                <span>Deleted-library processes: 0</span>
               </div>
-              <div class="detail-item">
+                                                                      <div class="detail-item">
+                <strong>Time synchronisation</strong>
+                                <span>Synchronised: <span class="pill pill--good"><span class="dot"></span>yes</span></span><br>
+                                <span>Offset: <span class="muted">n/a</span></span><br>
+                <span>Source: timedatectl</span>
+              </div>
+                                                                                                  <div class="detail-item">
+                <strong>Package updates</strong>
+                                <span>Security: <span class="pill pill--good"><span class="dot"></span>none pending</span></span><br>
+                                <span>All updates: 0</span><br>
+                <span>Metadata age: 1 day(s)</span><br>
+                <span>Source: apt</span>
+              </div>
+                            <div class="detail-item">
                 <strong>Boot partition</strong>
                 <span>Mount: /boot</span><br>
                 <span>Free: 1538.0 MB / 1829.8 MB (84.1%)</span><br>
@@ -836,19 +959,19 @@
                               </div>
               <div class="detail-item">
                 <strong>Self-healing</strong>
-                                <span class="muted">No healing actions taken this run.</span>
-                              </div>
+                                                <span class="muted">No healing actions taken this run.</span>
+                                                              </div>
               <div class="detail-item">
                                 <strong>Failed units (0)</strong>
                                 <span class="muted">No failed units.</span>
                               </div>
-              <div class="detail-item">
+                                          <div class="detail-item">
                 <strong>Findings (0)</strong>
                                 <span class="muted">No findings -- all checks passed.</span>
                               </div>
                             <div class="detail-item">
                 <strong>Change vs. baseline</strong>
-                                <span>Baseline age: 0.0 hours (captured 2026-11-03T18:21:54Z)</span><br>
+                                <span>Baseline age: 0.0 hours (captured 2026-12-06T12:13:03Z)</span><br>
                                                 <span>Status: Pass &#8594; Pass</span><br>
                 <span>RAM: 35.5% &#8594; 35.5% (+0.0 pts)</span><br>
                 <span>Kernel: 6.8.0-45-generic &#8594; 6.8.0-45-generic</span><br>
@@ -887,12 +1010,12 @@
           <td>
             <div class="meter">
               <div class="meter-track"><div class="meter-fill meter-fill--good" style="width: 35.5%;"></div></div>
-              <span class="meter-value">35.5%</span>
+              <span class="meter-value">35.5% (OK)</span>
             </div>
                         <div class="signals">
-              <span class="sig sig--good" title="5-minute load average per CPU">Load 0.09/CPU</span>
-              <span class="sig sig--good" title="Worst pressure stall: share of the last minute tasks waited for CPU, memory or I/O (PSI some avg60)">PSI 0.85%</span>
-              <span class="sig sig--good" title="Pages swapped in and out per second">Swap 0/s</span>
+              <span class="sig sig--good" title="5-minute load average per CPU">Load 0.09/CPU (OK)</span>
+              <span class="sig sig--good" title="Worst pressure stall: share of the last minute tasks waited for CPU, memory or I/O (PSI some avg60)">PSI 0.85% (OK)</span>
+              <span class="sig sig--good" title="Pages swapped in and out per second">Swap 0/s (OK)</span>
             </div>
                       </td>
           <td>
@@ -912,7 +1035,8 @@
                     <td>
                         <span class="pill pill--critical"><span class="dot"></span>Regressed</span>
                       </td>
-                    <td><button class="expand-btn" type="button" data-target="detail-3" aria-expanded="false">&#9662;</button></td>
+                    <td><button class="expand-btn" type="button" aria-controls="detail-3" aria-expanded="false"
+            aria-label="Details for web-03">&#9662;</button></td>
         </tr>
         <tr class="detail-row is-hidden" id="detail-3">
           <td colspan="10">
@@ -945,9 +1069,26 @@
                 <span>SELinux: not-installed</span><br>
                 <span>AppArmor: enabled</span><br>
                 <span>Failed logins: 0</span><br>
-                <span>Last failed login: No failed login attempts found</span>
+                <span>Last failed login: No failed login attempts found</span><br>
+                                <span>Firewall (firewalld): active</span><br>
+                                                <span>SSH (sshd-T): PermitRootLogin no, PasswordAuthentication no, PermitEmptyPasswords no</span><br>
+                                                <span>Kernel taint: clean</span><br>
+                                <span>Deleted-library processes: 0</span>
               </div>
-              <div class="detail-item">
+                                                                      <div class="detail-item">
+                <strong>Time synchronisation</strong>
+                                <span>Synchronised: <span class="pill pill--good"><span class="dot"></span>yes</span></span><br>
+                                <span>Offset: <span class="muted">n/a</span></span><br>
+                <span>Source: timedatectl</span>
+              </div>
+                                                                                                  <div class="detail-item">
+                <strong>Package updates</strong>
+                                <span>Security: <span class="pill pill--good"><span class="dot"></span>none pending</span></span><br>
+                                <span>All updates: 0</span><br>
+                <span>Metadata age: 1 day(s)</span><br>
+                <span>Source: apt</span>
+              </div>
+                            <div class="detail-item">
                 <strong>Boot partition</strong>
                 <span>Mount: /boot</span><br>
                 <span>Free: 1538.0 MB / 1829.8 MB (84.1%)</span><br>
@@ -988,13 +1129,13 @@
                               </div>
               <div class="detail-item">
                 <strong>Self-healing</strong>
-                                <span class="muted">No healing actions taken this run.</span>
-                              </div>
+                                                <span class="muted">No healing actions taken this run.</span>
+                                                              </div>
               <div class="detail-item">
                                 <strong>Failed units (0)</strong>
                                 <span class="muted">No failed units.</span>
                               </div>
-              <div class="detail-item">
+                                          <div class="detail-item">
                 <strong>Findings (2)</strong>
                                                 <ul class="list">
                                                                                           <li><span class="pill pill--warning"><span class="dot"></span>warning</span> Kernel installation logs could not be inspected <span class="pill pill--serious"><span class="dot"></span>unknown</span> <span class="muted">Could not check: journalctl exited 1: No journal files were opened due to insufficient permissions.</span></li>
@@ -1003,7 +1144,7 @@
                               </div>
                             <div class="detail-item">
                 <strong>Change vs. baseline</strong>
-                                <span>Baseline age: 0.0 hours (captured 2026-11-03T18:21:54Z)</span><br>
+                                <span>Baseline age: 0.0 hours (captured 2026-12-06T12:13:03Z)</span><br>
                                                 <span>Status: Pass &#8594; Fail</span><br>
                 <span>RAM: 35.5% &#8594; 35.5% (+0.0 pts)</span><br>
                 <span>Kernel: 6.8.0-45-generic &#8594; 6.8.0-45-generic</span><br>
@@ -1043,12 +1184,12 @@
           <td>
             <div class="meter">
               <div class="meter-track"><div class="meter-fill meter-fill--good" style="width: 28.7%;"></div></div>
-              <span class="meter-value">28.7%</span>
+              <span class="meter-value">28.7% (OK)</span>
             </div>
                         <div class="signals">
-              <span class="sig sig--good" title="5-minute load average per CPU">Load 0.11/CPU</span>
-              <span class="sig sig--good" title="Worst pressure stall: share of the last minute tasks waited for CPU, memory or I/O (PSI some avg60)">PSI 0.85%</span>
-              <span class="sig sig--good" title="Pages swapped in and out per second">Swap 0/s</span>
+              <span class="sig sig--good" title="5-minute load average per CPU">Load 0.11/CPU (OK)</span>
+              <span class="sig sig--good" title="Worst pressure stall: share of the last minute tasks waited for CPU, memory or I/O (PSI some avg60)">PSI 0.85% (OK)</span>
+              <span class="sig sig--good" title="Pages swapped in and out per second">Swap 0/s (OK)</span>
             </div>
                       </td>
           <td>
@@ -1068,7 +1209,8 @@
                     <td>
                         <span class="pill pill--good"><span class="dot"></span>Improved</span>
                       </td>
-                    <td><button class="expand-btn" type="button" data-target="detail-4" aria-expanded="false">&#9662;</button></td>
+                    <td><button class="expand-btn" type="button" aria-controls="detail-4" aria-expanded="false"
+            aria-label="Details for db-01">&#9662;</button></td>
         </tr>
         <tr class="detail-row is-hidden" id="detail-4">
           <td colspan="10">
@@ -1101,9 +1243,26 @@
                 <span>SELinux: Enforcing</span><br>
                 <span>AppArmor: not-installed</span><br>
                 <span>Failed logins: 0</span><br>
-                <span>Last failed login: No failed login attempts found</span>
+                <span>Last failed login: No failed login attempts found</span><br>
+                                <span>Firewall (firewalld): active</span><br>
+                                                <span>SSH (sshd-T): PermitRootLogin no, PasswordAuthentication no, PermitEmptyPasswords no</span><br>
+                                                <span>Kernel taint: clean</span><br>
+                                <span>Deleted-library processes: 0</span>
               </div>
-              <div class="detail-item">
+                                                                      <div class="detail-item">
+                <strong>Time synchronisation</strong>
+                                <span>Synchronised: <span class="pill pill--good"><span class="dot"></span>yes</span></span><br>
+                                <span>Offset: -0.012 ms</span><br>
+                <span>Source: chronyc</span>
+              </div>
+                                                                                                  <div class="detail-item">
+                <strong>Package updates</strong>
+                                <span>Security: <span class="pill pill--good"><span class="dot"></span>none pending</span></span><br>
+                                <span>All updates: 0</span><br>
+                <span>Metadata age: 1 day(s)</span><br>
+                <span>Source: dnf</span>
+              </div>
+                            <div class="detail-item">
                 <strong>Boot partition</strong>
                 <span>Mount: /boot</span><br>
                 <span>Free: 669.0 MB / 1014.0 MB (66.0%)</span><br>
@@ -1139,25 +1298,25 @@
                               </div>
               <div class="detail-item">
                 <strong>Self-healing</strong>
-                                <span class="muted">No healing actions taken this run.</span>
-                              </div>
+                                                <span class="muted">No healing actions taken this run.</span>
+                                                              </div>
               <div class="detail-item">
                                 <strong>Failed units (0)</strong>
                                 <span class="muted">No failed units.</span>
                               </div>
-              <div class="detail-item">
+                                          <div class="detail-item">
                 <strong>Findings (0)</strong>
                                 <span class="muted">No findings -- all checks passed.</span>
                               </div>
                             <div class="detail-item">
                 <strong>Change vs. baseline</strong>
-                                <span>Baseline age: 0.0 hours (captured 2026-11-03T18:21:54Z)</span><br>
+                                <span>Baseline age: 0.0 hours (captured 2026-12-06T12:13:03Z)</span><br>
                                                 <span>Status: Fail &#8594; Pass</span><br>
                 <span>RAM: 85.0% &#8594; 28.7% (-56.3 pts)</span><br>
                 <span>Kernel: 5.14.0-427.13.1.el9_4.x86_64 &#8594; 5.14.0-427.13.1.el9_4.x86_64</span><br>
                 <span>Reboot required: Yes &#8594; No</span>
                                                 <strong style="margin-top:8px;">Resolved findings</strong>
-                <ul class="list"><li>I/O pressure: tasks stalled 31.2% of the last minute</li><li>System reboot is required</li><li>Latest installed kernel is not currently running</li><li>Recent failed login attempts detected</li></ul>
+                <ul class="list"><li>I/O pressure: tasks stalled 31.2% of the last minute</li><li>System reboot is required</li><li>Latest installed kernel is not currently running</li><li>Recent failed login attempts detected</li><li>sshd allows root login (PermitRootLogin yes)</li></ul>
                               </div>
                           </div>
           </td>
@@ -1191,12 +1350,12 @@
           <td>
             <div class="meter">
               <div class="meter-track"><div class="meter-fill meter-fill--critical" style="width: 96.2%;"></div></div>
-              <span class="meter-value">96.2%</span>
+              <span class="meter-value">96.2% (Critical)</span>
             </div>
                         <div class="signals">
-              <span class="sig sig--warning" title="5-minute load average per CPU">Load 1.8/CPU</span>
-              <span class="sig sig--critical" title="Worst pressure stall: share of the last minute tasks waited for CPU, memory or I/O (PSI some avg60)">PSI 62.4%</span>
-              <span class="sig sig--critical" title="Pages swapped in and out per second">Swap 2700/s</span>
+              <span class="sig sig--warning" title="5-minute load average per CPU">Load 1.8/CPU (Warning)</span>
+              <span class="sig sig--critical" title="Worst pressure stall: share of the last minute tasks waited for CPU, memory or I/O (PSI some avg60)">PSI 62.4% (Critical)</span>
+              <span class="sig sig--critical" title="Pages swapped in and out per second">Swap 2700/s (Critical)</span>
             </div>
                       </td>
           <td>
@@ -1216,7 +1375,8 @@
                     <td>
                         <span class="pill pill--critical"><span class="dot"></span>Regressed</span>
                       </td>
-                    <td><button class="expand-btn" type="button" data-target="detail-5" aria-expanded="false">&#9662;</button></td>
+                    <td><button class="expand-btn" type="button" aria-controls="detail-5" aria-expanded="false"
+            aria-label="Details for db-02">&#9662;</button></td>
         </tr>
         <tr class="detail-row is-hidden" id="detail-5">
           <td colspan="10">
@@ -1249,9 +1409,26 @@
                 <span>SELinux: Disabled</span><br>
                 <span>AppArmor: not-installed</span><br>
                 <span>Failed logins: 0</span><br>
-                <span>Last failed login: No failed login attempts found</span>
+                <span>Last failed login: No failed login attempts found</span><br>
+                                <span>Firewall (firewalld): active</span><br>
+                                                <span>SSH (sshd-T): PermitRootLogin no, PasswordAuthentication no, PermitEmptyPasswords no</span><br>
+                                                <span>Kernel taint: 1 (a proprietary module was loaded)</span><br>
+                                <span>Deleted-library processes: 0</span>
               </div>
-              <div class="detail-item">
+                                                                      <div class="detail-item">
+                <strong>Time synchronisation</strong>
+                                <span>Synchronised: <span class="pill pill--serious"><span class="dot"></span>unknown</span></span><br>
+                                <span>Offset: <span class="muted">n/a</span></span><br>
+                <span>Source: unavailable</span>
+              </div>
+                                                                                                  <div class="detail-item">
+                <strong>Package updates</strong>
+                                <span>Security: <span class="pill pill--good"><span class="dot"></span>none pending</span></span><br>
+                                <span>All updates: 0</span><br>
+                <span>Metadata age: 1 day(s)</span><br>
+                <span>Source: dnf</span>
+              </div>
+                            <div class="detail-item">
                 <strong>Boot partition</strong>
                 <span>Mount: /boot</span><br>
                 <span>Free: 122.0 MB / 1014.0 MB (12.0%)</span><br>
@@ -1286,14 +1463,14 @@
                               </div>
               <div class="detail-item">
                 <strong>Self-healing</strong>
-                                <span class="muted">No healing actions taken this run.</span>
-                              </div>
+                                                <span class="muted">No healing actions taken this run.</span>
+                                                              </div>
               <div class="detail-item">
                                 <strong>Failed units (0)</strong>
                                 <span class="muted">No failed units.</span>
                               </div>
-              <div class="detail-item">
-                <strong>Findings (12)</strong>
+                                          <div class="detail-item">
+                <strong>Findings (13)</strong>
                                                 <ul class="list">
                                                       <li><span class="pill pill--critical"><span class="dot"></span>critical</span> RAM usage is critical</li>
                                     <li><span class="pill pill--critical"><span class="dot"></span>critical</span> Memory pressure: tasks stalled 62.4% of the last minute</li>
@@ -1306,18 +1483,19 @@
                                     <li><span class="pill pill--warning"><span class="dot"></span>warning</span> Boot partition free space is low</li>
                                     <li><span class="pill pill--warning"><span class="dot"></span>warning</span> Kernel installation or bootloader related failures found in logs</li>
                                     <li><span class="pill pill--warning"><span class="dot"></span>warning</span> SELinux is disabled or unavailable</li>
+                                    <li><span class="pill pill--warning"><span class="dot"></span>warning</span> Kernel is tainted (value 1): a proprietary module was loaded</li>
                                     <li><span class="pill pill--warning"><span class="dot"></span>warning</span> /boot is 88.0% full</li>
                                                                                                                             </ul>
                               </div>
                             <div class="detail-item">
                 <strong>Change vs. baseline</strong>
-                                <span>Baseline age: 0.0 hours (captured 2026-11-03T18:21:55Z)</span><br>
+                                <span>Baseline age: 0.0 hours (captured 2026-12-06T12:13:03Z)</span><br>
                                                 <span>Status: Pass &#8594; Fail</span><br>
                 <span>RAM: 28.7% &#8594; 96.2% (+67.5 pts)</span><br>
                 <span>Kernel: 5.14.0-427.13.1.el9_4.x86_64 &#8594; 5.14.0-427.13.1.el9_4.x86_64</span><br>
                 <span>Reboot required: No &#8594; No</span>
                                 <br><strong style="margin-top:8px;">New findings</strong>
-                <ul class="list"><li>RAM usage is critical</li><li>5-minute load average is 1.8 per CPU (3.6 across 2 CPUs)</li><li>Memory pressure: tasks stalled 62.4% of the last minute</li><li>I/O pressure: tasks stalled 27.8% of the last minute</li><li>Swapping 2700 pages/s (1800 in, 900 out) over a 2 s sample</li><li>sssd is not active</li><li>Time synchronization service is not active</li><li>Default boot entry does not select the latest installed kernel</li><li>Boot partition free space is low</li><li>Kernel installation or bootloader related failures found in logs</li><li>SELinux is disabled or unavailable</li><li>/boot is 88.0% full</li></ul>
+                <ul class="list"><li>RAM usage is critical</li><li>5-minute load average is 1.8 per CPU (3.6 across 2 CPUs)</li><li>Memory pressure: tasks stalled 62.4% of the last minute</li><li>I/O pressure: tasks stalled 27.8% of the last minute</li><li>Swapping 2700 pages/s (1800 in, 900 out) over a 2 s sample</li><li>sssd is not active</li><li>Time synchronization service is not active</li><li>Default boot entry does not select the latest installed kernel</li><li>Boot partition free space is low</li><li>Kernel installation or bootloader related failures found in logs</li><li>SELinux is disabled or unavailable</li><li>Kernel is tainted (value 1): a proprietary module was loaded</li><li>/boot is 88.0% full</li></ul>
                                               </div>
                           </div>
           </td>
@@ -1351,12 +1529,12 @@
           <td>
             <div class="meter">
               <div class="meter-track"><div class="meter-fill meter-fill--good" style="width: 28.7%;"></div></div>
-              <span class="meter-value">28.7%</span>
+              <span class="meter-value">28.7% (OK)</span>
             </div>
                         <div class="signals">
-              <span class="sig sig--good" title="5-minute load average per CPU">Load 0.11/CPU</span>
-              <span class="sig sig--good" title="Worst pressure stall: share of the last minute tasks waited for CPU, memory or I/O (PSI some avg60)">PSI 0.85%</span>
-              <span class="sig sig--good" title="Pages swapped in and out per second">Swap 0/s</span>
+              <span class="sig sig--good" title="5-minute load average per CPU">Load 0.11/CPU (OK)</span>
+              <span class="sig sig--good" title="Worst pressure stall: share of the last minute tasks waited for CPU, memory or I/O (PSI some avg60)">PSI 0.85% (OK)</span>
+              <span class="sig sig--good" title="Pages swapped in and out per second">Swap 0/s (OK)</span>
             </div>
                       </td>
           <td>
@@ -1376,7 +1554,8 @@
                     <td>
                         <span class="pill pill--muted"><span class="dot"></span>Unchanged</span>
                       </td>
-                    <td><button class="expand-btn" type="button" data-target="detail-6" aria-expanded="false">&#9662;</button></td>
+                    <td><button class="expand-btn" type="button" aria-controls="detail-6" aria-expanded="false"
+            aria-label="Details for api-01">&#9662;</button></td>
         </tr>
         <tr class="detail-row is-hidden" id="detail-6">
           <td colspan="10">
@@ -1409,9 +1588,26 @@
                 <span>SELinux: Permissive</span><br>
                 <span>AppArmor: not-installed</span><br>
                 <span>Failed logins: 0</span><br>
-                <span>Last failed login: No failed login attempts found</span>
+                <span>Last failed login: No failed login attempts found</span><br>
+                                <span>Firewall (firewalld): active</span><br>
+                                                <span>SSH (sshd-T): PermitRootLogin no, PasswordAuthentication no, PermitEmptyPasswords no</span><br>
+                                                <span>Kernel taint: clean</span><br>
+                                <span>Deleted-library processes: 0</span>
               </div>
-              <div class="detail-item">
+                                                                      <div class="detail-item">
+                <strong>Time synchronisation</strong>
+                                <span>Synchronised: <span class="pill pill--good"><span class="dot"></span>yes</span></span><br>
+                                <span>Offset: -0.012 ms</span><br>
+                <span>Source: chronyc</span>
+              </div>
+                                                                                                  <div class="detail-item">
+                <strong>Package updates</strong>
+                                <span>Security: <span class="pill pill--good"><span class="dot"></span>none pending</span></span><br>
+                                <span>All updates: 0</span><br>
+                <span>Metadata age: 1 day(s)</span><br>
+                <span>Source: dnf</span>
+              </div>
+                            <div class="detail-item">
                 <strong>Boot partition</strong>
                 <span>Mount: /boot</span><br>
                 <span>Free: 669.0 MB / 1014.0 MB (66.0%)</span><br>
@@ -1447,19 +1643,19 @@
                               </div>
               <div class="detail-item">
                 <strong>Self-healing</strong>
-                                <span class="muted">No healing actions taken this run.</span>
-                              </div>
+                                                <span class="muted">No healing actions taken this run.</span>
+                                                              </div>
               <div class="detail-item">
                                 <strong>Failed units (0)</strong>
                                 <span class="muted">No failed units.</span>
                               </div>
-              <div class="detail-item">
+                                          <div class="detail-item">
                 <strong>Findings (0)</strong>
                                 <span class="muted">No findings -- all checks passed.</span>
                               </div>
                             <div class="detail-item">
                 <strong>Change vs. baseline</strong>
-                                <span>Baseline age: 0.0 hours (captured 2026-11-03T18:21:55Z)</span><br>
+                                <span>Baseline age: 0.0 hours (captured 2026-12-06T12:13:04Z)</span><br>
                                                 <span>Status: Pass &#8594; Pass</span><br>
                 <span>RAM: 28.7% &#8594; 28.7% (+0.0 pts)</span><br>
                 <span>Kernel: 6.1.112-122.189.amzn2023.x86_64 &#8594; 6.1.112-122.189.amzn2023.x86_64</span><br>
@@ -1497,12 +1693,12 @@
           <td>
             <div class="meter">
               <div class="meter-track"><div class="meter-fill meter-fill--good" style="width: 30.9%;"></div></div>
-              <span class="meter-value">30.9%</span>
+              <span class="meter-value">30.9% (OK)</span>
             </div>
                         <div class="signals">
-              <span class="sig sig--good" title="5-minute load average per CPU">Load 0.07/CPU</span>
-              <span class="sig sig--good" title="Worst pressure stall: share of the last minute tasks waited for CPU, memory or I/O (PSI some avg60)">PSI 0.85%</span>
-              <span class="sig sig--good" title="Pages swapped in and out per second">Swap 0/s</span>
+              <span class="sig sig--good" title="5-minute load average per CPU">Load 0.07/CPU (OK)</span>
+              <span class="sig sig--good" title="Worst pressure stall: share of the last minute tasks waited for CPU, memory or I/O (PSI some avg60)">PSI 0.85% (OK)</span>
+              <span class="sig sig--good" title="Pages swapped in and out per second">Swap 0/s (OK)</span>
             </div>
                       </td>
           <td>
@@ -1522,7 +1718,8 @@
                     <td>
                         <span class="pill pill--muted"><span class="dot"></span>Unchanged</span>
                       </td>
-                    <td><button class="expand-btn" type="button" data-target="detail-7" aria-expanded="false">&#9662;</button></td>
+                    <td><button class="expand-btn" type="button" aria-controls="detail-7" aria-expanded="false"
+            aria-label="Details for ws-07">&#9662;</button></td>
         </tr>
         <tr class="detail-row is-hidden" id="detail-7">
           <td colspan="10">
@@ -1555,9 +1752,26 @@
                 <span>SELinux: Enforcing</span><br>
                 <span>AppArmor: not-installed</span><br>
                 <span>Failed logins: 0</span><br>
-                <span>Last failed login: No failed login attempts found</span>
+                <span>Last failed login: No failed login attempts found</span><br>
+                                <span>Firewall (firewalld): active</span><br>
+                                                <span>SSH (sshd-T): PermitRootLogin no, PasswordAuthentication no, PermitEmptyPasswords no</span><br>
+                                                <span>Kernel taint: clean</span><br>
+                                <span>Deleted-library processes: 0</span>
               </div>
-              <div class="detail-item">
+                                                                      <div class="detail-item">
+                <strong>Time synchronisation</strong>
+                                <span>Synchronised: <span class="pill pill--good"><span class="dot"></span>yes</span></span><br>
+                                <span>Offset: -0.012 ms</span><br>
+                <span>Source: chronyc</span>
+              </div>
+                                                                                                  <div class="detail-item">
+                <strong>Package updates</strong>
+                                <span>Security: <span class="pill pill--good"><span class="dot"></span>none pending</span></span><br>
+                                <span>All updates: 0</span><br>
+                <span>Metadata age: 1 day(s)</span><br>
+                <span>Source: dnf</span>
+              </div>
+                            <div class="detail-item">
                 <strong>Boot partition</strong>
                 <span>Mount: /boot</span><br>
                 <span>Free: 672.0 MB / 973.4 MB (69.0%)</span><br>
@@ -1599,19 +1813,19 @@
                               </div>
               <div class="detail-item">
                 <strong>Self-healing</strong>
-                                <span class="muted">No healing actions taken this run.</span>
-                              </div>
+                                                <span class="muted">No healing actions taken this run.</span>
+                                                              </div>
               <div class="detail-item">
                                 <strong>Failed units (0)</strong>
                                 <span class="muted">No failed units.</span>
                               </div>
-              <div class="detail-item">
+                                          <div class="detail-item">
                 <strong>Findings (0)</strong>
                                 <span class="muted">No findings -- all checks passed.</span>
                               </div>
                             <div class="detail-item">
                 <strong>Change vs. baseline</strong>
-                                <span>Baseline age: 0.0 hours (captured 2026-11-03T18:21:55Z)</span><br>
+                                <span>Baseline age: 0.0 hours (captured 2026-12-06T12:13:04Z)</span><br>
                                                 <span>Status: Pass &#8594; Pass</span><br>
                 <span>RAM: 30.9% &#8594; 30.9% (+0.0 pts)</span><br>
                 <span>Kernel: 6.10.10-200.fc40.x86_64 &#8594; 6.10.10-200.fc40.x86_64</span><br>
@@ -1637,6 +1851,7 @@
             data-sort-comparison="2">
           <td>
             <span class="pill pill--critical"><span class="dot"></span>Fail</span>
+                        <span class="pill pill--serious" title="Checks that could not run on this host"><span class="dot"></span>1 unknown</span>
                       </td>
           <td class="host-cell">
             <strong>build-04</strong>
@@ -1649,12 +1864,12 @@
           <td>
             <div class="meter">
               <div class="meter-track"><div class="meter-fill meter-fill--good" style="width: 42.7%;"></div></div>
-              <span class="meter-value">42.7%</span>
+              <span class="meter-value">42.7% (OK)</span>
             </div>
                         <div class="signals">
-              <span class="sig sig--warning" title="5-minute load average per CPU">Load 1.6/CPU</span>
-              <span class="sig sig--good" title="Worst pressure stall: share of the last minute tasks waited for CPU, memory or I/O (PSI some avg60)">PSI 18.4%</span>
-              <span class="sig sig--good" title="Pages swapped in and out per second">Swap 0/s</span>
+              <span class="sig sig--warning" title="5-minute load average per CPU">Load 1.6/CPU (Warning)</span>
+              <span class="sig sig--good" title="Worst pressure stall: share of the last minute tasks waited for CPU, memory or I/O (PSI some avg60)">PSI 18.4% (OK)</span>
+              <span class="sig sig--good" title="Pages swapped in and out per second">Swap 0/s (OK)</span>
             </div>
                       </td>
           <td>
@@ -1674,7 +1889,8 @@
                     <td>
                         <span class="pill pill--muted"><span class="dot"></span>Unchanged</span>
                       </td>
-                    <td><button class="expand-btn" type="button" data-target="detail-8" aria-expanded="false">&#9662;</button></td>
+                    <td><button class="expand-btn" type="button" aria-controls="detail-8" aria-expanded="false"
+            aria-label="Details for build-04">&#9662;</button></td>
         </tr>
         <tr class="detail-row is-hidden" id="detail-8">
           <td colspan="10">
@@ -1707,9 +1923,26 @@
                 <span>SELinux: Enforcing</span><br>
                 <span>AppArmor: not-installed</span><br>
                 <span>Failed logins: 0</span><br>
-                <span>Last failed login: No failed login attempts found</span>
+                <span>Last failed login: No failed login attempts found</span><br>
+                                <span>Firewall (firewalld): active</span><br>
+                                                <span>SSH (sshd-T): PermitRootLogin no, PasswordAuthentication no, PermitEmptyPasswords no</span><br>
+                                                <span>Kernel taint: clean</span><br>
+                                <span>Deleted-library processes: unknown</span>
               </div>
-              <div class="detail-item">
+                                                                      <div class="detail-item">
+                <strong>Time synchronisation</strong>
+                                <span>Synchronised: <span class="pill pill--good"><span class="dot"></span>yes</span></span><br>
+                                <span>Offset: -0.012 ms</span><br>
+                <span>Source: chronyc</span>
+              </div>
+                                                                                                  <div class="detail-item">
+                <strong>Package updates</strong>
+                                <span>Security: <span class="pill pill--good"><span class="dot"></span>none pending</span></span><br>
+                                <span>All updates: 0</span><br>
+                <span>Metadata age: 1 day(s)</span><br>
+                <span>Source: dnf</span>
+              </div>
+                            <div class="detail-item">
                 <strong>Boot partition</strong>
                 <span>Mount: /boot</span><br>
                 <span>Free: 560.0 MB / 973.4 MB (57.5%)</span><br>
@@ -1751,24 +1984,25 @@
                               </div>
               <div class="detail-item">
                 <strong>Self-healing</strong>
-                                <span class="muted">No healing actions taken this run.</span>
-                              </div>
+                                                <span class="muted">No healing actions taken this run.</span>
+                                                              </div>
               <div class="detail-item">
                                 <strong>Failed units (0)</strong>
                                 <span class="muted">No failed units.</span>
                               </div>
-              <div class="detail-item">
-                <strong>Findings (4)</strong>
+                                          <div class="detail-item">
+                <strong>Findings (5)</strong>
                                                 <ul class="list">
                                                                                           <li><span class="pill pill--warning"><span class="dot"></span>warning</span> 5-minute load average is 1.6 per CPU (6.4 across 4 CPUs)</li>
                                     <li><span class="pill pill--warning"><span class="dot"></span>warning</span> System reboot is required</li>
                                     <li><span class="pill pill--warning"><span class="dot"></span>warning</span> Latest installed kernel is not currently running</li>
+                                    <li><span class="pill pill--warning"><span class="dot"></span>warning</span> Processes holding deleted libraries could not be checked <span class="pill pill--serious"><span class="dot"></span>unknown</span> <span class="muted">Could not check: lsof is not installed</span></li>
                                                                         <li><span class="pill pill--muted"><span class="dot"></span>info</span> Recent logs contain error or failed entries</li>
                                                                                         </ul>
                               </div>
                             <div class="detail-item">
                 <strong>Change vs. baseline</strong>
-                                <span>Baseline age: 0.0 hours (captured 2026-11-03T18:21:55Z)</span><br>
+                                <span>Baseline age: 0.0 hours (captured 2026-12-06T12:13:04Z)</span><br>
                                                 <span>Status: Fail &#8594; Fail</span><br>
                 <span>RAM: 42.7% &#8594; 42.7% (+0.0 pts)</span><br>
                 <span>Kernel: 6.10.10-200.fc40.x86_64 &#8594; 6.10.10-200.fc40.x86_64</span><br>
@@ -1789,7 +2023,7 @@
             data-sort-ram="33.8"
             data-sort-kernel="1"
             data-sort-reboot="1"
-            data-sort-boot="98.8"
+            data-sort-boot="70.0"
             data-sort-logins="0"
             data-sort-comparison="2">
           <td>
@@ -1806,12 +2040,12 @@
           <td>
             <div class="meter">
               <div class="meter-track"><div class="meter-fill meter-fill--good" style="width: 33.8%;"></div></div>
-              <span class="meter-value">33.8%</span>
+              <span class="meter-value">33.8% (OK)</span>
             </div>
                         <div class="signals">
-              <span class="sig sig--good" title="5-minute load average per CPU">Load 0.14/CPU</span>
+              <span class="sig sig--good" title="5-minute load average per CPU">Load 0.14/CPU (OK)</span>
               <span class="sig sig--muted" title="Worst pressure stall: share of the last minute tasks waited for CPU, memory or I/O (PSI some avg60)">PSI n/a</span>
-              <span class="sig sig--good" title="Pages swapped in and out per second">Swap 0/s</span>
+              <span class="sig sig--good" title="Pages swapped in and out per second">Swap 0/s (OK)</span>
             </div>
                       </td>
           <td>
@@ -1822,16 +2056,17 @@
                                   </td>
           <td>
             <span class="pill pill--good"><span class="dot"></span>Healthy</span>
-            <div class="subtle">98.8% free</div>
+            <div class="subtle">70.0% free</div>
                         <div class="subtle">
-              <span class="pill pill--good" title="Worst filesystem: /boot/efi">Disk OK</span>
+              <span class="pill pill--good" title="Worst filesystem: /">Disk OK</span>
             </div>
                       </td>
           <td>0</td>
                     <td>
                         <span class="pill pill--muted"><span class="dot"></span>Unchanged</span>
                       </td>
-                    <td><button class="expand-btn" type="button" data-target="detail-9" aria-expanded="false">&#9662;</button></td>
+                    <td><button class="expand-btn" type="button" aria-controls="detail-9" aria-expanded="false"
+            aria-label="Details for app-03">&#9662;</button></td>
         </tr>
         <tr class="detail-row is-hidden" id="detail-9">
           <td colspan="10">
@@ -1864,17 +2099,40 @@
                 <span>SELinux: not-installed</span><br>
                 <span>AppArmor: enabled</span><br>
                 <span>Failed logins: 0</span><br>
-                <span>Last failed login: No failed login attempts found</span>
+                <span>Last failed login: No failed login attempts found</span><br>
+                                <span>Firewall (firewalld): active</span><br>
+                                                <span>SSH (sshd-T): PermitRootLogin no, PasswordAuthentication no, PermitEmptyPasswords no</span><br>
+                                                <span>Kernel taint: clean</span><br>
+                                <span>Deleted-library processes: 0</span>
               </div>
-              <div class="detail-item">
+                                                                      <div class="detail-item">
+                <strong>Time synchronisation</strong>
+                                <span>Synchronised: <span class="pill pill--good"><span class="dot"></span>yes</span></span><br>
+                                <span>Offset: -0.012 ms</span><br>
+                <span>Source: chronyc</span>
+              </div>
+                                                                                                  <div class="detail-item">
+                <strong>Package updates</strong>
+                                <span>Security: <span class="pill pill--good"><span class="dot"></span>none pending</span></span><br>
+                                <span>All updates: 0</span><br>
+                <span>Metadata age: 1 day(s)</span><br>
+                <span>Source: zypper</span>
+              </div>
+                            <div class="detail-item">
                 <strong>Boot partition</strong>
-                <span>Mount: /boot/efi</span><br>
-                <span>Free: 504.7 MB / 511.0 MB (98.8%)</span><br>
+                <span>Mount: /</span><br>
+                <span>Free: 28672.0 MB / 40960.0 MB (70.0%)</span><br>
                 <span>Rescue image: Not available</span>
                               </div>
               <div class="detail-item">
                 <strong>Filesystems</strong>
                                                 <ul class="list">
+                                    <li>
+                    <span class="pill pill--good"><span class="dot"></span>OK</span>
+                    /
+                    &mdash;
+                    30.0% used,
+                    inodes unknown                                                          </li>
                                     <li>
                     <span class="pill pill--good"><span class="dot"></span>OK</span>
                     /boot/efi
@@ -1901,19 +2159,19 @@
                               </div>
               <div class="detail-item">
                 <strong>Self-healing</strong>
-                                <span class="muted">No healing actions taken this run.</span>
-                              </div>
+                                                <span class="muted">No healing actions taken this run.</span>
+                                                              </div>
               <div class="detail-item">
                                 <strong>Failed units (0)</strong>
                                 <span class="muted">No failed units.</span>
                               </div>
-              <div class="detail-item">
+                                          <div class="detail-item">
                 <strong>Findings (0)</strong>
                                 <span class="muted">No findings -- all checks passed.</span>
                               </div>
                             <div class="detail-item">
                 <strong>Change vs. baseline</strong>
-                                <span>Baseline age: 0.0 hours (captured 2026-11-03T18:21:55Z)</span><br>
+                                <span>Baseline age: 0.0 hours (captured 2026-12-06T12:13:04Z)</span><br>
                                                 <span>Status: Pass &#8594; Pass</span><br>
                 <span>RAM: 33.8% &#8594; 33.8% (+0.0 pts)</span><br>
                 <span>Kernel: 6.4.0-150600.23.22-default &#8594; 6.4.0-150600.23.22-default</span><br>
@@ -1934,11 +2192,12 @@
             data-sort-ram="97.0"
             data-sort-kernel="1"
             data-sort-reboot="1"
-            data-sort-boot="98.8"
+            data-sort-boot="70.0"
             data-sort-logins="0"
             data-sort-comparison="2">
           <td>
             <span class="pill pill--critical"><span class="dot"></span>Fail</span>
+                        <span class="pill pill--serious" title="Checks that could not run on this host"><span class="dot"></span>3 unknown</span>
                       </td>
           <td class="host-cell">
             <strong>app-04</strong>
@@ -1951,12 +2210,12 @@
           <td>
             <div class="meter">
               <div class="meter-track"><div class="meter-fill meter-fill--critical" style="width: 97.0%;"></div></div>
-              <span class="meter-value">97.0%</span>
+              <span class="meter-value">97.0% (Critical)</span>
             </div>
                         <div class="signals">
-              <span class="sig sig--good" title="5-minute load average per CPU">Load 0.55/CPU</span>
+              <span class="sig sig--good" title="5-minute load average per CPU">Load 0.55/CPU (OK)</span>
               <span class="sig sig--muted" title="Worst pressure stall: share of the last minute tasks waited for CPU, memory or I/O (PSI some avg60)">PSI n/a</span>
-              <span class="sig sig--good" title="Pages swapped in and out per second">Swap 0/s</span>
+              <span class="sig sig--good" title="Pages swapped in and out per second">Swap 0/s (OK)</span>
             </div>
                       </td>
           <td>
@@ -1967,16 +2226,17 @@
                                   </td>
           <td>
             <span class="pill pill--good"><span class="dot"></span>Healthy</span>
-            <div class="subtle">98.8% free</div>
+            <div class="subtle">70.0% free</div>
                         <div class="subtle">
-              <span class="pill pill--good" title="Worst filesystem: /boot/efi">Disk OK</span>
+              <span class="pill pill--good" title="Worst filesystem: /">Disk OK</span>
             </div>
                       </td>
           <td>0</td>
                     <td>
                         <span class="pill pill--muted"><span class="dot"></span>Unchanged</span>
                       </td>
-                    <td><button class="expand-btn" type="button" data-target="detail-10" aria-expanded="false">&#9662;</button></td>
+                    <td><button class="expand-btn" type="button" aria-controls="detail-10" aria-expanded="false"
+            aria-label="Details for app-04">&#9662;</button></td>
         </tr>
         <tr class="detail-row is-hidden" id="detail-10">
           <td colspan="10">
@@ -2009,17 +2269,40 @@
                 <span>SELinux: not-installed</span><br>
                 <span>AppArmor: enabled</span><br>
                 <span>Failed logins: 0</span><br>
-                <span>Last failed login: No failed login attempts found</span>
+                <span>Last failed login: No failed login attempts found</span><br>
+                                <span>Firewall (firewalld): active</span><br>
+                                                <span>SSH hardening: unknown</span><br>
+                                                <span>Kernel taint: clean</span><br>
+                                <span>Deleted-library processes: 0</span>
               </div>
-              <div class="detail-item">
+                                                                      <div class="detail-item">
+                <strong>Time synchronisation</strong>
+                                <span>Synchronised: <span class="pill pill--warning"><span class="dot"></span>no</span></span><br>
+                                <span>Offset: <span class="muted">n/a</span></span><br>
+                <span>Source: timedatectl</span>
+              </div>
+                                                                                                  <div class="detail-item">
+                <strong>Package updates</strong>
+                                <span>Security: <span class="pill pill--good"><span class="dot"></span>none pending</span></span><br>
+                                <span>All updates: 0</span><br>
+                <span>Metadata age: 1 day(s)</span><br>
+                <span>Source: zypper</span>
+              </div>
+                            <div class="detail-item">
                 <strong>Boot partition</strong>
-                <span>Mount: /boot/efi</span><br>
-                <span>Free: 504.7 MB / 511.0 MB (98.8%)</span><br>
+                <span>Mount: /</span><br>
+                <span>Free: 28672.0 MB / 40960.0 MB (70.0%)</span><br>
                 <span>Rescue image: Not available</span>
                               </div>
               <div class="detail-item">
                 <strong>Filesystems</strong>
                                                 <ul class="list">
+                                    <li>
+                    <span class="pill pill--good"><span class="dot"></span>OK</span>
+                    /
+                    &mdash;
+                    30.0% used,
+                    inodes unknown                                                          </li>
                                     <li>
                     <span class="pill pill--good"><span class="dot"></span>OK</span>
                     /boot/efi
@@ -2046,33 +2329,36 @@
                               </div>
               <div class="detail-item">
                 <strong>Self-healing</strong>
-                                <span class="muted">No healing actions taken this run.</span>
-                              </div>
+                                                <span class="muted">No healing actions taken this run.</span>
+                                                              </div>
               <div class="detail-item">
                                 <strong>Failed units (0)</strong>
                                 <span class="muted">No failed units.</span>
                               </div>
-              <div class="detail-item">
-                <strong>Findings (5)</strong>
+                                          <div class="detail-item">
+                <strong>Findings (8)</strong>
                                                 <ul class="list">
                                                       <li><span class="pill pill--critical"><span class="dot"></span>critical</span> RAM usage is critical</li>
+                                    <li><span class="pill pill--critical"><span class="dot"></span>critical</span> SSH empty-password setting could not be checked <span class="pill pill--serious"><span class="dot"></span>unknown</span> <span class="muted">Could not check: sshd: Connection refused</span></li>
                                                                         <li><span class="pill pill--warning"><span class="dot"></span>warning</span> sssd is not active</li>
                                     <li><span class="pill pill--warning"><span class="dot"></span>warning</span> chronyd or ntp is not installed</li>
                                     <li><span class="pill pill--warning"><span class="dot"></span>warning</span> Kernel installation or bootloader related failures found in logs</li>
+                                    <li><span class="pill pill--warning"><span class="dot"></span>warning</span> SSH root-login setting could not be checked <span class="pill pill--serious"><span class="dot"></span>unknown</span> <span class="muted">Could not check: sshd: Connection refused</span></li>
+                                    <li><span class="pill pill--warning"><span class="dot"></span>warning</span> SSH password-authentication setting could not be checked <span class="pill pill--serious"><span class="dot"></span>unknown</span> <span class="muted">Could not check: sshd: Connection refused</span></li>
                                                                         <li><span class="pill pill--muted"><span class="dot"></span>info</span> Recent logs contain error or failed entries</li>
                                                                                         </ul>
                               </div>
                             <div class="detail-item">
                 <strong>Change vs. baseline</strong>
-                                <span>Baseline age: 0.0 hours (captured 2026-11-03T18:21:55Z)</span><br>
+                                <span>Baseline age: 0.0 hours (captured 2026-12-06T12:13:04Z)</span><br>
                                                 <span>Status: Fail &#8594; Fail</span><br>
                 <span>RAM: 82.0% &#8594; 97.0% (+15.0 pts)</span><br>
                 <span>Kernel: 6.4.0-150600.23.22-default &#8594; 6.4.0-150600.23.22-default</span><br>
                 <span>Reboot required: Yes &#8594; No</span>
                                 <br><strong style="margin-top:8px;">New findings</strong>
-                <ul class="list"><li>RAM usage is critical</li><li>Recent logs contain error or failed entries</li><li>sssd is not active</li><li>chronyd or ntp is not installed</li><li>Kernel installation or bootloader related failures found in logs</li></ul>
+                <ul class="list"><li>RAM usage is critical</li><li>Recent logs contain error or failed entries</li><li>sssd is not active</li><li>chronyd or ntp is not installed</li><li>Kernel installation or bootloader related failures found in logs</li><li>SSH root-login setting could not be checked</li><li>SSH password-authentication setting could not be checked</li><li>SSH empty-password setting could not be checked</li></ul>
                                                 <strong style="margin-top:8px;">Resolved findings</strong>
-                <ul class="list"><li>System reboot is required</li><li>Latest installed kernel is not currently running</li><li>Recent failed login attempts detected</li><li>/ capacity could not be read</li></ul>
+                <ul class="list"><li>System reboot is required</li><li>Latest installed kernel is not currently running</li><li>Recent failed login attempts detected</li><li>Firewall state could not be determined</li><li>/ capacity could not be read</li></ul>
                               </div>
                           </div>
           </td>
@@ -2106,12 +2392,12 @@
           <td>
             <div class="meter">
               <div class="meter-track"><div class="meter-fill meter-fill--good" style="width: 35.5%;"></div></div>
-              <span class="meter-value">35.5%</span>
+              <span class="meter-value">35.5% (OK)</span>
             </div>
                         <div class="signals">
-              <span class="sig sig--good" title="5-minute load average per CPU">Load 0.09/CPU</span>
-              <span class="sig sig--good" title="Worst pressure stall: share of the last minute tasks waited for CPU, memory or I/O (PSI some avg60)">PSI 0.85%</span>
-              <span class="sig sig--good" title="Pages swapped in and out per second">Swap 0/s</span>
+              <span class="sig sig--good" title="5-minute load average per CPU">Load 0.09/CPU (OK)</span>
+              <span class="sig sig--good" title="Worst pressure stall: share of the last minute tasks waited for CPU, memory or I/O (PSI some avg60)">PSI 0.85% (OK)</span>
+              <span class="sig sig--good" title="Pages swapped in and out per second">Swap 0/s (OK)</span>
             </div>
                       </td>
           <td>
@@ -2131,7 +2417,8 @@
                     <td>
                         <span class="pill pill--muted"><span class="dot"></span>New</span>
                       </td>
-                    <td><button class="expand-btn" type="button" data-target="detail-11" aria-expanded="false">&#9662;</button></td>
+                    <td><button class="expand-btn" type="button" aria-controls="detail-11" aria-expanded="false"
+            aria-label="Details for cache-01">&#9662;</button></td>
         </tr>
         <tr class="detail-row is-hidden" id="detail-11">
           <td colspan="10">
@@ -2164,9 +2451,26 @@
                 <span>SELinux: not-installed</span><br>
                 <span>AppArmor: enabled</span><br>
                 <span>Failed logins: 0</span><br>
-                <span>Last failed login: No failed login attempts found</span>
+                <span>Last failed login: No failed login attempts found</span><br>
+                                <span>Firewall (ufw): active</span><br>
+                                                <span>SSH (sshd-T): PermitRootLogin no, PasswordAuthentication no, PermitEmptyPasswords no</span><br>
+                                                <span>Kernel taint: clean</span><br>
+                                <span>Deleted-library processes: 0</span>
               </div>
-              <div class="detail-item">
+                                                                      <div class="detail-item">
+                <strong>Time synchronisation</strong>
+                                <span>Synchronised: <span class="pill pill--good"><span class="dot"></span>yes</span></span><br>
+                                <span>Offset: <span class="muted">n/a</span></span><br>
+                <span>Source: timedatectl</span>
+              </div>
+                                                                                                  <div class="detail-item">
+                <strong>Package updates</strong>
+                                <span>Security: <span class="pill pill--good"><span class="dot"></span>none pending</span></span><br>
+                                <span>All updates: 0</span><br>
+                <span>Metadata age: 1 day(s)</span><br>
+                <span>Source: apt</span>
+              </div>
+                            <div class="detail-item">
                 <strong>Boot partition</strong>
                 <span>Mount: /boot</span><br>
                 <span>Free: 1538.0 MB / 1829.8 MB (84.1%)</span><br>
@@ -2207,13 +2511,13 @@
                               </div>
               <div class="detail-item">
                 <strong>Self-healing</strong>
-                                <span class="muted">No healing actions taken this run.</span>
-                              </div>
+                                                <span class="muted">No healing actions taken this run.</span>
+                                                              </div>
               <div class="detail-item">
                                 <strong>Failed units (0)</strong>
                                 <span class="muted">No failed units.</span>
                               </div>
-              <div class="detail-item">
+                                          <div class="detail-item">
                 <strong>Findings (0)</strong>
                                 <span class="muted">No findings -- all checks passed.</span>
                               </div>
@@ -2284,8 +2588,7 @@
       });
       var show = matchesSearch && matchesFilters;
       row.classList.toggle("is-hidden", !show);
-      var detail = detailRowFor(row);
-      if (detail && !show) { detail.classList.add("is-hidden"); }
+      if (!show) { setExpanded(row, false); }
       if (show) { visible += 1; }
     });
     if (visibleCountEl) { visibleCountEl.textContent = visible + " of " + rows.length + " host(s)"; }
@@ -2299,8 +2602,7 @@
     var chips = Array.prototype.slice.call(group.querySelectorAll(".chip"));
     chips.forEach(function (chip) {
       chip.addEventListener("click", function () {
-        chips.forEach(function (c) { c.classList.remove("is-active"); });
-        chip.classList.add("is-active");
+        chips.forEach(function (c) { c.setAttribute("aria-pressed", c === chip ? "true" : "false"); });
         activeFilters[name] = chip.getAttribute("data-value");
         applyFilters();
       });
@@ -2310,6 +2612,7 @@
   function setExpanded(row, expand) {
     var detail = detailRowFor(row);
     if (!detail) { return; }
+    expand = expand && !row.classList.contains("is-hidden");
     detail.classList.toggle("is-hidden", !expand);
     row.classList.toggle("is-expanded", expand);
     var btn = row.querySelector(".expand-btn");
@@ -2333,14 +2636,15 @@
   if (printBtn) { printBtn.addEventListener("click", function () { window.print(); }); }
 
   var sortState = { key: null, dir: 1 };
-  Array.prototype.slice.call(table.querySelectorAll("th[data-sort]")).forEach(function (th) {
-    th.addEventListener("click", function () {
+  var headers = Array.prototype.slice.call(table.querySelectorAll("th[data-sort]"));
+  headers.forEach(function (th) {
+    th.querySelector(".sort-btn").addEventListener("click", function () {
       var key = th.getAttribute("data-sort");
       sortState.dir = (sortState.key === key) ? -sortState.dir : 1;
       sortState.key = key;
 
-      Array.prototype.slice.call(table.querySelectorAll("th[data-sort]")).forEach(function (h) { h.classList.remove("is-sorted"); });
-      th.classList.add("is-sorted");
+      headers.forEach(function (header) { header.removeAttribute("aria-sort"); });
+      th.setAttribute("aria-sort", sortState.dir === 1 ? "ascending" : "descending");
 
       var pairs = rows.map(function (row) { return [row, detailRowFor(row)]; });
       pairs.sort(function (a, b) {
