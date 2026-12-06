@@ -27,8 +27,10 @@ collection never sets `become`; you grant it in inventory, and the scan only
 needs to read privileged state. The one role that changes a host,
 `vitals_heal`, is off until you set `linux_vitals_heal_enabled: true`, and it
 then tries at most one restart per failed unit, inside the bounds you set.
-`vitals_certs` is the only role that opens outbound connections, and it is
-also off by default. Details: [Threat model](threat-model.md).
+`vitals_certs` is the only role that makes managed hosts open network
+connections, and it is also off by default. Notifications, paging and object
+storage connect from the control node, and only once you configure them.
+Details: [Threat model](threat-model.md).
 
 ## Elsewhere
 

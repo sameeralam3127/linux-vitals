@@ -15,6 +15,7 @@ containers, breaks it on purpose, and needs only Docker and `ansible-core`.
 | **Access** | SSH from the control node to each host |
 | **Privilege** | `become` for checks that read root-only state (journal, `getenforce`, `/boot` stats) and for service restarts if you enable self-healing. See [what `become` actually needs](threat-model.md#become----what-actually-needs-it) |
 | **Collections** | [`community.general`](https://galaxy.ansible.com/community/general) `>=9.0.0`, used only by email notifications. Galaxy installs it with this collection |
+| **Object storage** *(optional)* | `amazon.aws` 10.x and `boto3` on the control node, needed only when `linux_vitals_storage_enabled` is `true`. Galaxy does not install them; see [baseline and postcheck in separate pipeline runs](runbook.md#procedure-baseline-and-postcheck-in-separate-pipeline-runs) |
 
 **ansible-core 2.16 only:** `community.general` 12.x needs ansible-core 2.17+,
 and Galaxy does not pick an older compatible version for you. Pin it in the

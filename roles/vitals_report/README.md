@@ -10,7 +10,10 @@ the before/after comparison for postcheck runs, renders the self-contained
 HTML dashboard and JSON report, manages archive retention, and sends
 Slack/email/generic-webhook summaries, and per-host PagerDuty events or
 Opsgenie alerts (opt-in, `unknown` findings never page). Optionally writes a Prometheus text
-0.0.4 file and a 22-column fleet CSV from the same collected results.
+0.0.4 file and a 22-column fleet CSV from the same collected results, and
+keeps snapshots and reports in S3 or an S3-compatible store
+(`linux_vitals_storage_enabled`), so a baseline and its postcheck can run on
+different control nodes.
 
 ## Role Variables
 
@@ -19,7 +22,8 @@ and [docs/configuration-reference.md](https://github.com/sameeralam3127/linux-vi
 in the parent collection for the full list: maintenance workflow
 (`linux_vitals_phase`, `linux_vitals_maintenance_id`, and
 `linux_vitals_snapshot_shard` for a fleet sharded into several runs),
-output/archiving, optional exports, and each notification channel.
+output/archiving, optional exports, object storage, and each notification
+channel.
 
 Several runs can share the report, archive and snapshot directories. Give each
 its own output path and, for one maintenance window split across runs, its own

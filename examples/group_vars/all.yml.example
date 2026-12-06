@@ -6,6 +6,7 @@
 # override role defaults; role defaults live in:
 #   roles/vitals_scan/defaults/main.yml   (thresholds, log windows)
 #   roles/vitals_heal/defaults/main.yml   (self-healing opt-in)
+#   roles/vitals_certs/defaults/main.yml  (TLS certificate checks opt-in)
 #   roles/vitals_report/defaults/main.yml (output, archiving, notifications)
 
 # linux_vitals_output_path: "{{ inventory_dir }}/reports/linux_vitals_report.html"
@@ -23,6 +24,20 @@
 # linux_vitals_swap_rate_warning_threshold: 100
 # linux_vitals_swap_rate_critical_threshold: 1000
 # linux_vitals_swap_sample_seconds: 2
+
+# Clock synchronisation (#83): offset from the time source, in milliseconds,
+# read while the time-sync daemon runs. systemd-timesyncd reports no offset,
+# so those hosts are checked for synchronisation only.
+# linux_vitals_time_offset_warning_ms: 100
+# linux_vitals_time_offset_critical_ms: 1000
+
+# Pending package updates (#82), read from each host's local package cache,
+# which the scan never refreshes.
+# linux_vitals_security_updates_threshold: 0     # more pending than this fails a host
+# linux_vitals_package_metadata_max_age_days: 7  # older cache: the count is unknown
+# Off by default: almost every host has some update pending.
+# linux_vitals_updates_pending_enabled: true
+# linux_vitals_updates_pending_threshold: 0
 
 # Filesystem capacity and inodes, across every real mount. `tmpfs` and
 # `overlay` are checked by default -- both can back a mount that genuinely
@@ -95,6 +110,11 @@
 #   - host: localhost
 #     port: 443
 #     server_name: www.example.com
+
+# Optional exports (#35), written on the control node. Empty (the default)
+# means off.
+# linux_vitals_metrics_output_path: /var/lib/node_exporter/textfile_collector/linux_vitals.prom
+# linux_vitals_csv_output_path: "{{ inventory_dir }}/reports/linux_vitals_report.csv"
 
 # A postcheck warns when its baseline is older than this many hours; `0`
 # disables the warning. Undated baselines are always reported as unknown-age.
