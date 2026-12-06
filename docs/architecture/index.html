@@ -1201,7 +1201,7 @@ disabled, or run independently:</p>
 
     FLEET ==&gt; SCAN
 
-    SCAN["&lt;b&gt;vitals_scan&lt;/b&gt; — read-only&lt;br/&gt;facts · services · memory · journal&lt;br/&gt;kernel · bootloader · boot space · security"]
+    SCAN["&lt;b&gt;vitals_scan&lt;/b&gt; — read-only&lt;br/&gt;facts · services · memory · filesystems · journal&lt;br/&gt;time sync · pending updates&lt;br/&gt;kernel · bootloader · boot space · security"]
     HEAL["&lt;b&gt;vitals_heal&lt;/b&gt; — opt-in, off by default&lt;br/&gt;one restart per enabled failed unit"]
     CERTS["&lt;b&gt;vitals_certs&lt;/b&gt; — opt-in, off by default&lt;br/&gt;TLS expiry · weak signatures · served vs on disk"]
     REPORT["&lt;b&gt;vitals_report&lt;/b&gt;&lt;br/&gt;snapshot · compare · render · notify"]
@@ -1211,19 +1211,24 @@ disabled, or run independently:</p>
     CERTS ==&gt;|"findings merged"| REPORT
 
     REPORT --&gt; HTML["HTML dashboard&lt;br/&gt;self-contained, no CDN"]
-    REPORT --&gt; JSON["JSON report&lt;br/&gt;schema 2.0"]
-    REPORT --&gt; NOTIFY["Slack · email · webhook&lt;br/&gt;summary only"]
+    REPORT --&gt; JSON["JSON report&lt;br/&gt;schema 2.6"]
+    REPORT --&gt; NOTIFY["Slack · email · webhook&lt;br/&gt;PagerDuty · Opsgenie"]
+    REPORT -.-&gt; EXPORT["Prometheus textfile · CSV&lt;br/&gt;opt-in"]
+    REPORT -.-&gt; STORE["S3 bucket, opt-in&lt;br/&gt;snapshots and reports"]
 
     classDef stage fill:#0b7285,stroke:#095c6b,color:#ffffff
     classDef out fill:#f1f3f5,stroke:#adb5bd,color:#212529
     classDef host fill:#e7f5ff,stroke:#4dabf7,color:#0b3d5c
     class SCAN,HEAL,CERTS,REPORT stage
-    class HTML,JSON,NOTIFY out
+    class HTML,JSON,NOTIFY,EXPORT,STORE out
     class U,R,F,S host</code></pre>
 <ul>
-<li><strong><code>vitals_scan</code></strong> gathers facts, journal/log posture, kernel and bootloader
-  state, boot-partition health, security controls, and failed-login data,
-  then builds one <code>linux_vitals_result</code> fact per host with a <code>final_status</code>
+<li><strong><code>vitals_scan</code></strong> gathers facts, then checks memory and saturation,
+  filesystems, failed and required services, time synchronisation, journal
+  errors, kernel and bootloader state, boot-partition health, pending
+  package updates, and security controls (SELinux/AppArmor, failed logins,
+  firewall, SSH hardening, kernel taint, deleted libraries in use). It
+  builds one <code>linux_vitals_result</code> fact per host with a <code>final_status</code>
   (<code>Pass</code>/<code>Fail</code>) and a list of <code>findings</code>. It never changes anything on the
   managed host.</li>
 <li><strong><code>vitals_heal</code></strong> is entirely gated by <code>linux_vitals_heal_enabled</code>
@@ -1245,8 +1250,8 @@ disabled, or run independently:</p>
   <code>linux_vitals_heal_enabled</code> is always defined regardless of whether the
   role is present in a given play.</li>
 <li><strong><code>vitals_certs</code></strong> is gated by <code>linux_vitals_certs_enabled</code>
-  (default <code>false</code>) and is the only role that opens an outbound network
-  connection: it checks TLS certificate expiry, weak signature algorithms,
+  (default <code>false</code>) and is the only role that makes managed hosts open a
+  network connection: it checks TLS certificate expiry, weak signature algorithms,
   and whether what a host <em>serves</em> matches what is on its disk. It appends
   its findings to the host result <code>vitals_scan</code> already built, then
   re-includes <code>vitals_scan</code>'s <code>tasks/severity.yml</code> to recompute the host
@@ -1259,7 +1264,11 @@ disabled, or run independently:</p>
   overrides), persists baseline/postcheck snapshots, computes the
   before/after comparison, renders the HTML dashboard and JSON report,
   archives historical reports, and sends Slack/email/generic-webhook
-  summaries.</li>
+  summaries. Each of the following is opt-in: paging PagerDuty or Opsgenie
+  per host, writing Prometheus textfile and CSV exports, and keeping
+  snapshots and reports in S3, so a baseline and its postcheck can run on
+  different control nodes. Every outbound connection it makes leaves from
+  the control node.</li>
 </ul>
 <p>Unlike a typical Ansible Galaxy role, these four are deliberately <strong>not</strong>
 independent -- they share one <code>linux_vitals_*</code> variable and fact namespace

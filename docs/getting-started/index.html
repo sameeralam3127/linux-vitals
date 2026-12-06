@@ -1443,6 +1443,10 @@ containers, breaks it on purpose, and needs only Docker and <code>ansible-core</
 <td><strong>Collections</strong></td>
 <td><a href="https://galaxy.ansible.com/community/general"><code>community.general</code></a> <code>&gt;=9.0.0</code>, used only by email notifications. Galaxy installs it with this collection</td>
 </tr>
+<tr>
+<td><strong>Object storage</strong> <em>(optional)</em></td>
+<td><code>amazon.aws</code> 10.x and <code>boto3</code> on the control node, needed only when <code>linux_vitals_storage_enabled</code> is <code>true</code>. Galaxy does not install them; see <a href="../runbook/#procedure-baseline-and-postcheck-in-separate-pipeline-runs">baseline and postcheck in separate pipeline runs</a></td>
+</tr>
 </tbody>
 </table>
 <p><strong>ansible-core 2.16 only:</strong> <code>community.general</code> 12.x needs ansible-core 2.17+,

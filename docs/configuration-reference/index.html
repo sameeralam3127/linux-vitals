@@ -1335,6 +1335,20 @@ Precedence for every setting follows standard Ansible rules: extra vars
 <div class="highlight"><pre><span></span><code><span class="nt">linux_vitals_ram_warning_threshold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">80</span>
 <span class="nt">linux_vitals_ram_critical_threshold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">95</span>
 <span class="nt">linux_vitals_boot_warning_threshold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20</span>
+<span class="nt">linux_vitals_disk_warning_threshold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">80</span><span class="w">          </span><span class="c1"># used %, every real mount</span>
+<span class="nt">linux_vitals_disk_critical_threshold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">95</span>
+<span class="nt">linux_vitals_disk_inode_warning_threshold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">80</span>
+<span class="nt">linux_vitals_disk_inode_critical_threshold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">95</span>
+<span class="nt">linux_vitals_load_warning_threshold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.5</span><span class="w">         </span><span class="c1"># 5-minute load per online CPU</span>
+<span class="nt">linux_vitals_load_critical_threshold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3.0</span>
+<span class="nt">linux_vitals_psi_warning_threshold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">25</span><span class="w">           </span><span class="c1"># pressure stall %, CPU, memory and I/O</span>
+<span class="nt">linux_vitals_psi_critical_threshold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">50</span>
+<span class="nt">linux_vitals_swap_rate_warning_threshold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">100</span><span class="w">    </span><span class="c1"># pages swapped per second</span>
+<span class="nt">linux_vitals_swap_rate_critical_threshold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1000</span>
+<span class="nt">linux_vitals_time_offset_warning_ms</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">100</span><span class="w">         </span><span class="c1"># clock offset from the time source</span>
+<span class="nt">linux_vitals_time_offset_critical_ms</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1000</span>
+<span class="nt">linux_vitals_security_updates_threshold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span><span class="w">       </span><span class="c1"># pending security updates allowed</span>
+<span class="nt">linux_vitals_package_metadata_max_age_days</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">7</span><span class="w">    </span><span class="c1"># an older package cache makes the count unknown</span>
 <span class="nt">linux_vitals_log_window</span><span class="p">:</span><span class="w"> </span><span class="s">"30</span><span class="nv"> </span><span class="s">minutes</span><span class="nv"> </span><span class="s">ago"</span>
 <span class="nt">linux_vitals_audit_log_window</span><span class="p">:</span><span class="w"> </span><span class="s">"7</span><span class="nv"> </span><span class="s">days</span><span class="nv"> </span><span class="s">ago"</span>
 <span class="nt">linux_vitals_log_priority</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">err</span>
@@ -1348,6 +1362,13 @@ Precedence for every setting follows standard Ansible rules: extra vars
 A host fails (<code>final_status: Fail</code>) if RAM usage reaches the critical
 threshold, boot space drops below the warning threshold, or any other finding
 fires (see <a href="../report-guide/#findings">report-guide.md</a> for the full list).</p>
+<p>Pending updates are read from each host's local package cache, which the scan
+never refreshes. <code>linux_vitals_updates_pending_enabled: true</code> adds an <code>info</code>
+finding for pending updates of any kind, above
+<code>linux_vitals_updates_pending_threshold</code>. It is off by default, because almost
+every host has some update pending and the default
+<code>linux_vitals_fail_on_severity</code> would fail it. What each threshold measures:
+<a href="../variable-reference/#vitals_scan----thresholds-and-windows">variable-reference.md</a>.</p>
 <h2 id="self-healing">Self-healing<a class="headerlink" href="#self-healing" title="Permanent link">&para;</a></h2>
 <p>Owned by <code>vitals_heal</code>. Off by default -- LinuxVitals never restarts a
 service unless you opt in:</p>

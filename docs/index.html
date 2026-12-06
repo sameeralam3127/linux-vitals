@@ -1098,8 +1098,10 @@ collection never sets <code>become</code>; you grant it in inventory, and the sc
 needs to read privileged state. The one role that changes a host,
 <code>vitals_heal</code>, is off until you set <code>linux_vitals_heal_enabled: true</code>, and it
 then tries at most one restart per failed unit, inside the bounds you set.
-<code>vitals_certs</code> is the only role that opens outbound connections, and it is
-also off by default. Details: <a href="threat-model/">Threat model</a>.</p>
+<code>vitals_certs</code> is the only role that makes managed hosts open network
+connections, and it is also off by default. Notifications, paging and object
+storage connect from the control node, and only once you configure them.
+Details: <a href="threat-model/">Threat model</a>.</p>
 <h2 id="elsewhere">Elsewhere<a class="headerlink" href="#elsewhere" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="https://sameeralam3127.github.io/linux-vitals/">Project site</a>: command builder and a live demo dashboard</li>
