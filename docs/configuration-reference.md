@@ -13,6 +13,20 @@ Owned by `vitals_scan`. Override in `group_vars/all.yml`:
 linux_vitals_ram_warning_threshold: 80
 linux_vitals_ram_critical_threshold: 95
 linux_vitals_boot_warning_threshold: 20
+linux_vitals_disk_warning_threshold: 80          # used %, every real mount
+linux_vitals_disk_critical_threshold: 95
+linux_vitals_disk_inode_warning_threshold: 80
+linux_vitals_disk_inode_critical_threshold: 95
+linux_vitals_load_warning_threshold: 1.5         # 5-minute load per online CPU
+linux_vitals_load_critical_threshold: 3.0
+linux_vitals_psi_warning_threshold: 25           # pressure stall %, CPU, memory and I/O
+linux_vitals_psi_critical_threshold: 50
+linux_vitals_swap_rate_warning_threshold: 100    # pages swapped per second
+linux_vitals_swap_rate_critical_threshold: 1000
+linux_vitals_time_offset_warning_ms: 100         # clock offset from the time source
+linux_vitals_time_offset_critical_ms: 1000
+linux_vitals_security_updates_threshold: 0       # pending security updates allowed
+linux_vitals_package_metadata_max_age_days: 7    # an older package cache makes the count unknown
 linux_vitals_log_window: "30 minutes ago"
 linux_vitals_audit_log_window: "7 days ago"
 linux_vitals_log_priority: err
@@ -27,6 +41,14 @@ linux_vitals_log_max_lines: 2000
 A host fails (`final_status: Fail`) if RAM usage reaches the critical
 threshold, boot space drops below the warning threshold, or any other finding
 fires (see [report-guide.md](report-guide.md#findings) for the full list).
+
+Pending updates are read from each host's local package cache, which the scan
+never refreshes. `linux_vitals_updates_pending_enabled: true` adds an `info`
+finding for pending updates of any kind, above
+`linux_vitals_updates_pending_threshold`. It is off by default, because almost
+every host has some update pending and the default
+`linux_vitals_fail_on_severity` would fail it. What each threshold measures:
+[variable-reference.md](variable-reference.md#vitals_scan----thresholds-and-windows).
 
 ## Self-healing
 

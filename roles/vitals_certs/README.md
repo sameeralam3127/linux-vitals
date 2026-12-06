@@ -4,8 +4,8 @@ Opt-in TLS certificate expiry and hardening checks, part of the
 [LinuxVitals](https://github.com/sameeralam3127/linux-vitals) collection
 (`sameeralam3127.linux_vitals`).
 
-This is the only role in the collection that can open an outbound network
-connection. It is gated by `linux_vitals_certs_enabled` (default `false`)
+This is the only role in the collection that makes managed hosts open
+network connections. It is gated by `linux_vitals_certs_enabled` (default `false`)
 -- with it left at the default, this role's tasks are skipped and nothing
 on managed hosts is read or contacted.
 

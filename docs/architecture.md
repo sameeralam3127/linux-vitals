@@ -24,7 +24,7 @@ flowchart TB
 
     FLEET ==> SCAN
 
-    SCAN["<b>vitals_scan</b> — read-only<br/>facts · services · memory · journal<br/>kernel · bootloader · boot space · security"]
+    SCAN["<b>vitals_scan</b> — read-only<br/>facts · services · memory · filesystems · journal<br/>time sync · pending updates<br/>kernel · bootloader · boot space · security"]
     HEAL["<b>vitals_heal</b> — opt-in, off by default<br/>one restart per enabled failed unit"]
     CERTS["<b>vitals_certs</b> — opt-in, off by default<br/>TLS expiry · weak signatures · served vs on disk"]
     REPORT["<b>vitals_report</b><br/>snapshot · compare · render · notify"]
@@ -34,20 +34,25 @@ flowchart TB
     CERTS ==>|"findings merged"| REPORT
 
     REPORT --> HTML["HTML dashboard<br/>self-contained, no CDN"]
-    REPORT --> JSON["JSON report<br/>schema 2.0"]
-    REPORT --> NOTIFY["Slack · email · webhook<br/>summary only"]
+    REPORT --> JSON["JSON report<br/>schema 2.6"]
+    REPORT --> NOTIFY["Slack · email · webhook<br/>PagerDuty · Opsgenie"]
+    REPORT -.-> EXPORT["Prometheus textfile · CSV<br/>opt-in"]
+    REPORT -.-> STORE["S3 bucket, opt-in<br/>snapshots and reports"]
 
     classDef stage fill:#0b7285,stroke:#095c6b,color:#ffffff
     classDef out fill:#f1f3f5,stroke:#adb5bd,color:#212529
     classDef host fill:#e7f5ff,stroke:#4dabf7,color:#0b3d5c
     class SCAN,HEAL,CERTS,REPORT stage
-    class HTML,JSON,NOTIFY out
+    class HTML,JSON,NOTIFY,EXPORT,STORE out
     class U,R,F,S host
 ```
 
-- **`vitals_scan`** gathers facts, journal/log posture, kernel and bootloader
-  state, boot-partition health, security controls, and failed-login data,
-  then builds one `linux_vitals_result` fact per host with a `final_status`
+- **`vitals_scan`** gathers facts, then checks memory and saturation,
+  filesystems, failed and required services, time synchronisation, journal
+  errors, kernel and bootloader state, boot-partition health, pending
+  package updates, and security controls (SELinux/AppArmor, failed logins,
+  firewall, SSH hardening, kernel taint, deleted libraries in use). It
+  builds one `linux_vitals_result` fact per host with a `final_status`
   (`Pass`/`Fail`) and a list of `findings`. It never changes anything on the
   managed host.
 - **`vitals_heal`** is entirely gated by `linux_vitals_heal_enabled`
@@ -69,8 +74,8 @@ flowchart TB
   `linux_vitals_heal_enabled` is always defined regardless of whether the
   role is present in a given play.
 - **`vitals_certs`** is gated by `linux_vitals_certs_enabled`
-  (default `false`) and is the only role that opens an outbound network
-  connection: it checks TLS certificate expiry, weak signature algorithms,
+  (default `false`) and is the only role that makes managed hosts open a
+  network connection: it checks TLS certificate expiry, weak signature algorithms,
   and whether what a host *serves* matches what is on its disk. It appends
   its findings to the host result `vitals_scan` already built, then
   re-includes `vitals_scan`'s `tasks/severity.yml` to recompute the host
@@ -83,7 +88,11 @@ flowchart TB
   overrides), persists baseline/postcheck snapshots, computes the
   before/after comparison, renders the HTML dashboard and JSON report,
   archives historical reports, and sends Slack/email/generic-webhook
-  summaries.
+  summaries. Each of the following is opt-in: paging PagerDuty or Opsgenie
+  per host, writing Prometheus textfile and CSV exports, and keeping
+  snapshots and reports in S3, so a baseline and its postcheck can run on
+  different control nodes. Every outbound connection it makes leaves from
+  the control node.
 
 Unlike a typical Ansible Galaxy role, these four are deliberately **not**
 independent -- they share one `linux_vitals_*` variable and fact namespace

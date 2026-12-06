@@ -38,7 +38,7 @@ you opt in, it restarts the failed services it can fix.
 | **No agent** | Nothing is installed on managed hosts. SSH and the Python Ansible already needs |
 | **You own `become`** | The collection never sets it. The scan only needs to read privileged state; [what `become` needs](https://sameeralam3127.github.io/linux-vitals/docs/threat-model/#become----what-actually-needs-it) |
 | **Bounded healing** | At most one restart per failed unit, with include/exclude lists, a per-host cap, a time window and a timeout |
-| **No outbound calls** | Unless you enable TLS endpoint checks or a notification channel |
+| **No outbound calls** | Unless you enable TLS endpoint checks, a notification channel, or object storage |
 | **Secrets stay put** | Credentials never reach a managed host or a report |
 
 ## Try it in 60 seconds, no fleet required
@@ -89,7 +89,7 @@ ansible-playbook -i inventory.ini sameeralam3127.linux_vitals.healthcheck
 
 ```
 reports/linux_vitals_report.html   # the dashboard
-reports/linux_vitals_report.json   # the same data, for tooling (schema 2.4)
+reports/linux_vitals_report.json   # the same data, for tooling (schema 2.6)
 ```
 
 By default the run reports and exits `0` even when hosts fail checks. To make
