@@ -32,7 +32,7 @@ body:
     attributes:
       label: LinuxVitals version
       description: "`ansible-galaxy collection list sameeralam3127.linux_vitals`"
-      placeholder: "1.2.0"
+      placeholder: "2.3.0"
     validations:
       required: true
 
