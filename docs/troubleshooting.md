@@ -166,12 +166,14 @@ snapshots are separate and do not need to be deleted.
 
 ## Unreadable system journals
 
-`log_errors` and `kernel_install_failures` are `unknown` with a reason when
-journal access is denied, `journalctl` fails, or the host does not use systemd.
-An empty successful system-journal read is clean. Without `become` or journal
-group access, expect unknown findings rather than zero errors. Inspect the
-reason before changing journal permissions or the requested time window.
-See [the finding contract](report-guide.md#status-when-a-check-could-not-run).
+`log_errors` is `unknown` with a reason when journal access is denied,
+`journalctl` fails, or the host does not use systemd. An empty successful
+system-journal read is clean. Without `become` or journal group access, expect
+`log_errors` to be `unknown` rather than zero errors (and
+`kernel.install_failure_excerpt` to be empty; `kernel_install_failures` checks
+on-disk kernel artefacts instead). Inspect the reason before changing journal
+permissions or the requested time window. See
+[the finding contract](report-guide.md#status-when-a-check-could-not-run).
 
 ## Failed logins or AppArmor reported as unknown
 

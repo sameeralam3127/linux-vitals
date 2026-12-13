@@ -171,3 +171,13 @@ state:
         security_exit=0
         security=0
         detail=
+    kernel_install:
+      ran: true
+      rc: 0
+      kernel: ''
+      layout: none
+      initramfs_status: not-checked
+      initramfs_path: ''
+      modules_dep_status: not-checked
+      bootloader_entry_status: not-checked
+      reason: ''

@@ -32,9 +32,11 @@ argument_specs:
         default: "7 days ago"
         description:
           - How far back C(journalctl) is scanned for kernel, grub, dracut, and
-            initramfs failure lines.
-          - Longer than C(linux_vitals_log_window) because a failed kernel
-            install is worth catching well after the fact.
+            initramfs failure lines that populate
+            C(kernel_install_failure_excerpt) and C(kernel_install_failures) as
+            diagnostic evidence.
+          - Does not trigger the C(kernel_install_failures) finding, which
+            checks the latest installed kernel's on-disk artefacts instead.
           - The lines are matched on the managed host, so the whole window is
             read there, but only matching lines reach the control node.
       linux_vitals_log_priority:
@@ -55,13 +57,13 @@ argument_specs:
         description:
           - The most journal lines either scan returns per host. The error scan
             keeps the newest entries in C(linux_vitals_log_window), and the
-            kernel-failure scan keeps the newest matching lines in
+            audit excerpt scan keeps the newest matching lines in
             C(linux_vitals_audit_log_window).
           - Bounds what each host sends to the control node, however large its
             journal is. A count that reaches the cap means at least that many.
-          - Must be at least C(1). A smaller value makes both journal findings
+          - Must be at least C(1). A smaller value makes C(log_errors)
             C(unknown) rather than reporting a scan that looked at nothing as
-            clean.
+            clean, and truncates the audit excerpt.
       linux_vitals_ram_warning_threshold:
         type: int
         default: 80

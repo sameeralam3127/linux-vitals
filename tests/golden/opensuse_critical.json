@@ -80,7 +80,7 @@
     },
     {
       "id": "kernel_install_failures",
-      "message": "Kernel installation or bootloader related failures found in logs",
+      "message": "Incomplete install for kernel 6.4.0-150600.23.22-default: no bootloader entry for 6.4.0-150600.23.22-default",
       "severity": "warning",
       "status": "fail"
     },
@@ -116,10 +116,21 @@
   "healing_results": [],
   "hostname": "app-04",
   "ip_address": "golden-opensuse_critical",
+  "kernel_install_artefacts": {
+    "bootloader_entry": "missing",
+    "initramfs": "present",
+    "initramfs_path": "/boot/initrd-6.4.0-150600.23.22-default",
+    "layout": "grub",
+    "modules_dep": "present"
+  },
   "kernel_install_failure_excerpt": [
     "2026-09-24T07:18:10+0000 app-04 grub2-mkconfig[5102]: /etc/grub.d/40_custom: line 7: syntax error near unexpected token"
   ],
   "kernel_install_failures": 1,
+  "kernel_install_missing_artefacts": [
+    "bootloader_entry"
+  ],
+  "kernel_install_state": "incomplete",
   "kernel_taint": {
     "reasons": [],
     "supported": true,

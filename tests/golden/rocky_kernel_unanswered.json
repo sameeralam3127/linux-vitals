@@ -58,8 +58,17 @@
   "healing_results": [],
   "hostname": "db-02",
   "ip_address": "10.0.4.22",
+  "kernel_install_artefacts": {
+    "bootloader_entry": "not-checked",
+    "initramfs": "not-checked",
+    "initramfs_path": "",
+    "layout": "none",
+    "modules_dep": "not-checked"
+  },
   "kernel_install_failure_excerpt": [],
   "kernel_install_failures": 0,
+  "kernel_install_missing_artefacts": [],
+  "kernel_install_state": "unavailable",
   "kernel_taint": {
     "reasons": [],
     "supported": true,

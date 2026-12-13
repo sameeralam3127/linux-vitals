@@ -447,5 +447,5 @@ def _render_report(tmp_path: Path, **fields) -> dict:
 )
 def test_the_json_report_carries_updates_per_host(tmp_path: Path, fields: dict, expected: dict) -> None:
     report = _render_report(tmp_path, **fields)
-    assert report["schema_version"] == "2.6"
+    assert report["schema_version"] == "2.7"
     assert report["hosts"][0]["updates"] == expected

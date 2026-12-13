@@ -36,7 +36,7 @@ Three things, in this order.
 `vitals_scan` reads the journal twice: entries at `linux_vitals_log_priority`
 (default `err`) or worse over `linux_vitals_log_window` for `log_errors`, and
 kernel/bootloader failure lines over `linux_vitals_audit_log_window`, which
-defaults to **7 days**, for `kernel_install_failures`.
+defaults to **7 days**, for the `kernel.install_failure_excerpt` evidence.
 
 Until [#23](https://github.com/sameeralam3127/linux-vitals/issues/23) both
 reads registered the **entire window** as `stdout`, transferred it to the

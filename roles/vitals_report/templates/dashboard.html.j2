@@ -805,6 +805,16 @@
                 <span>Running: {{ result.running_kernel | e }}</span><br>
                 <span>Latest installed: {{ result.latest_installed_kernel | e }}</span><br>
                 <span>Installed: {{ result.latest_kernel_updated_at | e }}</span><br>
+                {% if result.kernel_install_state is defined %}
+                {% set ki_state = result.kernel_install_state | default('unavailable', true) %}
+                {% set ki_missing = result.kernel_install_missing_artefacts | default([]) %}
+                <span>Install state:
+                  {% if ki_state == 'complete' %}<span class="pill pill--good"><span class="dot"></span>complete</span>
+                  {% elif ki_state == 'incomplete' %}<span class="pill pill--warning"><span class="dot"></span>incomplete</span> ({{ ki_missing | join(', ') | e }})
+                  {% elif ki_state == 'unknown' %}<span class="pill pill--serious"><span class="dot"></span>unknown</span>
+                  {% else %}{{ ki_state | e }}{% endif %}
+                </span><br>
+                {% endif %}
                 <span>{{ result.bootloader_validation_message | e }}</span><br>
                 <span>Default entry ({{ result.bootloader_default_source | e }}): {{ (result.bootloader_default_entry if result.bootloader_default_entry else 'Not available') | e }}</span>
               </div>
@@ -925,7 +935,7 @@
                 {% endif %}
               </div>
               <div class="detail-item">
-                <strong>Kernel/bootloader failures ({{ result.kernel_install_failures }})</strong>
+                <strong>Kernel/bootloader log matches ({{ result.kernel_install_failures }})</strong>
                 {% if result.kernel_install_failure_excerpt %}
                 <ul class="list">{% for item in result.kernel_install_failure_excerpt %}<li>{{ item | e }}</li>{% endfor %}</ul>
                 {% else %}

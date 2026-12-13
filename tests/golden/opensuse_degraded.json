@@ -84,8 +84,17 @@
   "healing_results": [],
   "hostname": "app-03",
   "ip_address": "10.0.6.13",
+  "kernel_install_artefacts": {
+    "bootloader_entry": "present",
+    "initramfs": "present",
+    "initramfs_path": "/boot/initrd-6.4.0-150600.23.25-default",
+    "layout": "grub",
+    "modules_dep": "present"
+  },
   "kernel_install_failure_excerpt": [],
   "kernel_install_failures": 0,
+  "kernel_install_missing_artefacts": [],
+  "kernel_install_state": "complete",
   "kernel_taint": {
     "reasons": [],
     "supported": true,

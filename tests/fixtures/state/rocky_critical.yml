@@ -157,3 +157,13 @@ state:
         security_exit=0
         security=0
         detail=
+    kernel_install:
+      ran: true
+      rc: 0
+      kernel: 5.14.0-427.13.1.el9_4.x86_64
+      layout: grub
+      initramfs_status: missing
+      initramfs_path: /boot/initramfs-5.14.0-427.13.1.el9_4.x86_64.img
+      modules_dep_status: present
+      bootloader_entry_status: present
+      reason: ''

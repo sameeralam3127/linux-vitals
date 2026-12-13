@@ -88,8 +88,17 @@
   "healing_results": [],
   "hostname": "build-04",
   "ip_address": "10.0.5.44",
+  "kernel_install_artefacts": {
+    "bootloader_entry": "present",
+    "initramfs": "present",
+    "initramfs_path": "/boot/efi/11112222333344445555666677778888/6.10.10-200.fc40.x86_64/initrd",
+    "layout": "systemd-boot",
+    "modules_dep": "present"
+  },
   "kernel_install_failure_excerpt": [],
   "kernel_install_failures": 0,
+  "kernel_install_missing_artefacts": [],
+  "kernel_install_state": "complete",
   "kernel_taint": {
     "reasons": [],
     "supported": true,

@@ -56,6 +56,9 @@
 - name: Probe the journal for kernel install failures
   ansible.builtin.import_tasks: kernel_install_failures.yml
 
+- name: Probe latest kernel installation state
+  ansible.builtin.import_tasks: kernel_install_state.yml
+
 - name: Probe CPU load, pressure stalls and swap activity
   ansible.builtin.import_tasks: pressure.yml
 
@@ -95,6 +98,9 @@
 
 - name: Parse the probes into discovery facts
   ansible.builtin.import_tasks: extended_facts.yml
+
+- name: Evaluate latest kernel installation state
+  ansible.builtin.import_tasks: kernel_install_facts.yml
 
 - name: Derive reboot requirement facts
   ansible.builtin.include_tasks: reboot_facts.yml

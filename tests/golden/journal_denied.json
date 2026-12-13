@@ -60,13 +60,6 @@
       "reason": "journalctl exited 1: No journal files were opened due to insufficient permissions.",
       "severity": "info",
       "status": "unknown"
-    },
-    {
-      "id": "kernel_install_failures",
-      "message": "Kernel installation logs could not be inspected",
-      "reason": "journalctl exited 1: No journal files were opened due to insufficient permissions.",
-      "severity": "warning",
-      "status": "unknown"
     }
   ],
   "firewall": {
@@ -79,8 +72,17 @@
   "healing_results": [],
   "hostname": "web-01",
   "ip_address": "10.0.3.11",
+  "kernel_install_artefacts": {
+    "bootloader_entry": "present",
+    "initramfs": "present",
+    "initramfs_path": "/boot/initrd.img-6.8.0-45-generic",
+    "layout": "grub",
+    "modules_dep": "present"
+  },
   "kernel_install_failure_excerpt": [],
   "kernel_install_failures": 0,
+  "kernel_install_missing_artefacts": [],
+  "kernel_install_state": "complete",
   "kernel_taint": {
     "reasons": [],
     "supported": true,
@@ -153,11 +155,11 @@
   "security_updates_pending_count": 0,
   "selinux_status": "not-installed",
   "services_healed": [],
-  "severity": "warning",
+  "severity": "info",
   "severity_counts": {
     "critical": 0,
     "info": 1,
-    "warning": 1
+    "warning": 0
   },
   "ssh_hardening": {
     "detection_supported": true,
@@ -169,7 +171,7 @@
   "time_offset_ms": null,
   "time_sync_source": "timedatectl",
   "time_sync_synchronised": true,
-  "unknown_count": 2,
+  "unknown_count": 1,
   "updates_metadata_age_days": 1,
   "updates_pending_count": 0,
   "updates_source": "apt",

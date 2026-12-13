@@ -90,8 +90,10 @@
       # The count and the excerpt are all that is kept, not every match.
       - linux_vitals_log_matches is not defined
       - linux_vitals_kernel_failure_matches is not defined
-      # A filtered read that matched is a finding, not an unknown.
-      - flood_findings | map(attribute='status') | list == ['fail', 'fail']
+      # A filtered read that matched is a finding for log_errors, not an unknown,
+      # and journal lines never trigger kernel_install_failures (#120).
+      - flood_findings | map(attribute='id') | list == ['log_errors']
+      - flood_findings | map(attribute='status') | list == ['fail']
     fail_msg: >-
       Scan of a {{ vitals_flood_lines }}-entry flood with a cap of
       {{ vitals_flood_cap }}: log_errors={{ linux_vitals_log_errors }},

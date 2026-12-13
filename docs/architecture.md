@@ -215,17 +215,19 @@ The files run in three phases, in this order:
 | 6 | `reboot_probes.yml` | probes: the Debian, RedHat and SUSE reboot checks (one runs) | `kernel` |
 | 7 | `security.yml` | probes: `getenforce`, `aa-status` | `security` |
 | 8 | `rescue_image.yml` | probe: rescue images in `/boot` | `boot` |
-| 9 | `kernel_install_failures.yml` | probe: kernel/bootloader failures in the journal | `kernel` |
-| 10 | `pressure.yml` | probe: load average, CPU count, PSI, swap use and paging rate | `kernel`, `security`, `boot` |
-| 11 | `journal_facts.yml` | whether each journal probe could read; counts and excerpts | `kernel`; `kernel`, `security`, `boot` |
-| 12 | `memory.yml` | RAM usage | `kernel`, `security`, `boot` |
-| 13 | `pressure_facts.yml` | CPU load, pressure stalls and swap: values and statuses | `kernel`, `security`, `boot` |
-| 14 | `extended_facts.yml` | parses every probe into `linux_vitals_*` facts | `kernel`, `security`, `boot` |
-| 15 | `reboot_facts.yml` (include) | whether a reboot is required, and why | `kernel` |
-| 16 | `bootloader_facts.yml` | whether the default entry boots the latest kernel | `kernel` |
-| 17 | `boot_space.yml` | the filesystem the kernels are on (the one holding `/boot`, or the ESP on systemd-boot) and its free space | `boot` |
-| 18 | `filesystems.yml` | capacity, inodes and read-only state across every scoped mount; the findings each raises | `boot` |
-| 19 | `services.yml` (include) | the required-service status map | -- |
+| 9 | `kernel_install_failures.yml` | probe: kernel/bootloader failure lines in the journal (excerpt evidence only) | `kernel` |
+| 10 | `kernel_install_state.yml` | probe: latest kernel initramfs, `modules.dep`, and bootloader entry state | `kernel` |
+| 11 | `pressure.yml` | probe: load average, CPU count, PSI, swap use and paging rate | `kernel`, `security`, `boot` |
+| 12 | `journal_facts.yml` | whether each journal probe could read; counts and excerpts | `kernel`; `kernel`, `security`, `boot` |
+| 13 | `memory.yml` | RAM usage | `kernel`, `security`, `boot` |
+| 14 | `pressure_facts.yml` | CPU load, pressure stalls and swap: values and statuses | `kernel`, `security`, `boot` |
+| 15 | `extended_facts.yml` | parses every probe into `linux_vitals_*` facts | `kernel`, `security`, `boot` |
+| 16 | `kernel_install_facts.yml` | evaluates latest-kernel install state (`complete`/`incomplete`/`unknown`/`unavailable`) | `kernel` |
+| 17 | `reboot_facts.yml` (include) | whether a reboot is required, and why | `kernel` |
+| 18 | `bootloader_facts.yml` | whether the default entry boots the latest kernel | `kernel` |
+| 19 | `boot_space.yml` | the filesystem the kernels are on (the one holding `/boot`, or the ESP on systemd-boot) and its free space | `boot` |
+| 20 | `filesystems.yml` | capacity, inodes and read-only state across every scoped mount; the findings each raises | `boot` |
+| 21 | `services.yml` (include) | the required-service status map | -- |
 
 Where a file holds tasks with different tags, they are separated by `;` in
 the order of the tasks. Every task also carries `discovery`, applied by

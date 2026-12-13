@@ -5,7 +5,7 @@
 > refactor ([#98](https://github.com/sameeralam3127/linux-vitals/issues/98))
 > builds against, written before the tasks that produce it, and it is what
 > `tests/fixtures/state/` encodes. The shipped report keeps its own
-> `schema_version` (`2.6`) — the two version independently, which is the point
+> `schema_version` (`2.7`) — the two version independently, which is the point
 > of separating them.
 
 One JSON document per host, produced by the **collect** layer. It records
@@ -184,7 +184,8 @@ Then per probe:
 | Probe | Payload | Backs |
 | --- | --- | --- |
 | `logs` | `window`, `stdout` | `log_errors` |
-| `audit_logs` | `window`, `stdout` | `kernel_install_failures` |
+| `audit_logs` | `window`, `stdout` | `kernel.install_failures` / `kernel.install_failure_excerpt` (evidence only) |
+| `kernel_install` | `kernel`, `layout`, `initramfs_status`, `initramfs_path`, `modules_dep_status`, `bootloader_entry_status`, `reason` | `kernel_install_failures` |
 | `failed_logins` | `stdout_lines`; `rc` 3 (no `lastb`), 4 (no `/var/log/btmp`), 5 (`btmp` unreadable) are the probe's own, any other non-zero is `lastb` failing, with `stderr` | `failed_logins` |
 | `last_reboot` | `stdout` | report only |
 | `installed_kernels` | `latest`, `updated_at`, `filtered` | `kernel_not_latest`, `bootloader_mismatch`, `reboot_required` fallback |
