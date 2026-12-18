@@ -1433,65 +1433,77 @@ after a restart.</p>
 <tr>
 <td>9</td>
 <td><code>kernel_install_failures.yml</code></td>
-<td>probe: kernel/bootloader failures in the journal</td>
+<td>probe: kernel/bootloader failure lines in the journal (excerpt evidence only)</td>
 <td><code>kernel</code></td>
 </tr>
 <tr>
 <td>10</td>
+<td><code>kernel_install_state.yml</code></td>
+<td>probe: latest kernel initramfs, <code>modules.dep</code>, and bootloader entry state</td>
+<td><code>kernel</code></td>
+</tr>
+<tr>
+<td>11</td>
 <td><code>pressure.yml</code></td>
 <td>probe: load average, CPU count, PSI, swap use and paging rate</td>
 <td><code>kernel</code>, <code>security</code>, <code>boot</code></td>
 </tr>
 <tr>
-<td>11</td>
+<td>12</td>
 <td><code>journal_facts.yml</code></td>
 <td>whether each journal probe could read; counts and excerpts</td>
 <td><code>kernel</code>; <code>kernel</code>, <code>security</code>, <code>boot</code></td>
 </tr>
 <tr>
-<td>12</td>
+<td>13</td>
 <td><code>memory.yml</code></td>
 <td>RAM usage</td>
 <td><code>kernel</code>, <code>security</code>, <code>boot</code></td>
 </tr>
 <tr>
-<td>13</td>
+<td>14</td>
 <td><code>pressure_facts.yml</code></td>
 <td>CPU load, pressure stalls and swap: values and statuses</td>
 <td><code>kernel</code>, <code>security</code>, <code>boot</code></td>
 </tr>
 <tr>
-<td>14</td>
+<td>15</td>
 <td><code>extended_facts.yml</code></td>
 <td>parses every probe into <code>linux_vitals_*</code> facts</td>
 <td><code>kernel</code>, <code>security</code>, <code>boot</code></td>
 </tr>
 <tr>
-<td>15</td>
+<td>16</td>
+<td><code>kernel_install_facts.yml</code></td>
+<td>evaluates latest-kernel install state (<code>complete</code>/<code>incomplete</code>/<code>unknown</code>/<code>unavailable</code>)</td>
+<td><code>kernel</code></td>
+</tr>
+<tr>
+<td>17</td>
 <td><code>reboot_facts.yml</code> (include)</td>
 <td>whether a reboot is required, and why</td>
 <td><code>kernel</code></td>
 </tr>
 <tr>
-<td>16</td>
+<td>18</td>
 <td><code>bootloader_facts.yml</code></td>
 <td>whether the default entry boots the latest kernel</td>
 <td><code>kernel</code></td>
 </tr>
 <tr>
-<td>17</td>
+<td>19</td>
 <td><code>boot_space.yml</code></td>
 <td>the filesystem the kernels are on (the one holding <code>/boot</code>, or the ESP on systemd-boot) and its free space</td>
 <td><code>boot</code></td>
 </tr>
 <tr>
-<td>18</td>
+<td>20</td>
 <td><code>filesystems.yml</code></td>
 <td>capacity, inodes and read-only state across every scoped mount; the findings each raises</td>
 <td><code>boot</code></td>
 </tr>
 <tr>
-<td>19</td>
+<td>21</td>
 <td><code>services.yml</code> (include)</td>
 <td>the required-service status map</td>
 <td>--</td>

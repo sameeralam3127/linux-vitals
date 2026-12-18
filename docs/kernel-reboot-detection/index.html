@@ -662,6 +662,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#kernel-install-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Kernel install state
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#known-edge-cases" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1034,6 +1045,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#kernel-install-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Kernel install state
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#known-edge-cases" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1174,6 +1196,71 @@ has nothing to check and raises no finding. A host whose boot environment is
 <code>grubby</code> and <code>grub2-editenv</code> could not read them, most often because the run
 lacked privileges) raises <code>bootloader_mismatch</code> as an <code>unknown</code> finding whose
 reason is the tools' own stderr, one line per what each tool said.</p>
+<h2 id="kernel-install-state">Kernel install state<a class="headerlink" href="#kernel-install-state" title="Permanent link">&para;</a></h2>
+<p><code>kernel_install_failures</code> checks the on-disk state of the <strong>latest installed
+kernel</strong> (<code>latest_installed_kernel</code>) rather than matching words in the
+journal (<a href="https://github.com/sameeralam3127/linux-vitals/issues/120">#120</a>).
+Matching <code>(kernel|grub|dracut|initramfs).*(fail|error)</code> in <code>--output=short-iso</code>
+journal lines fired on routine kernel-ring messages (ACPI errors, USB
+enumeration errors, driver errors) on healthy hosts, while missing package
+manager scriptlet failures that only went to <code>/var/log/dnf.rpm.log</code> or
+<code>/var/log/apt/term.log</code>.</p>
+<p>For <code>latest_installed_kernel</code> (<code>&lt;ver&gt;</code>), the probe (<code>kernel_install_probe.sh</code>)
+checks three artefacts:</p>
+<table>
+<thead>
+<tr>
+<th>Artefact</th>
+<th>Where checked</th>
+<th>Failure condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Initramfs</td>
+<td><code>/boot/initramfs-&lt;ver&gt;.img</code> (RedHat), <code>/boot/initrd.img-&lt;ver&gt;</code> (Debian), <code>/boot/initrd-&lt;ver&gt;</code> (Suse), or the <code>initrd</code> line of a matching BLS / <code>systemd-boot</code> entry</td>
+<td>Missing or zero size (<code>stat -L</code> reports 0 bytes)</td>
+</tr>
+<tr>
+<td>Module dependencies</td>
+<td><code>/lib/modules/&lt;ver&gt;/modules.dep</code></td>
+<td>Missing (<code>depmod</code> did not run)</td>
+</tr>
+<tr>
+<td>Bootloader entry</td>
+<td>A matching BLS drop-in under <code>/boot/loader/entries</code>, <code>/boot/efi/loader/entries</code>, or <code>/efi/loader/entries</code>, or a <code>menuentry</code> in <code>grub.cfg</code></td>
+<td>None found</td>
+</tr>
+</tbody>
+</table>
+<p>When any artefact is missing or zero size, <code>kernel_install_failures</code> fires
+with <code>status: fail</code> and names the kernel version and every missing/empty
+artefact in its message. The audit-window journal scan
+(<code>linux_vitals_audit_log_window</code>, default <code>7 days ago</code>) still populates
+<code>kernel.install_failures</code> and <code>kernel.install_failure_excerpt</code> as diagnostic
+evidence, but log lines never trigger the finding.</p>
+<p>Edge cases follow the finding contract (<a href="https://github.com/sameeralam3127/linux-vitals/issues/62">#62</a>):</p>
+<ul>
+<li><strong>Unreadable boot configuration or directories.</strong> On some distributions
+  <code>grub.cfg</code>, <code>loader/entries</code>, or <code>/boot/efi</code> is root-only (<code>0600</code>/<code>0700</code>).
+  Initramfs and <code>modules.dep</code> checks use <code>stat(1)</code>, which only needs execute
+  permission on the parent directory, not read permission on the file itself.
+  When a required file or directory cannot be accessed without <code>become</code>, the
+  check raises <code>kernel_install_failures</code> with <code>status: unknown</code> and the
+  permission reason -- unless another artefact is already definitively missing
+  or empty, in which case the confirmed failure wins.</li>
+<li><strong><code>systemd-boot</code> and unified kernel images (UKIs).</strong> <code>systemd-boot</code> Type 1
+  entries are verified via their BLS <code>initrd</code> line relative to the ESP
+  (<code>/boot/efi</code> or <code>/efi</code>). UKIs (BLS <code>efi</code> entries or <code>.efi</code> images under
+  <code>EFI/Linux/</code>) bundle the initramfs inside the <code>.efi</code> image and are
+  recognised when a matching non-empty <code>.efi</code> image exists (<code>bundled</code>). Any
+  UKI or <code>systemd-boot</code> layout that cannot be matched to <code>&lt;ver&gt;</code> or read
+  raises <code>status: unknown</code> and never fires <code>fail</code>.</li>
+<li><strong>Hosts with no installed kernel.</strong> Containers and kernel-less hosts report
+  <code>kernel.install_state: unavailable</code> and raise no <code>kernel_install_failures</code>
+  finding, matching <code>bootloader_mismatch</code> (<code>kernel_not_latest</code> already reports
+  an unreadable or empty <code>/lib/modules</code> as <code>unknown</code>).</li>
+</ul>
 <h2 id="known-edge-cases">Known edge cases<a class="headerlink" href="#known-edge-cases" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong><code>needs-restarting</code> isn't installed.</strong> RHEL/Fedora minimal images and

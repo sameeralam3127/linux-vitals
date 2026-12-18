@@ -1206,12 +1206,14 @@ scan as well as reporting; reporting alone does not refresh health data.</p>
 the cache, remove their files from the confirmed cache directory. Reports and
 snapshots are separate and do not need to be deleted.</p>
 <h2 id="unreadable-system-journals">Unreadable system journals<a class="headerlink" href="#unreadable-system-journals" title="Permanent link">&para;</a></h2>
-<p><code>log_errors</code> and <code>kernel_install_failures</code> are <code>unknown</code> with a reason when
-journal access is denied, <code>journalctl</code> fails, or the host does not use systemd.
-An empty successful system-journal read is clean. Without <code>become</code> or journal
-group access, expect unknown findings rather than zero errors. Inspect the
-reason before changing journal permissions or the requested time window.
-See <a href="../report-guide/#status-when-a-check-could-not-run">the finding contract</a>.</p>
+<p><code>log_errors</code> is <code>unknown</code> with a reason when journal access is denied,
+<code>journalctl</code> fails, or the host does not use systemd. An empty successful
+system-journal read is clean. Without <code>become</code> or journal group access, expect
+<code>log_errors</code> to be <code>unknown</code> rather than zero errors (and
+<code>kernel.install_failure_excerpt</code> to be empty; <code>kernel_install_failures</code> checks
+on-disk kernel artefacts instead). Inspect the reason before changing journal
+permissions or the requested time window. See
+<a href="../report-guide/#status-when-a-check-could-not-run">the finding contract</a>.</p>
 <h2 id="failed-logins-or-apparmor-reported-as-unknown">Failed logins or AppArmor reported as unknown<a class="headerlink" href="#failed-logins-or-apparmor-reported-as-unknown" title="Permanent link">&para;</a></h2>
 <p>The failed-login check reads <code>/var/log/btmp</code>, which is <code>0600</code> or <code>0660
 root:utmp</code>, so <strong>it needs <code>become</code></strong>: run without it and <code>failed_logins</code> is

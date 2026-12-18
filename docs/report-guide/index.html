@@ -1534,10 +1534,10 @@ keep the working view small even when the underlying table is large. What the
 <em>run</em> costs at that size, and how to measure it, is in
 <a href="../performance/">performance.md</a>.</p>
 <h2 id="json-report">JSON report<a class="headerlink" href="#json-report" title="Permanent link">&para;</a></h2>
-<p><code>reports/linux_vitals_report.json</code> -- schema <code>2.6</code>, intended for ingestion
+<p><code>reports/linux_vitals_report.json</code> -- schema <code>2.7</code>, intended for ingestion
 by log shippers, SIEMs, or your own dashboards.</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">"schema_version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2.6"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"schema_version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2.7"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"generated_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"20260712T120000Z"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"report"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"html_output_path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"json_output_path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="w"> </span><span class="p">},</span>
 <span class="w">  </span><span class="nt">"maintenance"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"phase"</span><span class="p">:</span><span class="w"> </span><span class="s2">"postcheck"</span><span class="p">,</span><span class="w"> </span><span class="nt">"maintenance_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-07-12-patch-window"</span><span class="w"> </span><span class="p">},</span>
@@ -1572,7 +1572,7 @@ by log shippers, SIEMs, or your own dashboards.</p>
 <span class="w">      </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Pass"</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">"os"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"distribution"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Ubuntu 24.04"</span><span class="p">,</span><span class="w"> </span><span class="nt">"family"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Debian"</span><span class="p">,</span><span class="w"> </span><span class="nt">"package_manager"</span><span class="p">:</span><span class="w"> </span><span class="s2">"apt"</span><span class="p">,</span><span class="w"> </span><span class="nt">"log_source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"journald"</span><span class="w"> </span><span class="p">},</span>
 <span class="w">      </span><span class="nt">"platform"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Virtual Machine"</span><span class="p">,</span><span class="w"> </span><span class="nt">"virtualization_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"kvm"</span><span class="p">,</span><span class="w"> </span><span class="nt">"uptime"</span><span class="p">:</span><span class="w"> </span><span class="s2">"12d 4h 21m"</span><span class="p">,</span><span class="w"> </span><span class="nt">"last_reboot"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-06-30 08:15"</span><span class="w"> </span><span class="p">},</span>
-<span class="w">      </span><span class="nt">"kernel"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"running"</span><span class="p">:</span><span class="w"> </span><span class="s2">"6.8.0-60-generic"</span><span class="p">,</span><span class="w"> </span><span class="nt">"latest_installed"</span><span class="p">:</span><span class="w"> </span><span class="s2">"6.8.0-60-generic"</span><span class="p">,</span><span class="w"> </span><span class="nt">"latest_selected"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"install_failures"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"install_failure_excerpt"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"kernel"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"running"</span><span class="p">:</span><span class="w"> </span><span class="s2">"6.8.0-60-generic"</span><span class="p">,</span><span class="w"> </span><span class="nt">"latest_installed"</span><span class="p">:</span><span class="w"> </span><span class="s2">"6.8.0-60-generic"</span><span class="p">,</span><span class="w"> </span><span class="nt">"latest_selected"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"install_failures"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"install_failure_excerpt"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span><span class="w"> </span><span class="nt">"install_state"</span><span class="p">:</span><span class="w"> </span><span class="s2">"complete"</span><span class="p">,</span><span class="w"> </span><span class="nt">"missing_artefacts"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span><span class="w"> </span><span class="nt">"install_artefacts"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"layout"</span><span class="p">:</span><span class="w"> </span><span class="s2">"grub"</span><span class="p">,</span><span class="w"> </span><span class="nt">"initramfs"</span><span class="p">:</span><span class="w"> </span><span class="s2">"present"</span><span class="p">,</span><span class="w"> </span><span class="nt">"initramfs_path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/boot/initrd.img-6.8.0-60-generic"</span><span class="p">,</span><span class="w"> </span><span class="nt">"modules_dep"</span><span class="p">:</span><span class="w"> </span><span class="s2">"present"</span><span class="p">,</span><span class="w"> </span><span class="nt">"bootloader_entry"</span><span class="p">:</span><span class="w"> </span><span class="s2">"present"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">},</span>
 <span class="w">      </span><span class="nt">"bootloader"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"supported"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"default_status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"resolved"</span><span class="p">,</span><span class="w"> </span><span class="nt">"default_matches_latest"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"validation_message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Default boot entry selects the latest installed kernel"</span><span class="w"> </span><span class="p">},</span>
 <span class="w">      </span><span class="nt">"reboot"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"required"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"detection_supported"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"reboot-required-file"</span><span class="p">,</span><span class="w"> </span><span class="nt">"pending_packages"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span><span class="w"> </span><span class="nt">"reason"</span><span class="p">:</span><span class="w"> </span><span class="s2">"No reboot required (reboot-required-file)"</span><span class="w"> </span><span class="p">},</span>
 <span class="w">      </span><span class="nt">"time_sync"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"synchronised"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"offset_ms"</span><span class="p">:</span><span class="w"> </span><span class="mf">-0.012</span><span class="p">,</span><span class="w"> </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"chronyc"</span><span class="w"> </span><span class="p">},</span>
@@ -1665,6 +1665,15 @@ changed type.</p>
 <p><code>2.6</code> is additive over <code>2.5</code>: each host gains <code>updates</code>
 (<a href="https://github.com/sameeralam3127/linux-vitals/issues/82">#82</a>), its pending
 package updates. Nothing was removed or renamed, and no field changed type.</p>
+<p><code>2.7</code> is additive over <code>2.6</code>: <code>kernel</code> gains <code>install_state</code> (<code>complete</code>,
+<code>incomplete</code>, <code>unknown</code>, or <code>unavailable</code>), <code>missing_artefacts</code> (list from
+<code>initramfs</code>, <code>modules.dep</code>, <code>bootloader_entry</code>), and <code>install_artefacts</code> (the
+observed layout and per-artefact states)
+(<a href="https://github.com/sameeralam3127/linux-vitals/issues/120">#120</a>).
+<code>kernel.install_failures</code> and <code>kernel.install_failure_excerpt</code> keep their shape
+and now supply diagnostic journal evidence only; <code>kernel_install_failures</code>
+triggers from the on-disk install state instead. Nothing was removed or
+renamed, and no existing field changed type.</p>
 <p><code>updates</code> comes from the host result's <code>updates_pending_count</code>,
 <code>security_updates_pending_count</code>, <code>updates_source</code> and
 <code>updates_metadata_age_days</code>:</p>
@@ -2289,7 +2298,7 @@ at its highest level, so the numbers partition the fleet) and
 <tr>
 <td><code>kernel_install_failures</code></td>
 <td>warning</td>
-<td>Kernel/bootloader failures in the audit log window</td>
+<td>The latest installed kernel has a missing or zero-size initramfs, missing <code>/lib/modules/&lt;ver&gt;/modules.dep</code>, or no bootloader entry (BLS or GRUB <code>menuentry</code>). <code>unknown</code>, with a <code>reason</code>, when an artefact or bootloader config cannot be inspected (e.g. root-only <code>grub.cfg</code>/<code>loader/entries</code> without <code>become</code>) or an unrecognised UKI/<code>systemd-boot</code> layout is present; nothing on containers with no installed kernel (<a href="https://github.com/sameeralam3127/linux-vitals/issues/120">#120</a>)</td>
 </tr>
 <tr>
 <td><code>selinux_disabled</code></td>
@@ -2440,20 +2449,24 @@ nothing".</p>
 <p><code>log_errors</code> and <code>failed_logins</code> are <code>info</code> because both occur on healthy
 hosts as a matter of course; they are counts worth seeing, not events worth
 paging on.</p>
-<p>The counts behind <code>log_errors</code> and <code>kernel_install_failures</code>
-(<code>logs.error_count</code> and <code>kernel.install_failures</code> in the JSON) stop at
-<code>linux_vitals_log_max_lines</code> (default <code>2000</code>): each journal scan returns at
-most that many lines, the newest ones, so a count equal to the cap means at
-least that many. Each excerpt is the first five of those lines, oldest first.</p>
-<p><code>kernel_install_failures</code> does not count Ansible's own module-invocation log
+<p>The counts in <code>logs.error_count</code> (<code>log_errors</code>) and <code>kernel.install_failures</code>
+(the audit-window journal match count) stop at <code>linux_vitals_log_max_lines</code>
+(default <code>2000</code>): each journal scan returns at most that many lines, the newest
+ones, so a count equal to the cap means at least that many. Each excerpt is the
+first five of those lines, oldest first. <code>kernel.install_failures</code> and
+<code>kernel.install_failure_excerpt</code> are diagnostic evidence only; the
+<code>kernel_install_failures</code> finding is triggered by the on-disk kernel state
+check (<code>kernel.install_state</code>), never by log lines
+(<a href="https://github.com/sameeralam3127/linux-vitals/issues/120">#120</a>).</p>
+<p>The audit journal scan does not count Ansible's own module-invocation log
 lines -- the <code>ansible-&lt;module&gt; Invoked with &lt;args&gt;</code> entry every module writes
 to the target journal as it starts, this collection's probes included
 (<a href="https://github.com/sameeralam3127/linux-vitals/issues/133">#133</a>). Such a
 line records a module starting, never a failure, and two of the scan's own
 probes put text in their arguments that the pattern matches, so counting them
-grew the finding by one per run per probe on every host whose journal receives
-them. Everything a kernel install, dracut, initramfs or bootloader tool logs
-is still counted.</p>
+grew the excerpt count by one per run per probe on every host whose journal
+receives them. Everything a kernel install, dracut, initramfs or bootloader
+tool logs is still kept in the excerpt.</p>
 <h3 id="retuning-severity-and-what-makes-a-host-fail">Retuning severity, and what makes a host fail<a class="headerlink" href="#retuning-severity-and-what-makes-a-host-fail" title="Permanent link">&para;</a></h3>
 <p>Severity is a judgement about your estimate, so it is configurable. Override
 individual findings rather than replacing the whole map -- a replaced map
@@ -2627,15 +2640,17 @@ phase covered: <code>maintenance_id</code>, <code>phase</code>, <code>shard</cod
 what lets a later run reusing the shard id for other hosts be refused. See
 <a href="../performance/#sharding-a-large-fleet">Sharding a large fleet</a>.</p>
 <h2 id="unreadable-system-journals">Unreadable system journals<a class="headerlink" href="#unreadable-system-journals" title="Permanent link">&para;</a></h2>
-<p><code>log_errors</code> and <code>kernel_install_failures</code> report <code>status: unknown</code> with a
-<code>reason</code> when the system journal cannot be inspected: journal access is denied,
-<code>journalctl</code> fails (including an invalid time window), or the host does not use
-systemd. An empty successful system-journal read remains clean. These scans use
-<code>--system</code>; a user's partial journal is not evidence of a clean host.</p>
+<p><code>log_errors</code> reports <code>status: unknown</code> with a <code>reason</code> when the system journal
+cannot be inspected: journal access is denied, <code>journalctl</code> fails (including an
+invalid time window), or the host does not use systemd. An empty successful
+system-journal read remains clean. These scans use <code>--system</code>; a user's partial
+journal is not evidence of a clean host.</p>
 <p>Without <code>become</code>, grant the automation user access to the system journal or
-expect unknown findings. Unknown findings contribute to <code>unknown_count</code> and are
-excluded from the healthy-host score even when a raised severity threshold lets
-the host pass. Legacy log-count fields count matched lines only; zero is not a
+expect <code>log_errors</code> to be <code>unknown</code> (while <code>kernel.install_failure_excerpt</code>
+stays empty; <code>kernel_install_failures</code> inspects on-disk kernel artefacts
+instead). Unknown findings contribute to <code>unknown_count</code> and are excluded from
+the healthy-host score even when a raised severity threshold lets the host
+pass. Legacy log-count fields count matched lines only; zero is not a
 successful check when the corresponding finding is unknown.</p>
 <h2 id="unreadable-boot-environment-and-selinux-probes">Unreadable boot environment and SELinux probes<a class="headerlink" href="#unreadable-boot-environment-and-selinux-probes" title="Permanent link">&para;</a></h2>
 <p>Three more probes tell "could not run" from "ran and found nothing" (#150):</p>

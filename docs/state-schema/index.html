@@ -1264,7 +1264,7 @@ emits this document today. It is the contract the collection/evaluation
 refactor (<a href="https://github.com/sameeralam3127/linux-vitals/issues/98">#98</a>)
 builds against, written before the tasks that produce it, and it is what
 <code>tests/fixtures/state/</code> encodes. The shipped report keeps its own
-<code>schema_version</code> (<code>2.6</code>) — the two version independently, which is the point
+<code>schema_version</code> (<code>2.7</code>) — the two version independently, which is the point
 of separating them.</p>
 </blockquote>
 <p>One JSON document per host, produced by the <strong>collect</strong> layer. It records
@@ -1516,6 +1516,11 @@ reads arbitrary units.</p>
 <tr>
 <td><code>audit_logs</code></td>
 <td><code>window</code>, <code>stdout</code></td>
+<td><code>kernel.install_failures</code> / <code>kernel.install_failure_excerpt</code> (evidence only)</td>
+</tr>
+<tr>
+<td><code>kernel_install</code></td>
+<td><code>kernel</code>, <code>layout</code>, <code>initramfs_status</code>, <code>initramfs_path</code>, <code>modules_dep_status</code>, <code>bootloader_entry_status</code>, <code>reason</code></td>
 <td><code>kernel_install_failures</code></td>
 </tr>
 <tr>

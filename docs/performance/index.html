@@ -1333,7 +1333,7 @@ number without one is not a measurement.</p>
 <p><code>vitals_scan</code> reads the journal twice: entries at <code>linux_vitals_log_priority</code>
 (default <code>err</code>) or worse over <code>linux_vitals_log_window</code> for <code>log_errors</code>, and
 kernel/bootloader failure lines over <code>linux_vitals_audit_log_window</code>, which
-defaults to <strong>7 days</strong>, for <code>kernel_install_failures</code>.</p>
+defaults to <strong>7 days</strong>, for the <code>kernel.install_failure_excerpt</code> evidence.</p>
 <p>Until <a href="https://github.com/sameeralam3127/linux-vitals/issues/23">#23</a> both
 reads registered the <strong>entire window</strong> as <code>stdout</code>, transferred it to the
 control node and filtered it there in Jinja, so per-host cost scaled with log

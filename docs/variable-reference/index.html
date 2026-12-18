@@ -1288,7 +1288,7 @@ a play's <code>hosts:</code> is resolved before inventory and group vars are loa
 <tr>
 <td><code>linux_vitals_audit_log_window</code></td>
 <td><code>"7 days ago"</code></td>
-<td>How far back <code>journalctl</code> is scanned for kernel/grub/dracut/initramfs failure lines. They are matched on the managed host, so the whole window is read there but only matching lines reach the control node.</td>
+<td>How far back <code>journalctl</code> is scanned for kernel/grub/dracut/initramfs failure lines that populate <code>kernel.install_failure_excerpt</code> and <code>kernel.install_failures</code> as diagnostic evidence. Does not trigger <code>kernel_install_failures</code>, which inspects on-disk kernel artefacts instead (<a href="https://github.com/sameeralam3127/linux-vitals/issues/120">#120</a>). They are matched on the managed host, so the whole window is read there but only matching lines reach the control node.</td>
 </tr>
 <tr>
 <td><code>linux_vitals_log_priority</code></td>
@@ -1298,7 +1298,7 @@ a play's <code>hosts:</code> is resolved before inventory and group vars are loa
 <tr>
 <td><code>linux_vitals_log_max_lines</code></td>
 <td><code>2000</code></td>
-<td>The most journal lines either scan returns per host: the newest entries for <code>log_errors</code>, the newest matching lines for <code>kernel_install_failures</code>. Bounds what each host sends to the control node however large its journal is. A count equal to it means at least that many. Below <code>1</code>, both journal findings are <code>unknown</code>.</td>
+<td>The most journal lines either scan returns per host: the newest entries for <code>log_errors</code>, and the newest matching lines for <code>kernel.install_failure_excerpt</code>. Bounds what each host sends to the control node however large its journal is. A count equal to it means at least that many. Below <code>1</code>, <code>log_errors</code> is <code>unknown</code> and the audit excerpt is truncated to zero lines.</td>
 </tr>
 <tr>
 <td><code>linux_vitals_ram_warning_threshold</code></td>

@@ -2634,24 +2634,46 @@ full host reboot is not required just for this). If the list includes a
 core system daemon, treat it with the same care as any other service
 restart -- check what depends on it first.</p>
 <h3 id="kernel_install_failures"><code>kernel_install_failures</code><a class="headerlink" href="#kernel_install_failures" title="Permanent link">&para;</a></h3>
-<p><strong>Means:</strong> kernel, GRUB, dracut, or initramfs failures appeared in the audit
-log window (default 7 days). Often paired with <code>boot_space_low</code> -- a failed
-kernel install is usually a full <code>/boot</code>.</p>
-<p><strong>Confirm:</strong> this is the filter the scan runs on the host. The second <code>grep</code>
-drops Ansible's own module-invocation log lines, which the first one matches
-because this scan's arguments contain the pattern itself and the bootloader
-probe's script mentions GRUB and failure
-(<a href="https://github.com/sameeralam3127/linux-vitals/issues/133">#133</a>):
-<div class="highlight"><pre><span></span><code>journalctl<span class="w"> </span>--system<span class="w"> </span>--since<span class="w"> </span><span class="s2">"7 days ago"</span><span class="w"> </span>--output<span class="o">=</span>short-iso<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-aEi<span class="w"> </span><span class="s1">'(kernel|grub|dracut|initramfs).*(fail|error)'</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-avE<span class="w"> </span>-e<span class="w"> </span><span class="s1">'linux-vitals-audit-scan'</span><span class="w"> </span>-e<span class="w"> </span><span class="s1">'ansible-[^ ]+ Invoked with'</span>
+<p><strong>Means:</strong> the latest installed kernel (<code>latest_installed_kernel</code>) left an
+incomplete state on disk: its initramfs is missing or zero-size,
+<code>/lib/modules/&lt;ver&gt;/modules.dep</code> is missing (<code>depmod</code> did not run), or no
+bootloader entry (BLS drop-in or GRUB <code>menuentry</code>) exists for it. Often paired
+with <code>boot_space_low</code> -- a failed kernel install is usually a full <code>/boot</code>.</p>
+<p>When <code>status</code> is <code>unknown</code>, an artefact or bootloader configuration could not be
+inspected (commonly root-only <code>/boot/grub2/grub.cfg</code> or
+<code>/boot/loader/entries</code> when scanning without <code>become</code>, or an unrecognised
+UKI/boot layout); see the finding's <code>reason</code>. Audit-window journal lines
+(<code>kernel.install_failure_excerpt</code>) are collected as diagnostic context only and
+no longer trigger this finding.</p>
+<p><strong>Confirm:</strong> check the three artefacts for the latest kernel version (<code>&lt;ver&gt;</code>)
+named in the finding message:
+<div class="highlight"><pre><span></span><code><span class="nv">ver</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>ls<span class="w"> </span>-1<span class="w"> </span>/lib/modules<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-V<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-n<span class="w"> </span><span class="m">1</span><span class="k">)</span><span class="s2">"</span>
+stat<span class="w"> </span>/boot/initramfs-<span class="s2">"</span><span class="nv">$ver</span><span class="s2">"</span>.img<span class="w"> </span>/boot/initrd.img-<span class="s2">"</span><span class="nv">$ver</span><span class="s2">"</span><span class="w"> </span>/boot/initrd-<span class="s2">"</span><span class="nv">$ver</span><span class="s2">"</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null
+ls<span class="w"> </span>-l<span class="w"> </span>/lib/modules/<span class="s2">"</span><span class="nv">$ver</span><span class="s2">"</span>/modules.dep
+grep<span class="w"> </span>-l<span class="w"> </span><span class="s2">"</span><span class="nv">$ver</span><span class="s2">"</span><span class="w"> </span>/boot/loader/entries/*.conf<span class="w"> </span>/boot/grub*/grub.cfg<span class="w"> </span><span class="m">2</span>&gt;/dev/null
 </code></pre></div>
-Drop the second <code>grep</code> to see what the scan is ignoring. Everything it
-removes is a record of a module <em>starting</em>; no kernel-install, dracut,
-initramfs or bootloader tool writes those words.</p>
-<p><strong>Do:</strong> re-run the failed transaction after fixing the cause, and <strong>verify the
-bootloader entry afterwards</strong>. A partially installed kernel that is listed in
-GRUB but has no initramfs will not boot.</p>
+Also inspect <code>kernel.install_failure_excerpt</code> and your package manager log
+(<code>/var/log/dnf.rpm.log</code>, <code>/var/log/apt/term.log</code>, <code>/var/log/zypp/history</code>) to
+see why the post-install step failed.</p>
+<p><strong>Do:</strong> free space on <code>/boot</code> if <code>boot_space_low</code> also fired, then regenerate
+the missing artefact(s) for <code>&lt;ver&gt;</code> and <strong>verify the bootloader entry
+afterwards</strong> (a partially installed kernel without an initramfs or <code>modules.dep</code>
+will fail to boot):
+<div class="highlight"><pre><span></span><code><span class="c1"># RHEL / Rocky / Fedora</span>
+depmod<span class="w"> </span>-a<span class="w"> </span><span class="s2">"</span><span class="nv">$ver</span><span class="s2">"</span>
+dracut<span class="w"> </span>--force<span class="w"> </span>/boot/initramfs-<span class="s2">"</span><span class="nv">$ver</span><span class="s2">"</span>.img<span class="w"> </span><span class="s2">"</span><span class="nv">$ver</span><span class="s2">"</span>
+kernel-install<span class="w"> </span>add<span class="w"> </span><span class="s2">"</span><span class="nv">$ver</span><span class="s2">"</span><span class="w"> </span>/lib/modules/<span class="s2">"</span><span class="nv">$ver</span><span class="s2">"</span>/vmlinuz<span class="w">   </span><span class="c1"># or grub2-mkconfig</span>
+
+<span class="c1"># Debian / Ubuntu</span>
+depmod<span class="w"> </span>-a<span class="w"> </span><span class="s2">"</span><span class="nv">$ver</span><span class="s2">"</span>
+update-initramfs<span class="w"> </span>-c<span class="w"> </span>-k<span class="w"> </span><span class="s2">"</span><span class="nv">$ver</span><span class="s2">"</span><span class="w">   </span><span class="c1"># or -u if updating an existing empty image</span>
+update-grub
+
+<span class="c1"># SUSE / openSUSE</span>
+depmod<span class="w"> </span>-a<span class="w"> </span><span class="s2">"</span><span class="nv">$ver</span><span class="s2">"</span>
+dracut<span class="w"> </span>--force<span class="w"> </span>/boot/initrd-<span class="s2">"</span><span class="nv">$ver</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$ver</span><span class="s2">"</span><span class="w">   </span><span class="c1"># or mkinitrd</span>
+grub2-mkconfig<span class="w"> </span>-o<span class="w"> </span>/boot/grub2/grub.cfg
+</code></pre></div></p>
 <h3 id="cpu_load_high----cpu-load-is-high-for-the-number-of-cpus"><code>cpu_load_high</code> -- CPU load is high for the number of CPUs<a class="headerlink" href="#cpu_load_high----cpu-load-is-high-for-the-number-of-cpus" title="Permanent link">&para;</a></h3>
 <p>Raised as <code>warning</code> or <code>critical</code> by threshold, so it can sit in either
 section of a report.</p>
@@ -3024,12 +3046,13 @@ the restart, never the finding. See
 <a href="https://github.com/sameeralam3127/linux-vitals/issues">open an issue</a>. If it
 is a security problem, see <a href="https://github.com/sameeralam3127/linux-vitals/blob/main/.github/SECURITY.md">SECURITY.md</a> instead.</p>
 <h2 id="unreadable-system-journals">Unreadable system journals<a class="headerlink" href="#unreadable-system-journals" title="Permanent link">&para;</a></h2>
-<p><code>log_errors</code> and <code>kernel_install_failures</code> are <code>unknown</code> with a reason when
-journal access is denied, <code>journalctl</code> fails, or the host does not use systemd.
-An empty successful system-journal read is clean. Without <code>become</code> or journal
-group access, expect unknown findings rather than zero errors. Inspect the
-reason before changing journal permissions or the requested time window.
-See <a href="../report-guide/#status-when-a-check-could-not-run">the finding contract</a>.</p>
+<p><code>log_errors</code> is <code>unknown</code> with a reason when journal access is denied,
+<code>journalctl</code> fails, or the host does not use systemd. An empty successful
+system-journal read is clean. Without <code>become</code> or journal group access, expect
+<code>log_errors</code> to be <code>unknown</code> (and <code>kernel.install_failure_excerpt</code> to be empty).
+Inspect the reason before changing journal permissions or the requested time
+window. See
+<a href="../report-guide/#status-when-a-check-could-not-run">the finding contract</a>.</p>
 
 
 

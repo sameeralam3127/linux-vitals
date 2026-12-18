@@ -1817,12 +1817,14 @@ one:</p>
 or the email address in <a href="https://github.com/sameeralam3127/linux-vitals/blob/main/.github/SECURITY.md">SECURITY.md</a>. Response targets are
 documented there.</p>
 <h2 id="unreadable-system-journals">Unreadable system journals<a class="headerlink" href="#unreadable-system-journals" title="Permanent link">&para;</a></h2>
-<p><code>log_errors</code> and <code>kernel_install_failures</code> are <code>unknown</code> with a reason when
-journal access is denied, <code>journalctl</code> fails, or the host does not use systemd.
-An empty successful system-journal read is clean. Without <code>become</code> or journal
-group access, expect unknown findings rather than zero errors. Inspect the
-reason before changing journal permissions or the requested time window.
-See <a href="../report-guide/#status-when-a-check-could-not-run">the finding contract</a>.</p>
+<p><code>log_errors</code> is <code>unknown</code> with a reason when journal access is denied,
+<code>journalctl</code> fails, or the host does not use systemd. An empty successful
+system-journal read is clean. Without <code>become</code> or journal group access, expect
+<code>log_errors</code> to be <code>unknown</code> rather than zero errors (and
+<code>kernel.install_failure_excerpt</code> to be empty; <code>kernel_install_failures</code> checks
+on-disk kernel artefacts instead). Inspect the reason before changing journal
+permissions or the requested time window. See
+<a href="../report-guide/#status-when-a-check-could-not-run">the finding contract</a>.</p>
 
 
 
