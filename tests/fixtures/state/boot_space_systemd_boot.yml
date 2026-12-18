@@ -166,3 +166,13 @@ state:
         security_exit=0
         security=0
         detail=
+    kernel_install:
+      ran: true
+      rc: 0
+      kernel: 6.10.10-200.fc40.x86_64
+      layout: systemd-boot
+      initramfs_status: present
+      initramfs_path: /boot/efi/8f2c1d4e5a6b7c8d9e0f1a2b3c4d5e6f/6.10.10-200.fc40.x86_64/initrd
+      modules_dep_status: present
+      bootloader_entry_status: present
+      reason: ''

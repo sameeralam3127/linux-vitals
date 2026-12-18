@@ -119,11 +119,10 @@
       # Nothing the probe returned is an Ansible invocation log.
       - linux_vitals_audit_journalctl.stdout is not search('linux-vitals-audit-scan')
       - linux_vitals_audit_journalctl.stdout is not search('Invoked with')
-      # The genuine failure reached the control node,
+      # The genuine failure reached the control node excerpt,
       - linux_vitals_audit_journalctl.stdout is search('50-dracut.install failed')
-      # and it is a plain finding, not an unknown read.
-      - audit_finding | length == 1
-      - audit_finding[0].status == 'fail'
+      # and journal lines no longer trigger kernel_install_failures (#120).
+      - audit_finding | length == 0
     fail_msg: >-
       Baseline kernel_install_failures={{ vitals_self_baseline_count }},
       after injecting three invocation lines and one genuine

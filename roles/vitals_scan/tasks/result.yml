@@ -103,12 +103,21 @@
       {%- if linux_vitals_boot_space_status == 'Low' -%}
       {%- set _ = findings.append({'id': 'boot_space_low', 'message': 'Boot partition free space is low'}) -%}
       {%- endif -%}
-      {%- if (linux_vitals_journal_checks | default({})).get('kernel_install_failures', '') -%}
+      {#- Kernel installation state (#120): fire only on missing/empty
+          artefacts on disk, or unknown with a reason when an artefact could
+          not be inspected. Audit-window journal lines populate
+          kernel.install_failure_excerpt as evidence only. -#}
+      {%- set ki = linux_vitals_kernel_install | default({}) -%}
+      {%- if ki.state | default('') == 'incomplete' -%}
       {%- set _ = findings.append({
-        'id': 'kernel_install_failures', 'message': 'Kernel installation logs could not be inspected',
-        'status': 'unknown', 'reason': linux_vitals_journal_checks['kernel_install_failures']}) -%}
-      {%- elif linux_vitals_kernel_install_failures | int > 0 -%}
-      {%- set _ = findings.append({'id': 'kernel_install_failures', 'message': 'Kernel installation or bootloader related failures found in logs'}) -%}
+        'id': 'kernel_install_failures',
+        'message': 'Incomplete install for kernel ' ~ (ki.kernel | default(linux_vitals_latest_installed_kernel))
+                   ~ ': ' ~ (ki.problems | default([]) | join(', '))}) -%}
+      {%- elif ki.state | default('') == 'unknown' -%}
+      {%- set _ = findings.append({
+        'id': 'kernel_install_failures', 'message': 'Kernel installation state could not be inspected',
+        'status': 'unknown',
+        'reason': ki.reason | default('', true) or 'the kernel installation state probe could not inspect the host'}) -%}
       {%- endif -%}
       {#- A failed-login check that could not run is unknown, never a clean
           host (#39): an unprivileged run, no lastb, or no btmp at all. -#}
@@ -226,6 +235,9 @@
       failed_login_count: "{{ linux_vitals_failed_login_attempts | length }}"
       kernel_install_failures: "{{ linux_vitals_kernel_install_failures }}"
       kernel_install_failure_excerpt: "{{ linux_vitals_kernel_install_failure_excerpt }}"
+      kernel_install_state: "{{ (linux_vitals_kernel_install | default({})).state | default('unavailable') }}"
+      kernel_install_missing_artefacts: "{{ (linux_vitals_kernel_install | default({})).missing_artefacts | default([]) }}"
+      kernel_install_artefacts: "{{ (linux_vitals_kernel_install | default({})).artefacts | default({}) }}"
       ram_status: "{{ linux_vitals_ram_status }}"
       ram_used_pct: "{{ linux_vitals_ram_used_pct }}"
       # `float` before `round`: on ansible-core 2.16, a numeric set_fact

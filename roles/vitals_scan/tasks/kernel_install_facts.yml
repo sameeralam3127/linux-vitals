@@ -1,0 +1,89 @@
+---
+# Evaluate the latest-kernel installation state probe
+# (kernel_install_state.yml) into linux_vitals_kernel_install (#120).
+#
+# The probe prints key=value lines: kernel, layout, initramfs_status,
+# initramfs_path, modules_dep_status, bootloader_entry_status, reason.
+#
+# Anything that stops a trustworthy verdict (an unreadable bootloader config,
+# an unreadable /boot or /lib/modules/<ver> directory, an unrecognised UKI or
+# systemd-boot layout, or a failed probe) sets state to 'unknown' with its
+# reason -- unless another artefact is already definitively missing or empty,
+# in which case the confirmed failure ('incomplete') takes precedence.
+#
+# A host with no installed kernel at all (kernel == '', typically a container)
+# stays 'unavailable' and raises no finding here: kernel_not_latest already
+# reports an unanswered kernel probe as unknown.
+- name: Evaluate kernel installation state
+  ansible.builtin.set_fact:
+    linux_vitals_kernel_install: >-
+      {%- set cmd = linux_vitals_kernel_install_cmd | default({'skipped': true}) -%}
+      {%- set kv = {} -%}
+      {%- for line in cmd.stdout_lines | default([]) -%}
+      {%- set parts = line.split('=', 1) -%}
+      {%- if parts | length == 2 -%}
+      {%- set _ = kv.update({parts[0] | trim: parts[1] | trim}) -%}
+      {%- endif -%}
+      {%- endfor -%}
+      {%- set probed_kernel = kv.kernel | default('') -%}
+      {%- set layout = kv.layout | default('unknown') -%}
+      {%- set initramfs_status = kv.initramfs_status | default('unknown') -%}
+      {%- set initramfs_path = kv.initramfs_path | default('') -%}
+      {%- set modules_dep_status = kv.modules_dep_status | default('unknown') -%}
+      {%- set bootloader_entry_status = kv.bootloader_entry_status | default('unknown') -%}
+      {%- set probe_reason = kv.reason | default('') -%}
+      {%- set missing = [] -%}
+      {%- set problems = [] -%}
+      {%- set state = namespace(value='complete', reason='') -%}
+      {%- if cmd.skipped | default(false) -%}
+      {%- set state.value = 'unknown' -%}
+      {%- set state.reason = 'the kernel installation state probe did not run' -%}
+      {%- elif cmd.rc | default(1) | int != 0 -%}
+      {%- set state.value = 'unknown' -%}
+      {%- set state.reason = 'the kernel installation state probe exited ' ~ cmd.rc | default('unknown') ~ ': '
+            ~ (cmd.stderr | default('', true) or cmd.msg | default('no output', true)) | trim | truncate(200) -%}
+      {%- elif probed_kernel == '' or not linux_vitals_latest_kernel_probe_answered | default(true) -%}
+      {%- set state.value = 'unavailable' -%}
+      {%- else -%}
+      {%- if initramfs_status == 'missing' -%}
+      {%- set _ = missing.append('initramfs') -%}
+      {%- set _ = problems.append('initramfs missing' ~ (' (' ~ initramfs_path ~ ')' if initramfs_path else '')) -%}
+      {%- elif initramfs_status == 'empty' -%}
+      {%- set _ = missing.append('initramfs') -%}
+      {%- set _ = problems.append('initramfs is empty' ~ (' (' ~ initramfs_path ~ ')' if initramfs_path else '')) -%}
+      {%- endif -%}
+      {%- if modules_dep_status == 'missing' -%}
+      {%- set _ = missing.append('modules.dep') -%}
+      {%- set _ = problems.append('modules.dep missing (/lib/modules/' ~ probed_kernel ~ '/modules.dep)') -%}
+      {%- endif -%}
+      {%- if bootloader_entry_status == 'missing' -%}
+      {%- set _ = missing.append('bootloader_entry') -%}
+      {%- set _ = problems.append('no bootloader entry for ' ~ probed_kernel) -%}
+      {%- endif -%}
+      {%- if problems | length > 0 -%}
+      {%- set state.value = 'incomplete' -%}
+      {%- elif initramfs_status == 'unknown'
+               or modules_dep_status == 'unknown'
+               or bootloader_entry_status == 'unknown'
+               or layout == 'unknown' -%}
+      {%- set state.value = 'unknown' -%}
+      {%- set state.reason = probe_reason or 'one or more kernel installation artefacts could not be inspected' -%}
+      {%- endif -%}
+      {%- endif -%}
+      {{ {
+        'state': state.value,
+        'missing_artefacts': missing,
+        'problems': problems,
+        'kernel': probed_kernel,
+        'artefacts': {
+          'layout': layout,
+          'initramfs': initramfs_status,
+          'initramfs_path': initramfs_path,
+          'modules_dep': modules_dep_status,
+          'bootloader_entry': bootloader_entry_status,
+        },
+        'reason': state.reason,
+      } }}
+  tags:
+    - discovery
+    - kernel

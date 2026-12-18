@@ -98,7 +98,7 @@
     },
     {
       "id": "kernel_install_failures",
-      "message": "Kernel installation or bootloader related failures found in logs",
+      "message": "Incomplete install for kernel 5.14.0-427.13.1.el9_4.x86_64: initramfs missing (/boot/initramfs-5.14.0-427.13.1.el9_4.x86_64.img)",
       "severity": "warning",
       "status": "fail"
     },
@@ -132,11 +132,22 @@
   "healing_results": [],
   "hostname": "db-02",
   "ip_address": "10.0.4.22",
+  "kernel_install_artefacts": {
+    "bootloader_entry": "present",
+    "initramfs": "missing",
+    "initramfs_path": "/boot/initramfs-5.14.0-427.13.1.el9_4.x86_64.img",
+    "layout": "grub",
+    "modules_dep": "present"
+  },
   "kernel_install_failure_excerpt": [
     "2026-09-24T01:02:03+0000 db-02 dracut[4410]: dracut-install: Failed to find module 'xfs'",
     "2026-09-24T01:02:05+0000 db-02 kernel-install[4402]: /usr/lib/kernel/install.d/50-dracut.install failed with exit status 1."
   ],
   "kernel_install_failures": 2,
+  "kernel_install_missing_artefacts": [
+    "initramfs"
+  ],
+  "kernel_install_state": "incomplete",
   "kernel_taint": {
     "reasons": [
       "a proprietary module was loaded"

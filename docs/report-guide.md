@@ -88,12 +88,12 @@ keep the working view small even when the underlying table is large. What the
 
 ## JSON report
 
-`reports/linux_vitals_report.json` -- schema `2.6`, intended for ingestion
+`reports/linux_vitals_report.json` -- schema `2.7`, intended for ingestion
 by log shippers, SIEMs, or your own dashboards.
 
 ```json
 {
-  "schema_version": "2.6",
+  "schema_version": "2.7",
   "generated_at": "20260712T120000Z",
   "report": { "title": "...", "html_output_path": "...", "json_output_path": "..." },
   "maintenance": { "phase": "postcheck", "maintenance_id": "2026-07-12-patch-window" },
@@ -128,7 +128,7 @@ by log shippers, SIEMs, or your own dashboards.
       "status": "Pass",
       "os": { "distribution": "Ubuntu 24.04", "family": "Debian", "package_manager": "apt", "log_source": "journald" },
       "platform": { "type": "Virtual Machine", "virtualization_type": "kvm", "uptime": "12d 4h 21m", "last_reboot": "2026-06-30 08:15" },
-      "kernel": { "running": "6.8.0-60-generic", "latest_installed": "6.8.0-60-generic", "latest_selected": true, "install_failures": 0, "install_failure_excerpt": [] },
+      "kernel": { "running": "6.8.0-60-generic", "latest_installed": "6.8.0-60-generic", "latest_selected": true, "install_failures": 0, "install_failure_excerpt": [], "install_state": "complete", "missing_artefacts": [], "install_artefacts": { "layout": "grub", "initramfs": "present", "initramfs_path": "/boot/initrd.img-6.8.0-60-generic", "modules_dep": "present", "bootloader_entry": "present" } },
       "bootloader": { "supported": true, "default_status": "resolved", "default_matches_latest": true, "validation_message": "Default boot entry selects the latest installed kernel" },
       "reboot": { "required": false, "detection_supported": true, "source": "reboot-required-file", "pending_packages": [], "reason": "No reboot required (reboot-required-file)" },
       "time_sync": { "synchronised": true, "offset_ms": -0.012, "source": "chronyc" },
@@ -228,6 +228,16 @@ changed type.
 `2.6` is additive over `2.5`: each host gains `updates`
 ([#82](https://github.com/sameeralam3127/linux-vitals/issues/82)), its pending
 package updates. Nothing was removed or renamed, and no field changed type.
+
+`2.7` is additive over `2.6`: `kernel` gains `install_state` (`complete`,
+`incomplete`, `unknown`, or `unavailable`), `missing_artefacts` (list from
+`initramfs`, `modules.dep`, `bootloader_entry`), and `install_artefacts` (the
+observed layout and per-artefact states)
+([#120](https://github.com/sameeralam3127/linux-vitals/issues/120)).
+`kernel.install_failures` and `kernel.install_failure_excerpt` keep their shape
+and now supply diagnostic journal evidence only; `kernel_install_failures`
+triggers from the on-disk install state instead. Nothing was removed or
+renamed, and no existing field changed type.
 
 `updates` comes from the host result's `updates_pending_count`,
 `security_updates_pending_count`, `updates_source` and
@@ -682,7 +692,7 @@ at its highest level, so the numbers partition the fleet) and
 | `filesystem_read_only` | critical | One per in-scope mount (`subject`: the mount path) that is mounted read-only and not listed in `linux_vitals_disk_expected_readonly_mounts` |
 | `filesystem_unavailable` | warning | One per in-scope mount (`subject`: the mount path) whose capacity could not be read; `status: unknown` with `reason` |
 | `filesystem_probe_degraded` | warning | Host-level, no `subject`, fires at most once: one or more mount entries returned unreadable facts; `status: unknown` with `reason` |
-| `kernel_install_failures` | warning | Kernel/bootloader failures in the audit log window |
+| `kernel_install_failures` | warning | The latest installed kernel has a missing or zero-size initramfs, missing `/lib/modules/<ver>/modules.dep`, or no bootloader entry (BLS or GRUB `menuentry`). `unknown`, with a `reason`, when an artefact or bootloader config cannot be inspected (e.g. root-only `grub.cfg`/`loader/entries` without `become`) or an unrecognised UKI/`systemd-boot` layout is present; nothing on containers with no installed kernel ([#120](https://github.com/sameeralam3127/linux-vitals/issues/120)) |
 | `selinux_disabled` | warning | SELinux disabled/unavailable on a RedHat-family host. `unknown` when `getenforce` is missing or failed to report a mode (#150) |
 | `apparmor_disabled` | warning | AppArmor is disabled on a Debian-family host. `unknown`, with a `reason`, when `aa-status` is not installed or could not read AppArmor's state; `apparmor_status` is then `not-installed` or `unknown` |
 | `firewall_inactive` | critical | No active firewall was detected (`firewalld`, `ufw`, or a non-empty `nft`/`iptables` ruleset). `unknown` when a firewall tool was present but could not be asked, e.g. a permission error |
@@ -735,21 +745,25 @@ nothing".
 hosts as a matter of course; they are counts worth seeing, not events worth
 paging on.
 
-The counts behind `log_errors` and `kernel_install_failures`
-(`logs.error_count` and `kernel.install_failures` in the JSON) stop at
-`linux_vitals_log_max_lines` (default `2000`): each journal scan returns at
-most that many lines, the newest ones, so a count equal to the cap means at
-least that many. Each excerpt is the first five of those lines, oldest first.
+The counts in `logs.error_count` (`log_errors`) and `kernel.install_failures`
+(the audit-window journal match count) stop at `linux_vitals_log_max_lines`
+(default `2000`): each journal scan returns at most that many lines, the newest
+ones, so a count equal to the cap means at least that many. Each excerpt is the
+first five of those lines, oldest first. `kernel.install_failures` and
+`kernel.install_failure_excerpt` are diagnostic evidence only; the
+`kernel_install_failures` finding is triggered by the on-disk kernel state
+check (`kernel.install_state`), never by log lines
+([#120](https://github.com/sameeralam3127/linux-vitals/issues/120)).
 
-`kernel_install_failures` does not count Ansible's own module-invocation log
+The audit journal scan does not count Ansible's own module-invocation log
 lines -- the `ansible-<module> Invoked with <args>` entry every module writes
 to the target journal as it starts, this collection's probes included
 ([#133](https://github.com/sameeralam3127/linux-vitals/issues/133)). Such a
 line records a module starting, never a failure, and two of the scan's own
 probes put text in their arguments that the pattern matches, so counting them
-grew the finding by one per run per probe on every host whose journal receives
-them. Everything a kernel install, dracut, initramfs or bootloader tool logs
-is still counted.
+grew the excerpt count by one per run per probe on every host whose journal
+receives them. Everything a kernel install, dracut, initramfs or bootloader
+tool logs is still kept in the excerpt.
 
 ### Retuning severity, and what makes a host fail
 
@@ -918,16 +932,18 @@ what lets a later run reusing the shard id for other hosts be refused. See
 
 ## Unreadable system journals
 
-`log_errors` and `kernel_install_failures` report `status: unknown` with a
-`reason` when the system journal cannot be inspected: journal access is denied,
-`journalctl` fails (including an invalid time window), or the host does not use
-systemd. An empty successful system-journal read remains clean. These scans use
-`--system`; a user's partial journal is not evidence of a clean host.
+`log_errors` reports `status: unknown` with a `reason` when the system journal
+cannot be inspected: journal access is denied, `journalctl` fails (including an
+invalid time window), or the host does not use systemd. An empty successful
+system-journal read remains clean. These scans use `--system`; a user's partial
+journal is not evidence of a clean host.
 
 Without `become`, grant the automation user access to the system journal or
-expect unknown findings. Unknown findings contribute to `unknown_count` and are
-excluded from the healthy-host score even when a raised severity threshold lets
-the host pass. Legacy log-count fields count matched lines only; zero is not a
+expect `log_errors` to be `unknown` (while `kernel.install_failure_excerpt`
+stays empty; `kernel_install_failures` inspects on-disk kernel artefacts
+instead). Unknown findings contribute to `unknown_count` and are excluded from
+the healthy-host score even when a raised severity threshold lets the host
+pass. Legacy log-count fields count matched lines only; zero is not a
 successful check when the corresponding finding is unknown.
 
 ## Unreadable boot environment and SELinux probes

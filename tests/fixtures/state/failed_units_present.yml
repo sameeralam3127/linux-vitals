@@ -158,3 +158,13 @@ state:
         security_exit=0
         security=0
         detail=
+    kernel_install:
+      ran: true
+      rc: 0
+      kernel: 6.8.0-45-generic
+      layout: grub
+      initramfs_status: present
+      initramfs_path: /boot/initrd.img-6.8.0-45-generic
+      modules_dep_status: present
+      bootloader_entry_status: present
+      reason: ''

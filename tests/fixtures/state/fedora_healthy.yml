@@ -170,3 +170,13 @@ state:
         security_exit=0
         security=0
         detail=
+    kernel_install:
+      ran: true
+      rc: 0
+      kernel: 6.10.10-200.fc40.x86_64
+      layout: grub
+      initramfs_status: present
+      initramfs_path: /boot/initramfs-6.10.10-200.fc40.x86_64.img
+      modules_dep_status: present
+      bootloader_entry_status: present
+      reason: ''

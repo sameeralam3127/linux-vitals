@@ -83,8 +83,17 @@
   "healing_results": [],
   "hostname": "web-04",
   "ip_address": "10.0.3.14",
+  "kernel_install_artefacts": {
+    "bootloader_entry": "present",
+    "initramfs": "present",
+    "initramfs_path": "/boot/initrd.img-6.8.0-45-generic",
+    "layout": "grub",
+    "modules_dep": "present"
+  },
   "kernel_install_failure_excerpt": [],
   "kernel_install_failures": 0,
+  "kernel_install_missing_artefacts": [],
+  "kernel_install_state": "complete",
   "kernel_taint": {
     "reasons": [],
     "supported": true,

@@ -145,7 +145,7 @@ def test_html_and_json_show_an_unknown_check_distinctly(tmp_path: Path) -> None:
     assert html.count("Could not check:") == 1
 
     # JSON: the counts, and the finding with its status and reason.
-    assert report["schema_version"] == "2.6"
+    assert report["schema_version"] == "2.7"
     assert report["summary"]["unknown_host_count"] == 1
     host = report["hosts"][0]
     assert host["unknown_count"] == 1
@@ -241,6 +241,11 @@ def test_html_and_json_show_finding_references(tmp_path: Path) -> None:
 # - Rescue image: reviewed -- file tests with documented fallbacks feed no
 #   finding; nothing to fix.
 # - Kernel install failures: the same audit as the journal probes (#118).
+# - Kernel install state (#120): unreadable bootloader config, /boot,
+#   /lib/modules/<ver> or an unrecognised systemd-boot/UKI layout raises
+#   kernel_install_failures as `unknown` with a reason via
+#   kernel_install_facts.yml; missing/empty artefacts raise `fail` with the
+#   artefact named; containers with no installed kernel stay `unavailable`.
 # - Time sync (#83): no tool installed, a tool exiting non-zero, output that
 #   does not parse, or the probe itself failing raises time_unsynchronised as
 #   `unknown` with a reason naming the tool and the failure, via
@@ -271,6 +276,10 @@ REVIEWED_PROBES_THAT_IGNORE_FAILURE = {
     "Collect AppArmor status",
     "Collect rescue image presence",
     "Collect kernel install failures from logs",
+    # Missing/empty artefacts become `fail` and unreadable configs or
+    # unrecognised UKI/systemd-boot layouts become `unknown` with a reason in
+    # kernel_install_facts.yml (#120).
+    "Collect latest kernel installation state",
     # Handles its own failure: a probe that could not run, and any value it
     # could not read, become `unknown` findings in pressure_facts.yml (#34).
     "Collect CPU load, pressure stalls and swap activity",

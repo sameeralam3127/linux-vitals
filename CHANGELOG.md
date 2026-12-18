@@ -6,6 +6,49 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **`kernel_install_failures` now detects broken kernel installs from on-disk
+  state rather than matching words in the journal**
+  ([#120](https://github.com/sameeralam3127/linux-vitals/issues/120)). The
+  previous audit-window regex matched routine kernel-ring messages (such as
+  ACPI, USB, or driver errors prefixed with `kernel:`) on healthy hosts while
+  missing scriptlet failures logged only to `/var/log/dnf.rpm.log` or
+  `/var/log/apt/term.log`. For `latest_installed_kernel` (`<ver>`), the new
+  probe (`kernel_install_probe.sh`) inspects:
+  - the initramfs (`/boot/initramfs-<ver>.img` on RedHat,
+    `/boot/initrd.img-<ver>` on Debian, `/boot/initrd-<ver>` on Suse, or the
+    `initrd` path in a matching BLS/`systemd-boot` entry) for missing or
+    zero-size files via `stat(1)`;
+  - `/lib/modules/<ver>/modules.dep` for missing module dependencies (`depmod`
+    did not run);
+  - a matching BLS drop-in under `loader/entries/` or a GRUB `menuentry` in
+    `grub.cfg`.
+
+  When an artefact or bootloader configuration cannot be inspected (e.g.
+  root-only `grub.cfg` or `loader/entries` without `become`) or an
+  unrecognised UKI/`systemd-boot` layout is present, the check raises
+  `kernel_install_failures` with `status: unknown` and a reason rather than
+  firing falsely. Containers and kernel-less hosts report
+  `kernel.install_state: unavailable` and raise no finding.
+- **Message change:** `kernel_install_failures` no longer reports `"Kernel
+  installation or bootloader related failures found in logs"`; it now names the
+  kernel version and every missing or empty artefact (`"Incomplete install for
+  kernel <ver>: ..."`), or `"Kernel installation state could not be
+  inspected"` when `unknown`.
+- `linux_vitals_audit_log_window`, `kernel.install_failures`, and
+  `kernel.install_failure_excerpt` keep their names and shapes and now bound and
+  supply diagnostic journal evidence only; journal lines never trigger
+  `kernel_install_failures`.
+
+### Added
+
+- Additive host and JSON report fields under `kernel`: `install_state`
+  (`kernel_install_state`), `missing_artefacts`
+  (`kernel_install_missing_artefacts`), and `install_artefacts`
+  (`kernel_install_artefacts`). The JSON report moves from `schema_version`
+  `2.6` to `2.7`.
+
 ## [2.3.0] - 2026-12-06
 
 ### Added

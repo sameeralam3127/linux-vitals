@@ -150,7 +150,7 @@
     - name: Assert discovery identified the platform correctly
       ansible.builtin.assert:
         that:
-          - report.schema_version == '2.6'
+          - report.schema_version == '2.7'
           - host_report.os.family == vitals_expected_os_family
           - host_report.os.package_manager == vitals_expected_package_manager
           - host_report.os.log_source == 'journald'
@@ -165,6 +165,9 @@
           - host_report.memory.total_mb | float > 0
           - host_report.memory.status in ['OK', 'Warning', 'Critical']
           - host_report.kernel.running | length > 0
+          - host_report.kernel.install_state in ['complete', 'incomplete', 'unknown', 'unavailable']
+          - host_report.kernel.missing_artefacts is sequence
+          - "'kernel_install_failures' not in finding_ids"
           - host_report.boot_space.status in ['Healthy', 'Low', 'Not Available']
           - host_report.security.selinux_status | length > 0
 
@@ -481,6 +484,12 @@
       register: archived_reports
       failed_when: archived_reports.matched < 1
 
+    # ------------------------------------------------------------------
+    # State-based kernel_install_failures (#120).
+    # ------------------------------------------------------------------
+    - name: Check kernel_install_failures on synthetic broken/complete kernel state
+      ansible.builtin.include_tasks: tasks/kernel_install_verify.yml
+
     - name: Check journals as the unprivileged Docker user
       vars:
         ansible_user: vitals-journal-reader
@@ -499,18 +508,18 @@
           ansible.builtin.include_role:
             name: sameeralam3127.linux_vitals.vitals_scan
 
-        - name: Assert inaccessible journals are unknown rather than clean
+        - name: Assert inaccessible journal is unknown rather than clean
           ansible.builtin.assert:
             that:
-              - journal_findings | length == 2
-              - journal_findings | rejectattr('status', 'equalto', 'unknown') | list | length == 0
-              - journal_findings | map(attribute='reason') | select('equalto', '') | list | length == 0
-              - linux_vitals_result.unknown_count | int >= 2
+              - journal_findings | length == 1
+              - journal_findings[0].status == 'unknown'
+              - journal_findings[0].reason | length > 0
+              - linux_vitals_result.unknown_count | int >= 1
             fail_msg: "Unprivileged journal findings: {{ journal_findings }}"
           vars:
             journal_findings: >-
               {{ linux_vitals_result.findings
-                 | selectattr('id', 'in', ['log_errors', 'kernel_install_failures']) | list }}
+                 | selectattr('id', 'equalto', 'log_errors') | list }}
 
         - name: Assert an unreadable btmp is unknown rather than a clean host
           # btmp is 0600 or 0660 root:utmp on every supported family, or absent

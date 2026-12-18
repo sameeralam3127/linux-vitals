@@ -69,6 +69,7 @@ PROBE_FOR_REGISTER = {
     "linux_vitals_apparmor_cmd": "apparmor",
     "linux_vitals_rescue_image_cmd": "rescue_images",
     "linux_vitals_audit_journalctl": "audit_logs",
+    "linux_vitals_kernel_install_cmd": "kernel_install",
     "linux_vitals_pressure_cmd": "pressure",
     "linux_vitals_firewall_cmd": "firewall",
     "linux_vitals_ssh_hardening_cmd": "ssh_hardening",
@@ -88,6 +89,10 @@ PROBE_FOR_REGISTER = {
 KEY_VALUE_PROBES = {
     "installed_kernels": ["latest", "updated_at", "filtered"],
     "bootloader": ["supported", "source", "default_entry", "default_kernel", "status"],
+    "kernel_install": [
+        "kernel", "layout", "initramfs_status", "initramfs_path",
+        "modules_dep_status", "bootloader_entry_status", "reason",
+    ],
     "reboot_required": ["supported", "detected", "source", "detail", "packages"],
     "pressure": [
         "load", "cpus", "psi", "psi_reason",
@@ -437,10 +442,10 @@ def test_every_golden_file_has_a_fixture() -> None:
 def test_unreadable_journals_are_unknown(scan_output: dict, name: str) -> None:
     result = scan_output[name]["result"]
     findings = {item["id"]: item for item in result["findings"]}
-    for key in ("log_errors", "kernel_install_failures"):
-        assert findings[key]["status"] == "unknown"
-        assert findings[key]["reason"]
-    assert int(result["unknown_count"]) == 2
+    assert findings["log_errors"]["status"] == "unknown"
+    assert findings["log_errors"]["reason"]
+    assert "kernel_install_failures" not in findings
+    assert int(result["unknown_count"]) == 1
 
 
 def test_readable_journals_keep_their_original_verdicts(scan_output: dict) -> None:
@@ -604,3 +609,68 @@ def test_pending_update_fields_report_the_source_on_healthy_hosts(scan_output: d
         assert result["updates_source"] == source, name
         assert result["security_updates_pending_count"] == 0, name
         assert not [f for f in result["findings"] if "updates_pending" in f["id"]], name
+
+
+@pytest.mark.parametrize(
+    ("name", "expected_missing", "message_fragment"),
+    [
+        ("kernel_install_debian_missing_initramfs", ["initramfs"], "initramfs missing"),
+        ("kernel_install_debian_empty_initramfs", ["initramfs"], "initramfs is empty"),
+        ("kernel_install_debian_missing_modules_dep", ["modules.dep"], "modules.dep missing"),
+        ("kernel_install_debian_missing_bootloader_entry", ["bootloader_entry"], "no bootloader entry"),
+        ("kernel_install_redhat_missing_initramfs", ["initramfs"], "initramfs missing"),
+        ("kernel_install_redhat_empty_initramfs", ["initramfs"], "initramfs is empty"),
+        ("kernel_install_redhat_missing_modules_dep", ["modules.dep"], "modules.dep missing"),
+        ("kernel_install_redhat_missing_bootloader_entry", ["bootloader_entry"], "no bootloader entry"),
+        ("kernel_install_suse_missing_initramfs", ["initramfs"], "initramfs missing"),
+        ("kernel_install_suse_empty_initramfs", ["initramfs"], "initramfs is empty"),
+        ("kernel_install_suse_missing_modules_dep", ["modules.dep"], "modules.dep missing"),
+        ("kernel_install_suse_missing_bootloader_entry", ["bootloader_entry"], "no bootloader entry"),
+    ],
+)
+def test_kernel_install_failures_fire_on_missing_or_empty_artefacts(
+    scan_output: dict, name: str, expected_missing: list[str], message_fragment: str
+) -> None:
+    # (#120) Each fixture is healthy except for one broken kernel artefact.
+    result = scan_output[name]["result"]
+    [finding] = result["findings"]
+    assert finding["id"] == "kernel_install_failures"
+    assert finding["status"] == "fail"
+    assert finding["severity"] == "warning"
+    assert message_fragment in finding["message"]
+    assert "found in logs" not in finding["message"]
+    assert result["kernel_install_state"] == "incomplete"
+    assert result["kernel_install_missing_artefacts"] == expected_missing
+
+
+@pytest.mark.parametrize("name", [
+    "kernel_install_debian_unknown",
+    "kernel_install_redhat_unknown",
+    "kernel_install_suse_unknown",
+    "kernel_install_uki_unrecognised",
+])
+def test_kernel_install_unreadable_or_uki_raises_unknown_never_fail(
+    scan_output: dict, name: str
+) -> None:
+    result = scan_output[name]["result"]
+    [finding] = result["findings"]
+    assert finding["id"] == "kernel_install_failures"
+    assert finding["status"] == "unknown"
+    assert finding["reason"]
+    assert result["kernel_install_state"] == "unknown"
+    assert result["kernel_install_missing_artefacts"] == []
+    assert int(result["unknown_count"]) == 1
+
+
+def test_kernel_ring_error_lines_in_journal_no_longer_fire_kernel_install_failures(
+    scan_output: dict,
+) -> None:
+    # (#120) A journal full of kernel-ring error lines populates the excerpt as
+    # evidence, but never triggers kernel_install_failures when disk state is intact.
+    result = scan_output["kernel_install_journal_noise_only"]["result"]
+    assert result["findings"] == []
+    assert result["final_status"] == "Pass"
+    assert result["kernel_install_state"] == "complete"
+    assert int(result["kernel_install_failures"]) == 3
+    assert len(result["kernel_install_failure_excerpt"]) == 3
+

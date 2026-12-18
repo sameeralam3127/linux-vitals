@@ -85,7 +85,7 @@
     },
     {
       "id": "kernel_install_failures",
-      "message": "Kernel installation or bootloader related failures found in logs",
+      "message": "Incomplete install for kernel 6.8.0-45-generic: initramfs is empty (/boot/initrd.img-6.8.0-45-generic)",
       "severity": "warning",
       "status": "fail"
     },
@@ -118,10 +118,21 @@
   "healing_results": [],
   "hostname": "web-02",
   "ip_address": "10.0.3.12",
+  "kernel_install_artefacts": {
+    "bootloader_entry": "present",
+    "initramfs": "empty",
+    "initramfs_path": "/boot/initrd.img-6.8.0-45-generic",
+    "layout": "grub",
+    "modules_dep": "present"
+  },
   "kernel_install_failure_excerpt": [
     "2026-09-25T02:14:51+0000 web-02 update-initramfs[88210]: update-initramfs: failed for /boot/initrd.img-6.8.0-45-generic with 1."
   ],
   "kernel_install_failures": 1,
+  "kernel_install_missing_artefacts": [
+    "initramfs"
+  ],
+  "kernel_install_state": "incomplete",
   "kernel_taint": {
     "reasons": [],
     "supported": true,

@@ -1,0 +1,20 @@
+---
+# Probe: on-disk state of the latest installed kernel (initramfs, modules.dep,
+# and bootloader entry) for kernel_install_failures (#120). Evaluated in
+# kernel_install_facts.yml.
+- name: Collect latest kernel installation state
+  ansible.builtin.command:
+    argv:
+      - sh
+      - -c
+      - "{{ lookup('ansible.builtin.file', 'kernel_install_probe.sh') }}"
+      - linux-vitals-kernel-install
+      - "{{ ansible_facts['os_family'] | default('') }}"
+  environment:
+    LC_ALL: C
+  register: linux_vitals_kernel_install_cmd
+  changed_when: false
+  failed_when: false
+  tags:
+    - discovery
+    - kernel

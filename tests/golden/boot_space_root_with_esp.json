@@ -78,8 +78,17 @@
   "healing_results": [],
   "hostname": "al2023-01",
   "ip_address": "10.0.4.61",
+  "kernel_install_artefacts": {
+    "bootloader_entry": "present",
+    "initramfs": "present",
+    "initramfs_path": "/boot/initramfs-6.1.112-122.189.amzn2023.x86_64.img",
+    "layout": "grub",
+    "modules_dep": "present"
+  },
   "kernel_install_failure_excerpt": [],
   "kernel_install_failures": 0,
+  "kernel_install_missing_artefacts": [],
+  "kernel_install_state": "complete",
   "kernel_taint": {
     "reasons": [],
     "supported": true,

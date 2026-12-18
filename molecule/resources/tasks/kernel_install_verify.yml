@@ -1,0 +1,137 @@
+---
+# State-based kernel_install_failures verification (#120):
+# Molecule containers share the host kernel and have no /lib/modules or /boot
+# artefacts of their own. Plant a synthetic latest kernel with a zero-size
+# initramfs, assert the finding fires naming the empty initramfs, then populate
+# it and assert the finding clears.
+- name: Verify kernel_install_failures detects an empty initramfs and clears when intact
+  vars:
+    vitals_ki_test_version: "99.0.0-molecule-test"
+    vitals_ki_os_family: "{{ vitals_expected_os_family | default(ansible_facts['os_family'] | default('')) }}"
+    vitals_ki_initramfs_name: >-
+      {{
+        'initramfs-' ~ vitals_ki_test_version ~ '.img'
+        if vitals_ki_os_family == 'RedHat'
+        else 'initrd.img-' ~ vitals_ki_test_version
+        if vitals_ki_os_family == 'Debian'
+        else 'initrd-' ~ vitals_ki_test_version
+      }}
+    vitals_ki_initramfs_path: "/boot/{{ vitals_ki_initramfs_name }}"
+  block:
+    - name: Record pre-existing directories before planting synthetic kernel artefacts
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - /lib/modules
+        - /boot
+        - /boot/loader
+        - /boot/loader/entries
+      register: vitals_ki_preexisting
+
+    - name: Ensure synthetic kernel and BLS directories exist
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - "/lib/modules/{{ vitals_ki_test_version }}"
+        - /boot
+        - /boot/loader
+        - /boot/loader/entries
+
+    - name: Plant synthetic modules.dep and kernel image
+      ansible.builtin.copy:
+        dest: "{{ item.dest }}"
+        content: "{{ item.content }}"
+        mode: "0644"
+      loop:
+        - dest: "/lib/modules/{{ vitals_ki_test_version }}/modules.dep"
+          content: "kernel/molecule.ko:\n"
+        - dest: "/boot/vmlinuz-{{ vitals_ki_test_version }}"
+          content: "synthetic-vmlinuz\n"
+        - dest: "/boot/loader/entries/molecule-{{ vitals_ki_test_version }}.conf"
+          content: |
+            title Molecule Test ({{ vitals_ki_test_version }})
+            version {{ vitals_ki_test_version }}
+            linux /vmlinuz-{{ vitals_ki_test_version }}
+            initrd /{{ vitals_ki_initramfs_name }}
+
+    - name: Plant a zero-size initramfs for the synthetic latest kernel
+      ansible.builtin.copy:
+        dest: "{{ vitals_ki_initramfs_path }}"
+        content: ""
+        mode: "0644"
+
+    - name: Run vitals_scan against the synthetic broken kernel install
+      ansible.builtin.include_role:
+        name: sameeralam3127.linux_vitals.vitals_scan
+
+    - name: Assert kernel_install_failures fires on the zero-size initramfs
+      ansible.builtin.assert:
+        that:
+          - linux_vitals_result.latest_installed_kernel == vitals_ki_test_version
+          - linux_vitals_result.kernel_install_state == 'incomplete'
+          - linux_vitals_result.kernel_install_missing_artefacts == ['initramfs']
+          - ki_finding | length == 1
+          - ki_finding[0].status == 'fail'
+          - ki_finding[0].severity == 'warning'
+          - "'initramfs is empty' in ki_finding[0].message"
+          - vitals_ki_initramfs_path in ki_finding[0].message
+        fail_msg: >-
+          Expected incomplete kernel install finding for empty initramfs;
+          state={{ linux_vitals_result.kernel_install_state }},
+          artefacts={{ linux_vitals_result.kernel_install_artefacts }},
+          finding={{ ki_finding }}
+      vars:
+        ki_finding: >-
+          {{
+            linux_vitals_result.findings
+            | selectattr('id', 'equalto', 'kernel_install_failures')
+            | list
+          }}
+
+    - name: Populate the synthetic initramfs so the install is complete
+      ansible.builtin.copy:
+        dest: "{{ vitals_ki_initramfs_path }}"
+        content: "synthetic-initramfs-payload\n"
+        mode: "0644"
+
+    - name: Re-run vitals_scan against the complete synthetic kernel install
+      ansible.builtin.include_role:
+        name: sameeralam3127.linux_vitals.vitals_scan
+
+    - name: Assert kernel_install_failures clears once the initramfs is non-empty
+      ansible.builtin.assert:
+        that:
+          - linux_vitals_result.kernel_install_state == 'complete'
+          - linux_vitals_result.kernel_install_missing_artefacts == []
+          - ki_finding | length == 0
+        fail_msg: >-
+          Expected complete kernel install with no finding;
+          state={{ linux_vitals_result.kernel_install_state }},
+          artefacts={{ linux_vitals_result.kernel_install_artefacts }},
+          finding={{ ki_finding }}
+      vars:
+        ki_finding: >-
+          {{
+            linux_vitals_result.findings
+            | selectattr('id', 'equalto', 'kernel_install_failures')
+            | list
+          }}
+  always:
+    - name: Remove synthetic kernel files
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - "{{ vitals_ki_initramfs_path }}"
+        - "/boot/vmlinuz-{{ vitals_ki_test_version }}"
+        - "/boot/loader/entries/molecule-{{ vitals_ki_test_version }}.conf"
+        - "/lib/modules/{{ vitals_ki_test_version }}"
+
+    - name: Remove synthetic directories that did not exist before the test
+      ansible.builtin.file:
+        path: "{{ item.item }}"
+        state: absent
+      loop: "{{ vitals_ki_preexisting.results | default([]) | reverse | list }}"
+      when: not item.stat.exists | default(true)

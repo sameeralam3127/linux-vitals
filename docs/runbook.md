@@ -659,27 +659,51 @@ restart -- check what depends on it first.
 
 ### `kernel_install_failures`
 
-**Means:** kernel, GRUB, dracut, or initramfs failures appeared in the audit
-log window (default 7 days). Often paired with `boot_space_low` -- a failed
-kernel install is usually a full `/boot`.
+**Means:** the latest installed kernel (`latest_installed_kernel`) left an
+incomplete state on disk: its initramfs is missing or zero-size,
+`/lib/modules/<ver>/modules.dep` is missing (`depmod` did not run), or no
+bootloader entry (BLS drop-in or GRUB `menuentry`) exists for it. Often paired
+with `boot_space_low` -- a failed kernel install is usually a full `/boot`.
 
-**Confirm:** this is the filter the scan runs on the host. The second `grep`
-drops Ansible's own module-invocation log lines, which the first one matches
-because this scan's arguments contain the pattern itself and the bootloader
-probe's script mentions GRUB and failure
-([#133](https://github.com/sameeralam3127/linux-vitals/issues/133)):
+When `status` is `unknown`, an artefact or bootloader configuration could not be
+inspected (commonly root-only `/boot/grub2/grub.cfg` or
+`/boot/loader/entries` when scanning without `become`, or an unrecognised
+UKI/boot layout); see the finding's `reason`. Audit-window journal lines
+(`kernel.install_failure_excerpt`) are collected as diagnostic context only and
+no longer trigger this finding.
+
+**Confirm:** check the three artefacts for the latest kernel version (`<ver>`)
+named in the finding message:
 ```bash
-journalctl --system --since "7 days ago" --output=short-iso \
-  | grep -aEi '(kernel|grub|dracut|initramfs).*(fail|error)' \
-  | grep -avE -e 'linux-vitals-audit-scan' -e 'ansible-[^ ]+ Invoked with'
+ver="$(ls -1 /lib/modules | sort -V | tail -n 1)"
+stat /boot/initramfs-"$ver".img /boot/initrd.img-"$ver" /boot/initrd-"$ver" 2>/dev/null
+ls -l /lib/modules/"$ver"/modules.dep
+grep -l "$ver" /boot/loader/entries/*.conf /boot/grub*/grub.cfg 2>/dev/null
 ```
-Drop the second `grep` to see what the scan is ignoring. Everything it
-removes is a record of a module *starting*; no kernel-install, dracut,
-initramfs or bootloader tool writes those words.
+Also inspect `kernel.install_failure_excerpt` and your package manager log
+(`/var/log/dnf.rpm.log`, `/var/log/apt/term.log`, `/var/log/zypp/history`) to
+see why the post-install step failed.
 
-**Do:** re-run the failed transaction after fixing the cause, and **verify the
-bootloader entry afterwards**. A partially installed kernel that is listed in
-GRUB but has no initramfs will not boot.
+**Do:** free space on `/boot` if `boot_space_low` also fired, then regenerate
+the missing artefact(s) for `<ver>` and **verify the bootloader entry
+afterwards** (a partially installed kernel without an initramfs or `modules.dep`
+will fail to boot):
+```bash
+# RHEL / Rocky / Fedora
+depmod -a "$ver"
+dracut --force /boot/initramfs-"$ver".img "$ver"
+kernel-install add "$ver" /lib/modules/"$ver"/vmlinuz   # or grub2-mkconfig
+
+# Debian / Ubuntu
+depmod -a "$ver"
+update-initramfs -c -k "$ver"   # or -u if updating an existing empty image
+update-grub
+
+# SUSE / openSUSE
+depmod -a "$ver"
+dracut --force /boot/initrd-"$ver" "$ver"   # or mkinitrd
+grub2-mkconfig -o /boot/grub2/grub.cfg
+```
 
 ### `cpu_load_high` -- CPU load is high for the number of CPUs
 
@@ -1073,9 +1097,10 @@ is a security problem, see [SECURITY.md](../.github/SECURITY.md) instead.
 
 ## Unreadable system journals
 
-`log_errors` and `kernel_install_failures` are `unknown` with a reason when
-journal access is denied, `journalctl` fails, or the host does not use systemd.
-An empty successful system-journal read is clean. Without `become` or journal
-group access, expect unknown findings rather than zero errors. Inspect the
-reason before changing journal permissions or the requested time window.
-See [the finding contract](report-guide.md#status-when-a-check-could-not-run).
+`log_errors` is `unknown` with a reason when journal access is denied,
+`journalctl` fails, or the host does not use systemd. An empty successful
+system-journal read is clean. Without `become` or journal group access, expect
+`log_errors` to be `unknown` (and `kernel.install_failure_excerpt` to be empty).
+Inspect the reason before changing journal permissions or the requested time
+window. See
+[the finding contract](report-guide.md#status-when-a-check-could-not-run).
