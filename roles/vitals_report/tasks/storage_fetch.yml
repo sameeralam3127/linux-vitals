@@ -43,6 +43,7 @@
     endpoint_url: "{{ linux_vitals_storage_endpoint_url | default(omit, true) }}"
     profile: "{{ linux_vitals_storage_profile | default(omit, true) }}"
   register: linux_vitals_storage_listing
+  no_log: true
   delegate_to: localhost
   run_once: true
   tags:
@@ -57,7 +58,7 @@
       {%- set found = [] -%}
       {%- set dir = linux_vitals_storage_snapshot_root ~ '/' ~ linux_vitals_phase ~ '/.shards/' -%}
       {%- for key in linux_vitals_storage_listing.s3_keys | default([]) -%}
-      {%- if key.startswith(dir) and key[(dir | length):] is match('^[A-Za-z0-9][A-Za-z0-9._-]*[.]json$') -%}
+      {%- if key.startswith(dir) and key[(dir | length):] is match('^[A-Za-z0-9][A-Za-z0-9._-]*[.]json\Z') -%}
       {%- set _ = found.append(key[(dir | length):]) -%}
       {%- endif -%}
       {%- endfor -%}
@@ -112,6 +113,17 @@
     endpoint_url: "{{ linux_vitals_storage_endpoint_url | default(omit, true) }}"
     profile: "{{ linux_vitals_storage_profile | default(omit, true) }}"
   loop: "{{ linux_vitals_storage_fetch_manifests }}"
+  no_log: true
+  delegate_to: localhost
+  run_once: true
+  tags:
+    - reporting
+
+- name: Apply report file mode to fetched shard manifests
+  ansible.builtin.file:
+    path: "{{ linux_vitals_snapshot_phase_dir }}/.shards/{{ item }}"
+    mode: "{{ linux_vitals_report_file_mode }}"
+  loop: "{{ linux_vitals_storage_fetch_manifests }}"
   delegate_to: localhost
   run_once: true
   tags:
@@ -129,6 +141,16 @@
     region: "{{ linux_vitals_storage_region | default(omit, true) }}"
     endpoint_url: "{{ linux_vitals_storage_endpoint_url | default(omit, true) }}"
     profile: "{{ linux_vitals_storage_profile | default(omit, true) }}"
+  no_log: true
+  delegate_to: localhost
+  when: inventory_hostname in linux_vitals_storage_fetch_baselines
+  tags:
+    - reporting
+
+- name: Apply report file mode to this host's fetched baseline snapshot
+  ansible.builtin.file:
+    path: "{{ linux_vitals_snapshot_dir }}/{{ linux_vitals_maintenance_id | string | trim }}/baseline/{{ inventory_hostname }}.json"
+    mode: "{{ linux_vitals_report_file_mode }}"
   delegate_to: localhost
   when: inventory_hostname in linux_vitals_storage_fetch_baselines
   tags:
@@ -146,6 +168,17 @@
     region: "{{ linux_vitals_storage_region | default(omit, true) }}"
     endpoint_url: "{{ linux_vitals_storage_endpoint_url | default(omit, true) }}"
     profile: "{{ linux_vitals_storage_profile | default(omit, true) }}"
+  loop: "{{ linux_vitals_storage_fetch_baselines | difference(ansible_play_hosts) }}"
+  no_log: true
+  delegate_to: localhost
+  run_once: true
+  tags:
+    - reporting
+
+- name: Apply report file mode to fetched baselines of unreported hosts
+  ansible.builtin.file:
+    path: "{{ linux_vitals_snapshot_dir }}/{{ linux_vitals_maintenance_id | string | trim }}/baseline/{{ item }}.json"
+    mode: "{{ linux_vitals_report_file_mode }}"
   loop: "{{ linux_vitals_storage_fetch_baselines | difference(ansible_play_hosts) }}"
   delegate_to: localhost
   run_once: true

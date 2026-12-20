@@ -3,7 +3,8 @@
    strings for consumers that need an exact, unmodified value. #}
 {% macro cell(value) -%}
 {%- set text = '' if value is none else value | string -%}
-{%- if value is string and text[:1] in ['=', '+', '-', '@', '\t', '\r', '\n'] -%}
+{%- set stripped = text | trim -%}
+{%- if value is string and (text[:1] in ['=', '+', '-', '@', '\t', '\r', '\n'] or stripped[:1] in ['=', '+', '-', '@']) -%}
 {%- set text = "'" ~ text -%}
 {%- endif -%}
 "{{ text | replace('"', '""') }}"

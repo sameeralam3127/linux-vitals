@@ -19,6 +19,9 @@
 # dominated that file's review-size budget (#27),
 # and as a real file it is covered by the
 # repo's shellcheck hook.
+PATH="${PATH:-/usr/bin:/bin}:/usr/sbin:/sbin"
+export PATH
+
 sanitize_kernel() {
   kernel_value="$1"
   # An entry can point at a symlink (Debian's /vmlinuz) or at a path
@@ -222,6 +225,49 @@ for candidate in /boot/grub2/grubenv /boot/grub/grubenv /boot/efi/EFI/*/grubenv 
   fi
 done
 
+grub_default_raw=""
+if [ -f /etc/default/grub ]; then
+  grub_default_raw="$(
+    cat /etc/default/grub /etc/default/grub.d/*.cfg 2>/dev/null |
+      sed -n 's/^GRUB_DEFAULT=//p' |
+      tail -n 1 |
+      sed 's/[[:space:]]*#.*$//' |
+      sed 's/^"\(.*\)"$/\1/; s/^'\''\(.*\)'\''$/\1/'
+  )"
+fi
+
+if [ -n "$grub_default_raw" ] && [ "$grub_default_raw" != "saved" ]; then
+  resolved_kernel=""
+  case "$grub_default_raw" in
+    ''|*[!0-9]*)
+      resolved_path="$(resolve_kernel_from_any_entry "$grub_default_raw")"
+      if [ -n "$resolved_path" ]; then
+        resolved_kernel="$(sanitize_kernel "$resolved_path")"
+      else
+        case "$grub_default_raw" in
+          *vmlinuz*|*linux-*)
+            resolved_kernel="$(sanitize_kernel "$grub_default_raw")"
+            ;;
+        esac
+      fi
+      ;;
+    *)
+      if [ -n "$grub_cfg" ]; then
+        resolved_path="$(resolve_kernel_from_grubcfg_by_index "$grub_default_raw" "$grub_cfg")"
+        if [ -n "$resolved_path" ]; then
+          resolved_kernel="$(sanitize_kernel "$resolved_path")"
+        fi
+      fi
+      ;;
+  esac
+  result_status="entry-only"
+  if [ -n "$resolved_kernel" ]; then
+    result_status="resolved"
+  fi
+  print_result "true" "grub_default" "$grub_default_raw" "$resolved_kernel" "$result_status"
+  exit 0
+fi
+
 if [ -n "$grub_editenv_cmd" ] && [ -n "$grub_env" ]; then
   saved_entry="$("$grub_editenv_cmd" "$grub_env" list 2>/dev/null | sed -n 's/^saved_entry=//p' | head -n 1)"
   if [ -n "$saved_entry" ]; then
@@ -245,41 +291,6 @@ if [ -n "$grub_editenv_cmd" ] && [ -n "$grub_env" ]; then
   fi
 fi
 
-if [ -f /etc/default/grub ]; then
-  grub_default_raw="$(sed -n 's/^GRUB_DEFAULT=//p' /etc/default/grub | head -n 1 | tr -d '"' | tr -d "'")"
-  if [ -n "$grub_default_raw" ] && [ "$grub_default_raw" != "saved" ]; then
-    resolved_kernel=""
-    case "$grub_default_raw" in
-      ''|*[!0-9]*)
-        resolved_path="$(resolve_kernel_from_any_entry "$grub_default_raw")"
-        if [ -n "$resolved_path" ]; then
-          resolved_kernel="$(sanitize_kernel "$resolved_path")"
-        else
-          case "$grub_default_raw" in
-            *vmlinuz*|*linux-*)
-              resolved_kernel="$(sanitize_kernel "$grub_default_raw")"
-              ;;
-          esac
-        fi
-        ;;
-      *)
-        if [ -n "$grub_cfg" ]; then
-          resolved_path="$(resolve_kernel_from_grubcfg_by_index "$grub_default_raw" "$grub_cfg")"
-          if [ -n "$resolved_path" ]; then
-            resolved_kernel="$(sanitize_kernel "$resolved_path")"
-          fi
-        fi
-        ;;
-    esac
-    result_status="entry-only"
-    if [ -n "$resolved_kernel" ]; then
-      result_status="resolved"
-    fi
-    print_result "true" "grub_default" "$grub_default_raw" "$resolved_kernel" "$result_status"
-    exit 0
-  fi
-fi
-
 # systemd-boot: no grub anywhere, the default lives in loader.conf and
 # may be a glob (systemd-boot then picks the version-highest match).
 for loader_conf in /boot/loader/loader.conf /boot/efi/loader/loader.conf /efi/loader/loader.conf; do
@@ -294,7 +305,9 @@ for loader_conf in /boot/loader/loader.conf /boot/efi/loader/loader.conf /efi/lo
   if [ -d "$entries_dir" ]; then
     matched_entry="$(
       for entry_conf in "$entries_dir"/$default_pattern "$entries_dir"/$default_pattern.conf; do
-        [ -f "$entry_conf" ] && printf '%s\n' "$entry_conf"
+        case "$entry_conf" in
+          *.conf) [ -f "$entry_conf" ] && printf '%s\n' "$entry_conf" ;;
+        esac
       done | sort -V -u | tail -n 1
     )"
   fi

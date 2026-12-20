@@ -52,12 +52,12 @@
       {%- elif tool not in labels -%}
       {%- set reason.text = 'the pending-updates probe named no package manager: '
             ~ cmd.stdout_lines | default([]) | first | default('no output', true) | truncate(200) -%}
-      {%- elif age is none -%}
-      {#- Checked before the query: apt-get -s happily reports nothing to
-          upgrade from empty lists. -#}
-      {%- set reason.text = 'the ' ~ label ~ ' are empty' if tool == 'apt' else 'the ' ~ label ~ ' is empty' -%}
       {%- elif kv.detail | default('') -%}
       {%- set reason.text = kv.detail -%}
+      {%- elif age is none -%}
+      {#- Checked before the query counts: apt-get -s happily reports nothing to
+          upgrade from empty lists. -#}
+      {%- set reason.text = 'the ' ~ label ~ ' are empty' if tool == 'apt' else 'the ' ~ label ~ ' is empty' -%}
       {%- elif updates is none or security is none -%}
       {%- set reason.text = 'could not read the ' ~ tool ~ ' counts: updates=' ~ kv.updates | default('')
             ~ ', security=' ~ kv.security | default('') -%}

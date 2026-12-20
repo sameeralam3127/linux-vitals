@@ -20,6 +20,19 @@
   delegate_to: localhost
   run_once: true
 
+- name: Validate archive timestamp is a single safe path segment
+  ansible.builtin.assert:
+    that:
+      - linux_vitals_effective_archive_timestamp is match('^[A-Za-z0-9][A-Za-z0-9._:-]*\Z')
+      - "'..' not in linux_vitals_effective_archive_timestamp"
+    fail_msg: >-
+      linux_vitals_archive_timestamp must contain only letters, digits, '.',
+      '_', ':' and '-', must start with a letter or digit, and must not contain
+      '..'. Got {{ linux_vitals_effective_archive_timestamp | to_json }}.
+    quiet: true
+  delegate_to: localhost
+  run_once: true
+
 - name: Finalize archive file paths
   ansible.builtin.set_fact:
     linux_vitals_archive_html_path: >-
@@ -359,11 +372,13 @@
         }}
       new_hosts_count: >-
         {{
-          linux_vitals_result_list
-          | map(attribute='comparison')
-          | selectattr('baseline_available', 'equalto', false)
-          | list
-          | length
+          (
+            linux_vitals_result_list
+            | map(attribute='comparison')
+            | selectattr('baseline_available', 'equalto', false)
+            | list
+            | length
+          ) if linux_vitals_phase == 'postcheck' else 0
         }}
       snippet: >-
         {{

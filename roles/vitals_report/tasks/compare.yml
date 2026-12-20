@@ -43,7 +43,7 @@
     linux_vitals_baseline_timestamp_valid: >-
       {{
         (linux_vitals_baseline_result.captured_at | default('', true) | string)
-        is match('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$')
+        is match('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z\Z')
       }}
     linux_vitals_baseline_age_hours: "{{ none }}"
   when:
@@ -186,11 +186,11 @@
       new_findings: >-
         {%- set base_keys = [] -%}
         {%- for finding in linux_vitals_baseline_findings -%}
-        {%- set _ = base_keys.append(finding.id ~ '|' ~ finding.subject | default('', true)) -%}
+        {%- set _ = base_keys.append([finding.id, finding.subject | default('', true)]) -%}
         {%- endfor -%}
         {%- set out = [] -%}
         {%- for finding in linux_vitals_result.findings | default([]) -%}
-        {%- if (finding.id ~ '|' ~ finding.subject | default('', true)) not in base_keys -%}
+        {%- if [finding.id, finding.subject | default('', true)] not in base_keys -%}
         {%- set _ = out.append(finding) -%}
         {%- endif -%}
         {%- endfor -%}
@@ -198,11 +198,11 @@
       resolved_findings: >-
         {%- set now_keys = [] -%}
         {%- for finding in linux_vitals_result.findings | default([]) -%}
-        {%- set _ = now_keys.append(finding.id ~ '|' ~ finding.subject | default('', true)) -%}
+        {%- set _ = now_keys.append([finding.id, finding.subject | default('', true)]) -%}
         {%- endfor -%}
         {%- set out = [] -%}
         {%- for finding in linux_vitals_baseline_findings -%}
-        {%- if (finding.id ~ '|' ~ finding.subject | default('', true)) not in now_keys -%}
+        {%- if [finding.id, finding.subject | default('', true)] not in now_keys -%}
         {%- set _ = out.append(finding) -%}
         {%- endif -%}
         {%- endfor -%}

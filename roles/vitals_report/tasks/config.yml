@@ -3,101 +3,58 @@
   ansible.builtin.set_fact:
     linux_vitals_dotenv_contents: "{{ lookup('ansible.builtin.file', inventory_dir ~ '/.env', errors='ignore') }}"
   no_log: true
+  delegate_to: localhost
+  run_once: true
   tags:
     - always
     - config
 
 - name: Parse notification secrets out of .env contents
   # The value is captured as the whole rest of the line and then cleaned up
-  # with filters, rather than matched by one regex that has to describe the
-  # optional surrounding quotes. A pattern containing " and ' cannot be
-  # expressed as a Jinja string literal that ansible-core 2.16 -- the floor
-  # declared in meta/runtime.yml -- will parse: it fails the whole task with
-  # "unexpected char" before the regex is ever applied. Keeping quote
-  # characters out of the pattern is what makes this work on 2.16 and 2.20
-  # alike.
-  #
-  # A trailing comment is stripped only when whitespace precedes the '#', so
-  # a '#' inside a value (a URL fragment) survives.
+  # with Jinja string checks rather than one regex describing optional quotes.
+  # A pattern containing " and ' cannot be expressed as a Jinja string literal
+  # that ansible-core 2.16 -- the floor declared in meta/runtime.yml -- will
+  # parse. Outer matching quotes are stripped before any trailing comment check
+  # so a '#' inside quotes (e.g. a password) survives intact.
   ansible.builtin.set_fact:
     linux_vitals_dotenv_slack_webhook_url: >-
-      {{
-        (
-          linux_vitals_dotenv_contents
-          | regex_findall('(?m)^SLACK_WEBHOOK_URL=(.*)$')
-          | first
-          | default('', true)
-        )
-        | regex_replace('\s+#.*$', '')
-        | trim | trim('"') | trim("'") | trim
-      }}
+      {%- set raw = (linux_vitals_dotenv_contents | regex_findall('(?m)^SLACK_WEBHOOK_URL=(.*)$') | first | default('', true)) | trim -%}
+      {{ raw[1:raw.find('"', 1)] if raw.startswith('"') and raw.find('"', 1) > 0
+         else raw[1:raw.find("'", 1)] if raw.startswith("'") and raw.find("'", 1) > 0
+         else raw | regex_replace('\s+#.*$', '') | trim }}
     linux_vitals_dotenv_generic_webhook_url: >-
-      {{
-        (
-          linux_vitals_dotenv_contents
-          | regex_findall('(?m)^GENERIC_WEBHOOK_URL=(.*)$')
-          | first
-          | default('', true)
-        )
-        | regex_replace('\s+#.*$', '')
-        | trim | trim('"') | trim("'") | trim
-      }}
+      {%- set raw = (linux_vitals_dotenv_contents | regex_findall('(?m)^GENERIC_WEBHOOK_URL=(.*)$') | first | default('', true)) | trim -%}
+      {{ raw[1:raw.find('"', 1)] if raw.startswith('"') and raw.find('"', 1) > 0
+         else raw[1:raw.find("'", 1)] if raw.startswith("'") and raw.find("'", 1) > 0
+         else raw | regex_replace('\s+#.*$', '') | trim }}
     linux_vitals_dotenv_pagerduty_routing_key: >-
-      {{
-        (
-          linux_vitals_dotenv_contents
-          | regex_findall('(?m)^PAGERDUTY_ROUTING_KEY=(.*)$')
-          | first
-          | default('', true)
-        )
-        | regex_replace('\s+#.*$', '')
-        | trim | trim('"') | trim("'") | trim
-      }}
+      {%- set raw = (linux_vitals_dotenv_contents | regex_findall('(?m)^PAGERDUTY_ROUTING_KEY=(.*)$') | first | default('', true)) | trim -%}
+      {{ raw[1:raw.find('"', 1)] if raw.startswith('"') and raw.find('"', 1) > 0
+         else raw[1:raw.find("'", 1)] if raw.startswith("'") and raw.find("'", 1) > 0
+         else raw | regex_replace('\s+#.*$', '') | trim }}
     linux_vitals_dotenv_opsgenie_api_key: >-
-      {{
-        (
-          linux_vitals_dotenv_contents
-          | regex_findall('(?m)^OPSGENIE_API_KEY=(.*)$')
-          | first
-          | default('', true)
-        )
-        | regex_replace('\s+#.*$', '')
-        | trim | trim('"') | trim("'") | trim
-      }}
+      {%- set raw = (linux_vitals_dotenv_contents | regex_findall('(?m)^OPSGENIE_API_KEY=(.*)$') | first | default('', true)) | trim -%}
+      {{ raw[1:raw.find('"', 1)] if raw.startswith('"') and raw.find('"', 1) > 0
+         else raw[1:raw.find("'", 1)] if raw.startswith("'") and raw.find("'", 1) > 0
+         else raw | regex_replace('\s+#.*$', '') | trim }}
     linux_vitals_dotenv_email_host: >-
-      {{
-        (
-          linux_vitals_dotenv_contents
-          | regex_findall('(?m)^EMAIL_SMTP_HOST=(.*)$')
-          | first
-          | default('', true)
-        )
-        | regex_replace('\s+#.*$', '')
-        | trim | trim('"') | trim("'") | trim
-      }}
+      {%- set raw = (linux_vitals_dotenv_contents | regex_findall('(?m)^EMAIL_SMTP_HOST=(.*)$') | first | default('', true)) | trim -%}
+      {{ raw[1:raw.find('"', 1)] if raw.startswith('"') and raw.find('"', 1) > 0
+         else raw[1:raw.find("'", 1)] if raw.startswith("'") and raw.find("'", 1) > 0
+         else raw | regex_replace('\s+#.*$', '') | trim }}
     linux_vitals_dotenv_email_username: >-
-      {{
-        (
-          linux_vitals_dotenv_contents
-          | regex_findall('(?m)^EMAIL_SMTP_USERNAME=(.*)$')
-          | first
-          | default('', true)
-        )
-        | regex_replace('\s+#.*$', '')
-        | trim | trim('"') | trim("'") | trim
-      }}
+      {%- set raw = (linux_vitals_dotenv_contents | regex_findall('(?m)^EMAIL_SMTP_USERNAME=(.*)$') | first | default('', true)) | trim -%}
+      {{ raw[1:raw.find('"', 1)] if raw.startswith('"') and raw.find('"', 1) > 0
+         else raw[1:raw.find("'", 1)] if raw.startswith("'") and raw.find("'", 1) > 0
+         else raw | regex_replace('\s+#.*$', '') | trim }}
     linux_vitals_dotenv_email_password: >-
-      {{
-        (
-          linux_vitals_dotenv_contents
-          | regex_findall('(?m)^EMAIL_SMTP_PASSWORD=(.*)$')
-          | first
-          | default('', true)
-        )
-        | regex_replace('\s+#.*$', '')
-        | trim | trim('"') | trim("'") | trim
-      }}
+      {%- set raw = (linux_vitals_dotenv_contents | regex_findall('(?m)^EMAIL_SMTP_PASSWORD=(.*)$') | first | default('', true)) | trim -%}
+      {{ raw[1:raw.find('"', 1)] if raw.startswith('"') and raw.find('"', 1) > 0
+         else raw[1:raw.find("'", 1)] if raw.startswith("'") and raw.find("'", 1) > 0
+         else raw | regex_replace('\s+#.*$', '') | trim }}
   no_log: true
+  delegate_to: localhost
+  run_once: true
   tags:
     - always
     - config
@@ -180,7 +137,7 @@
       - linux_vitals_storage_bucket | default('', true) | string | trim | length > 0
       - linux_vitals_storage_key_prefix | length > 0
       - ('/' ~ linux_vitals_storage_key_prefix ~ '/') is not search('/[.][.]?/')
-      - linux_vitals_storage_key_prefix is not search('//|[\\x00-\\x1f\\x7f]')
+      - linux_vitals_storage_key_prefix is not search('//|\\\\|[\\x00-\\x1f\\x7f-\\x9f]')
     fail_msg: >-
       linux_vitals_storage_enabled is true, but the object storage
       configuration cannot be used. linux_vitals_storage_backend must be s3

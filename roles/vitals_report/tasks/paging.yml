@@ -123,6 +123,7 @@
   ansible.builtin.set_fact:
     linux_vitals_paging_hosts: "{{ linux_vitals_paging_plan.paged }}"
     linux_vitals_paging_unpaged_unknown: "{{ linux_vitals_paging_plan.unpaged_unknown }}"
+    linux_vitals_paging_failures: []
   delegate_to: localhost
   run_once: true
   tags:
@@ -168,6 +169,9 @@
     body_format: json
     body: "{{ item | combine({'routing_key': linux_vitals_effective_pagerduty_routing_key}) }}"
     status_code: 202
+    validate_certs: true
+    follow_redirects: none
+    timeout: 30
   loop: "{{ linux_vitals_pagerduty_events }}"
   loop_control:
     label: "{{ item.dedup_key }}"
@@ -190,15 +194,14 @@
     - reporting
     - notifications
 
-- name: Fail when PagerDuty did not accept every event
-  ansible.builtin.fail:
-    msg: >-
-      PagerDuty did not accept {{ rejected | length }} of
-      {{ linux_vitals_pagerduty_events | length }} event(s): {{ rejected_text }}.
-      The routing key is withheld from this message because it is a credential,
-      and so is the response: the events URL is yours to set, and an endpoint
-      that echoes a request back would put the key in this log. To see why an
-      event was refused, send it by hand with curl.
+- name: Record when PagerDuty did not accept every event
+  ansible.builtin.set_fact:
+    linux_vitals_paging_failures: >-
+      {{ linux_vitals_paging_failures + [
+           'PagerDuty did not accept ' ~ (rejected | length | string) ~ ' of '
+           ~ (linux_vitals_pagerduty_events | length | string) ~ ' event(s): '
+           ~ rejected_text ~ '. The routing key is withheld from this message because it is a credential.'
+         ] }}
   vars:
     rejected: >-
       {{
@@ -238,6 +241,9 @@
     headers:
       Authorization: "GenieKey {{ linux_vitals_effective_opsgenie_api_key }}"
     status_code: 202
+    validate_certs: true
+    follow_redirects: none
+    timeout: 30
   loop: "{{ linux_vitals_opsgenie_alerts }}"
   loop_control:
     label: "{{ item.alias }}"
@@ -260,15 +266,14 @@
     - reporting
     - notifications
 
-- name: Fail when Opsgenie did not accept every alert
-  ansible.builtin.fail:
-    msg: >-
-      Opsgenie did not accept {{ rejected | length }} of
-      {{ linux_vitals_opsgenie_alerts | length }} alert(s): {{ rejected_text }}.
-      The API key is withheld from this message because it is a credential,
-      and so is the response: the alerts URL is yours to set, and an endpoint
-      that echoes a request back would put the key in this log. To see why an
-      alert was refused, send it by hand with curl.
+- name: Record when Opsgenie did not accept every alert
+  ansible.builtin.set_fact:
+    linux_vitals_paging_failures: >-
+      {{ linux_vitals_paging_failures + [
+           'Opsgenie did not accept ' ~ (rejected | length | string) ~ ' of '
+           ~ (linux_vitals_opsgenie_alerts | length | string) ~ ' alert(s): '
+           ~ rejected_text ~ '. The API key is withheld from this message because it is a credential.'
+         ] }}
   vars:
     rejected: >-
       {{
@@ -283,6 +288,16 @@
   when:
     - linux_vitals_opsgenie_enabled | bool
     - linux_vitals_opsgenie_delivery.results | default([]) | rejectattr('status', 'equalto', 202) | list | length > 0
+  tags:
+    - reporting
+    - notifications
+
+- name: Fail when any paging integration failed
+  ansible.builtin.fail:
+    msg: "{{ linux_vitals_paging_failures | join(' | ') }}"
+  when: linux_vitals_paging_failures | default([]) | length > 0
+  delegate_to: localhost
+  run_once: true
   tags:
     - reporting
     - notifications
