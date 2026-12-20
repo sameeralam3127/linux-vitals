@@ -105,7 +105,7 @@ cmd_up() {
   require_docker; require_ansible
   ensure_collection_link
   ensure_requirements
-  say "Starting the demo fleet (Ubuntu 24.04, Rocky 9, Fedora 42)"
+  say "Starting the demo fleet (Ubuntu 24.04, Rocky 9, Fedora 44)"
   docker compose -f "${COMPOSE_FILE}" up -d
   for c in linux-vitals-demo-ubuntu linux-vitals-demo-rocky linux-vitals-demo-fedora; do
     wait_for_systemd "${c}"

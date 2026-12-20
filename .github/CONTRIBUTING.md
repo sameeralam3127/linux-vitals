@@ -24,7 +24,7 @@ again on the oldest ansible-core this collection supports.
    python3 -m venv .venv && source .venv/bin/activate
    pip install -r requirements-dev.txt
    ansible-galaxy collection install -r requirements.yml
-   pytest -q -n auto             # ~800 tests on every CPU, no hosts involved
+   pytest -q -n auto             # ~1,150+ tests on every CPU, no hosts involved
    pre-commit run --all-files    # lint, YAML, whitespace, shellcheck
    ```
 

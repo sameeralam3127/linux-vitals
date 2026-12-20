@@ -14,6 +14,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements-dev.txt requirements.yml /opt/tooling/
+COPY requirements /opt/tooling/requirements
 COPY molecule/collections.yml /opt/tooling/molecule/collections.yml
 COPY .github/scripts/install-tooling.sh .github/scripts/install-collections.sh /opt/tooling/.github/scripts/
 COPY .github/constraints /opt/tooling/.github/constraints

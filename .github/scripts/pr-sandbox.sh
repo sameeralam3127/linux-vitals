@@ -143,7 +143,7 @@ if [[ -n "$sensitive" ]]; then
     echo "then run this again with --reviewed."
     exit 3
   fi
-  if grep -Eq '(^|/)requirements[^/]*\.(txt|yml)$|^molecule/collections\.yml$' <<<"$sensitive"; then
+  if grep -Eq '(^|/)requirements[^/]*\.(txt|yml)$|^requirements/|^molecule/collections\.yml$' <<<"$sensitive"; then
     echo "Note: the sandbox has $base's dependencies, not this pull request's. CI installs the new ones."
   fi
   echo
@@ -153,6 +153,7 @@ fi
 inputs=(
   requirements-dev.txt
   requirements.yml
+  requirements
   molecule/collections.yml
   .github/scripts/install-tooling.sh
   .github/scripts/install-collections.sh
@@ -186,6 +187,8 @@ exec "$@"'
 
 checks='set -eu
 ansible-playbook playbooks/healthcheck.yml --syntax-check
+ansible-playbook playbooks/baseline.yml --syntax-check
+ansible-playbook playbooks/postcheck.yml --syntax-check
 ansible-lint --offline roles/ playbooks/ molecule/ demo/
 pytest -q -n auto --dist loadfile'
 

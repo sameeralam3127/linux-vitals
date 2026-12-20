@@ -66,7 +66,7 @@ use a separate maintenance id.
 
 **The dashboard shows every `postcheck` host as "New" with no comparison.**
 The baseline snapshot wasn't found. Check that
-`linux_vitals_snapshot_dir/<maintenance_id>/baseline/<hostname>.json`
+`linux_vitals_snapshot_dir/<maintenance_id>/baseline/<inventory_hostname>.json`
 exists (default `reports/snapshots/...`) and that the maintenance id and
 `inventory_hostname` match exactly between the two runs.
 
@@ -219,9 +219,11 @@ no longer grows what reaches the control node. What may still need tuning:
   <args>`, written to the target journal by every module as it starts -- since
   [#133](https://github.com/sameeralam3127/linux-vitals/issues/133), because
   two of its own probes carry text in their arguments that the pattern
-  matches. The `Confirm` command under
-  [`kernel_install_failures`](runbook.md#kernel_install_failures) shows the
-  exact pipeline; drop its last `grep` to see what is being ignored. Nothing a
+  matches. The audit-excerpt probe (`kernel_install_failures.yml`) filters out
+  both its own marker and `ansible-<module> Invoked with` lines; since #120
+  this journal scan supplies diagnostic excerpt evidence only, while the
+  [`kernel_install_failures`](runbook.md#kernel_install_failures) finding checks
+  on-disk kernel artefacts. Nothing a
   kernel install, dracut, initramfs or bootloader tool logs is affected.
 - **The kernel-failure scan is slow.** It reads the whole
   `linux_vitals_audit_log_window` (default 7 days) on the host and sends only

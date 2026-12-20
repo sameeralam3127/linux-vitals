@@ -89,7 +89,7 @@ ansible-playbook -i inventory.ini sameeralam3127.linux_vitals.healthcheck
 
 ```
 reports/linux_vitals_report.html   # the dashboard
-reports/linux_vitals_report.json   # the same data, for tooling (schema 2.6)
+reports/linux_vitals_report.json   # the same data, for tooling (schema 2.7)
 ```
 
 By default the run reports and exits `0` even when hosts fail checks. To make

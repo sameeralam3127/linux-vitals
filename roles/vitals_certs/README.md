@@ -44,7 +44,7 @@ rather than standalone.
   verification is disabled for the handshake so expired, self-signed, or
   name-mismatched certificates can still be reported.
 
-The system CA trust store paths in `linux_vitals_cert_ca_store_paths` are
+The system CA trust store paths in `linux_vitals_cert_trust_store_paths` are
 still inspected, but only produce a finding when a certificate is already
 expired, so hundreds of third-party roots do not bury real findings.
 

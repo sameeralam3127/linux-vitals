@@ -80,7 +80,7 @@ NON_ATOMIC_MODULES = {
 }
 
 
-@pytest.mark.parametrize("task_file", ["render.yml", "snapshot.yml"])
+@pytest.mark.parametrize("task_file", ["render.yml", "snapshot.yml", "exports.yml"])
 def test_report_writes_only_go_through_atomic_modules(task_file: str) -> None:
     # template and copy write a temporary file and rename() it over the
     # destination (AnsibleModule.atomic_move). unsafe_writes is the one switch

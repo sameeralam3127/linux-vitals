@@ -37,7 +37,7 @@ services:
 
   fedora:
     <<: *systemd-host
-    image: geerlingguy/docker-fedora42-ansible:latest
+    image: geerlingguy/docker-fedora44-ansible:latest
     container_name: linux-vitals-demo-fedora
     hostname: demo-fedora
 

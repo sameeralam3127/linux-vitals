@@ -1,7 +1,7 @@
 # Variable Reference
 
 Every `linux_vitals_*` variable, grouped by the role whose `defaults/main.yml`
-defines it. All three roles share one flat namespace by design -- see
+defines it. All four roles share one flat namespace by design -- see
 [architecture.md](architecture.md#why-four-roles-one-variable-namespace).
 Override any of these in inventory, `group_vars`, or `-e` extra vars.
 
@@ -133,7 +133,7 @@ a play's `hosts:` is resolved before inventory and group vars are loaded.
 | `linux_vitals_email_from` | `"linux-vitals@example.com"` | From address. |
 | `linux_vitals_email_host` | `"localhost"` | SMTP host. Falls back to `.env`'s `EMAIL_SMTP_HOST` unless explicitly set to something other than `"localhost"`. |
 | `linux_vitals_email_port` | `25` | SMTP port. |
-| `linux_vitals_email_secure` | `"never"` | `community.general.mail`'s `secure` mode (`never`, `starttls`, `always`). |
+| `linux_vitals_email_secure` | `"never"` | `community.general.mail`'s `secure` mode (`never`, `starttls`, `try`, `always`). |
 | `linux_vitals_email_username` | `""` | SMTP username. Falls back to `.env`'s `EMAIL_SMTP_USERNAME`. |
 | `linux_vitals_email_password` | `""` | SMTP password. Falls back to `.env`'s `EMAIL_SMTP_PASSWORD`. |
 | `linux_vitals_email_subject` | `""` | Email subject line. Empty generates one that carries the result, for example `[LinuxVitals] FAIL · 7 hosts · 2 failing · 1 critical · postcheck lab-2026-10-16`. Any other value replaces it. Control characters, newlines among them, become spaces either way. |
@@ -148,6 +148,11 @@ a play's `hosts:` is resolved before inventory and group vars are loaded.
 | `linux_vitals_generic_webhook_url` | `""` | Webhook URL. Falls back to `.env`'s `GENERIC_WEBHOOK_URL` if blank. |
 | `linux_vitals_generic_webhook_headers` | `{}` | Extra HTTP headers (e.g. `Authorization`). |
 | `linux_vitals_generic_webhook_status_code` | `200` | Expected HTTP status code for a successful POST. |
+
+## `vitals_report` -- paging
+
+| Variable | Default | Description |
+|---|---|---|
 | `linux_vitals_paging_min_severity` | `critical` | Lowest severity of a `fail` finding that pages (`info`, `warning`, `critical`). A host is paged when it has at least one at or above this; the page's severity is the worst one. An `unknown` finding never pages and never raises a page's severity, whatever severity it carries -- it is listed under `unknown_checks` in the details of a page sent for the same host. [#65](https://github.com/sameeralam3127/linux-vitals/issues/65) |
 | `linux_vitals_paging_retry_delay` | `5` | Seconds before an event the service answered with 429 or a 5xx, or that never connected, is re-sent. At most three more attempts. Any other refusal is not retried. |
 | `linux_vitals_pagerduty_enabled` | `false` | Send a PagerDuty Events API v2 event for each host that warrants a page. A routing key is then required; a missing one fails the run rather than silently paging nobody. |

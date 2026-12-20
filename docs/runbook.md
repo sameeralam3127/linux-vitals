@@ -292,7 +292,8 @@ by threshold.
 `linux_vitals_disk_warning_threshold` (default 80%) or
 `_critical_threshold` (default 95%). Every real filesystem is in scope except
 the pseudo/network ones listed in `linux_vitals_disk_exclude_fstypes`
-(`tmpfs`, `proc`, `nfs`, and the like); add or remove mounts with
+(`proc`, `sysfs`, `nfs`, and the like; `tmpfs` and `overlay` are deliberately
+**kept** in scope); add or remove mounts with
 `linux_vitals_disk_include_mounts` / `_exclude_mounts`.
 
 **Confirm:**
