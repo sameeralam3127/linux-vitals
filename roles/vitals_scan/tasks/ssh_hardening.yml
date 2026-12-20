@@ -1,7 +1,8 @@
 ---
 # Probe: the effective sshd configuration (#36), via `sshd -T` rather than
-# parsing /etc/ssh/sshd_config -- the effective config reflects every Match
-# block and distro default, which a file parse would miss or get wrong.
+# parsing /etc/ssh/sshd_config -- the effective config reflects distro defaults
+# and included drop-ins without a file parse. Without `-C`, `sshd -T` prints
+# global unconditional settings rather than user/address-specific Match blocks.
 #
 # `sshd -T` typically needs root to read the host key material it touches.
 # The collection never sets `become` itself (see "become -- what actually
@@ -46,6 +47,8 @@
             value="$(printf '%s\n' "$out" | awk -v k="$key" 'tolower($1) == k { print $2; exit }')"
             printf '%s=%s\n' "$key" "$value"
           done
+  environment:
+    LC_ALL: C
   register: linux_vitals_ssh_hardening_cmd
   changed_when: false
   failed_when: false

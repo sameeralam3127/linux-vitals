@@ -5,7 +5,6 @@
   delegate_to: localhost
   run_once: true
   tags:
-    - reporting
     - notifications
 
 # Rendered in its own task rather than inline in the uri body below, because
@@ -26,7 +25,6 @@
   run_once: true
   when: linux_vitals_effective_slack_webhook_url | length > 0
   tags:
-    - reporting
     - notifications
 
 # Every send below is no_log because its arguments are credentials: an incoming
@@ -54,7 +52,6 @@
   run_once: true
   when: linux_vitals_effective_slack_webhook_url | length > 0
   tags:
-    - reporting
     - notifications
 
 - name: Fail when the Slack notification did not arrive
@@ -73,7 +70,6 @@
   delegate_to: localhost
   run_once: true
   tags:
-    - reporting
     - notifications
 
 # The email has templates of its own (#145): an HTML body by default, a
@@ -100,7 +96,6 @@
     - linux_vitals_email_to | length > 0
     - linux_vitals_email_attach_report | bool
   tags:
-    - reporting
     - notifications
 
 - name: Decide whether the email carries the dashboard
@@ -117,7 +112,6 @@
     - linux_vitals_email_enabled
     - linux_vitals_email_to | length > 0
   tags:
-    - reporting
     - notifications
 
 - name: Render the email subject and body
@@ -132,7 +126,6 @@
     - linux_vitals_email_enabled
     - linux_vitals_email_to | length > 0
   tags:
-    - reporting
     - notifications
 
 - name: Send email maintenance summary
@@ -158,7 +151,6 @@
     - linux_vitals_email_enabled
     - linux_vitals_email_to | length > 0
   tags:
-    - reporting
     - notifications
 
 - name: Fail when the email notification did not send
@@ -179,7 +171,6 @@
   delegate_to: localhost
   run_once: true
   tags:
-    - reporting
     - notifications
 
 # Rendered outside the no_log send for the same two reasons as the Slack
@@ -198,7 +189,6 @@
     - linux_vitals_generic_webhook_enabled
     - linux_vitals_effective_generic_webhook_url | length > 0
   tags:
-    - reporting
     - notifications
 
 - name: Send generic webhook maintenance summary
@@ -218,7 +208,6 @@
     - linux_vitals_generic_webhook_enabled
     - linux_vitals_effective_generic_webhook_url | length > 0
   tags:
-    - reporting
     - notifications
 
 - name: Fail when the generic webhook notification did not arrive
@@ -238,5 +227,4 @@
   delegate_to: localhost
   run_once: true
   tags:
-    - reporting
     - notifications

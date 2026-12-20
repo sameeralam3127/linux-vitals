@@ -48,16 +48,31 @@
       {%- set ssh_root = linux_vitals_ssh_probe.permitrootlogin | default('', true) -%}
       {%- set ssh_pwauth = linux_vitals_ssh_probe.passwordauthentication | default('', true) -%}
       {%- set ssh_empty = linux_vitals_ssh_probe.permitemptypasswords | default('', true) -%}
-      {%- if ssh_root and ssh_root not in ssh_ok_root_values -%}
+      {%- if not ssh_root -%}
+      {%- set _ = findings.append({
+        'id': 'ssh_permit_root_login_insecure',
+        'message': 'SSH root-login setting could not be checked',
+        'status': 'unknown', 'reason': 'sshd -T did not report PermitRootLogin'}) -%}
+      {%- elif ssh_root not in ssh_ok_root_values -%}
       {%- set _ = findings.append({
         'id': 'ssh_permit_root_login_insecure',
         'message': 'sshd allows root login (PermitRootLogin ' ~ ssh_root ~ ')'}) -%}
       {%- endif -%}
-      {%- if ssh_pwauth == 'yes' -%}
+      {%- if not ssh_pwauth -%}
+      {%- set _ = findings.append({
+        'id': 'ssh_password_authentication_enabled',
+        'message': 'SSH password-authentication setting could not be checked',
+        'status': 'unknown', 'reason': 'sshd -T did not report PasswordAuthentication'}) -%}
+      {%- elif ssh_pwauth == 'yes' -%}
       {%- set _ = findings.append({
         'id': 'ssh_password_authentication_enabled', 'message': 'sshd allows password authentication'}) -%}
       {%- endif -%}
-      {%- if ssh_empty == 'yes' -%}
+      {%- if not ssh_empty -%}
+      {%- set _ = findings.append({
+        'id': 'ssh_permit_empty_passwords_enabled',
+        'message': 'SSH empty-password setting could not be checked',
+        'status': 'unknown', 'reason': 'sshd -T did not report PermitEmptyPasswords'}) -%}
+      {%- elif ssh_empty == 'yes' -%}
       {%- set _ = findings.append({
         'id': 'ssh_permit_empty_passwords_enabled',
         'message': 'sshd allows empty passwords (PermitEmptyPasswords yes)'}) -%}

@@ -21,24 +21,60 @@
 # report anyway -- nothing was attempted.
 
 - name: Validate the self-healing policy variables
-  # A half-configured window is a configuration error, not a reason to guess.
-  # Caught here, before anything on the host has been touched.
+  # A half-configured window, bare string list, or non-numeric cap/timeout is a
+  # configuration error, not a reason to guess. Caught here, before anything on
+  # the host has been touched.
   ansible.builtin.assert:
     that:
-      - "linux_vitals_heal_max_restarts | int >= 0"
+      - "linux_vitals_heal_max_restarts is not boolean"
+      - "(linux_vitals_heal_max_restarts | string | trim) is match('^[0-9]+\\Z')"
+      - "linux_vitals_heal_restart_timeout | default(0, true) is not boolean"
+      - "(linux_vitals_heal_restart_timeout | default(0, true) | string | trim) is match('^[0-9]+\\Z')"
+      - "linux_vitals_heal_include_services is sequence"
+      - "linux_vitals_heal_include_services is not string"
+      - "linux_vitals_heal_include_services is not mapping"
+      - "linux_vitals_heal_exclude_services is sequence"
+      - "linux_vitals_heal_exclude_services is not string"
+      - "linux_vitals_heal_exclude_services is not mapping"
+      - "heal_empty_patterns | length == 0"
       - "(heal_window_start == '') == (heal_window_end == '')"
-      - "heal_window_start == '' or heal_window_start is match('^([01][0-9]|2[0-3]):[0-5][0-9]$')"
-      - "heal_window_end == '' or heal_window_end is match('^([01][0-9]|2[0-3]):[0-5][0-9]$')"
+      - "heal_window_start == '' or heal_window_start is match('^([01][0-9]|2[0-3]):[0-5][0-9]\\Z')"
+      - "heal_window_end == '' or heal_window_end is match('^([01][0-9]|2[0-3]):[0-5][0-9]\\Z')"
     fail_msg: >-
-      Self-healing policy is not usable. linux_vitals_heal_max_restarts must be
-      0 (no limit) or more, and linux_vitals_heal_window_start /
+      Self-healing policy is not usable. linux_vitals_heal_max_restarts and
+      linux_vitals_heal_restart_timeout must be non-negative integers (0 = no
+      limit / unbounded), include/exclude service lists must be YAML lists with
+      no empty entries, and linux_vitals_heal_window_start /
       linux_vitals_heal_window_end must either both be empty (any time) or both
-      be a 24-hour HH:MM time. Got max_restarts={{ linux_vitals_heal_max_restarts }},
+      be a 24-hour HH:MM time. Got max_restarts={{ linux_vitals_heal_max_restarts | to_json }},
+      restart_timeout={{ linux_vitals_heal_restart_timeout | default(0, true) | to_json }},
+      include={{ linux_vitals_heal_include_services | to_json }}, exclude={{ linux_vitals_heal_exclude_services | to_json }},
       window_start={{ heal_window_start | to_json }}, window_end={{ heal_window_end | to_json }}.
     quiet: true
   vars:
     heal_window_start: "{{ linux_vitals_heal_window_start | default('', true) | string | trim }}"
     heal_window_end: "{{ linux_vitals_heal_window_end | default('', true) | string | trim }}"
+    heal_empty_patterns: >-
+      {%- set bad = [] -%}
+      {%- if linux_vitals_heal_include_services is sequence
+             and linux_vitals_heal_include_services is not string
+             and linux_vitals_heal_include_services is not mapping -%}
+      {%- for p in linux_vitals_heal_include_services -%}
+      {%- if (p | default('', true) | string | trim) | length == 0 -%}
+      {%- set _ = bad.append('include') -%}
+      {%- endif -%}
+      {%- endfor -%}
+      {%- endif -%}
+      {%- if linux_vitals_heal_exclude_services is sequence
+             and linux_vitals_heal_exclude_services is not string
+             and linux_vitals_heal_exclude_services is not mapping -%}
+      {%- for p in linux_vitals_heal_exclude_services -%}
+      {%- if (p | default('', true) | string | trim) | length == 0 -%}
+      {%- set _ = bad.append('exclude') -%}
+      {%- endif -%}
+      {%- endfor -%}
+      {%- endif -%}
+      {{ bad }}
 
 - name: Read the host clock for the self-healing window
   # The managed host's own clock, read at the moment the decision is made.

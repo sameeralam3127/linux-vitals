@@ -454,3 +454,43 @@ def test_the_endpoint_probe_does_not_verify_what_it_measures() -> None:
 
     assert context.verify_mode is ssl.CERT_NONE
     assert context.check_hostname is False
+
+
+# ---------------------------------------------------------------------------
+# Wave 1 regressions: unparseable files & trust-store prefix boundary
+# ---------------------------------------------------------------------------
+
+def test_corrupt_pem_file_reports_error_and_unknown_finding(tmp_path: Path) -> None:
+    certs = tmp_path / "certs"
+    certs.mkdir()
+    bad = certs / "corrupt.crt"
+    bad.write_text(
+        "-----BEGIN CERTIFICATE-----\nnot-valid-base64\n-----END CERTIFICATE-----\n",
+        encoding="utf-8",
+    )
+
+    result = _run_module(tmp_path, paths=[str(certs)])
+    assert len(result["certificates"]) == 1
+    assert "error" in result["certificates"][0]
+
+    findings = _run_cert_findings(tmp_path, cert_files=result["certificates"])
+    assert len(findings) == 1
+    assert findings[0]["id"] == "cert_file_unparseable"
+    assert findings[0]["status"] == "unknown"
+    assert findings[0]["subject"] == str(bad)
+
+
+def test_trust_store_matching_uses_anchored_path_prefixes(tmp_path: Path) -> None:
+    cert_files = [
+        {"source": "file", "path": "/etc/ssl/certs/ca.pem", "days_remaining": 10, "expired": False},
+        {"source": "file", "path": "/etc/ssl/certs-evil/web.pem", "days_remaining": 10, "expired": False},
+        {"source": "file", "path": "/opt/etc/ssl/certs/web.pem", "days_remaining": 10, "expired": False},
+        {"source": "file", "path": "/etc/ssl/certs/../../etc/nginx/ssl/web.pem", "days_remaining": 10, "expired": False},
+    ]
+    findings = _run_cert_findings(tmp_path, cert_files=cert_files)
+    subjects = {f["subject"] for f in findings if f["id"] == "cert_expiring"}
+    assert subjects == {
+        "/etc/ssl/certs-evil/web.pem",
+        "/opt/etc/ssl/certs/web.pem",
+        "/etc/ssl/certs/../../etc/nginx/ssl/web.pem",
+    }

@@ -4,6 +4,19 @@
   tags:
     - certs
   block:
+    - name: Validate certificate expiry thresholds
+      ansible.builtin.assert:
+        that:
+          - linux_vitals_cert_critical_days | int >= 0
+          - linux_vitals_cert_warning_days | int >= 0
+          - linux_vitals_cert_critical_days | int <= linux_vitals_cert_warning_days | int
+        fail_msg: >-
+          Invalid certificate thresholds: linux_vitals_cert_critical_days
+          ({{ linux_vitals_cert_critical_days }}) and
+          linux_vitals_cert_warning_days ({{ linux_vitals_cert_warning_days }})
+          must be non-negative with critical <= warning.
+        quiet: true
+
     - name: Collect certificate facts
       # The module is read-only and reports changed=false, so no changed_when
       # is needed. It never fails on a missing path or an unreachable
@@ -73,9 +86,18 @@
           {%- for cert in linux_vitals_cert_files + linux_vitals_cert_endpoint_results -%}
           {%- set is_endpoint = cert.source | default('file') == 'endpoint' -%}
           {%- set label = (cert.host ~ ':' ~ cert.port) if is_endpoint else cert.path -%}
-          {%- set in_trust_store = (not is_endpoint) and (
-                trust_paths | select('in', cert.path | default('')) | list | length > 0
-              ) -%}
+          {%- set cert_path = cert.path | default('') -%}
+          {%- set has_traversal = '..' in cert_path.split('/') -%}
+          {%- set ts = namespace(matched=false) -%}
+          {%- if not is_endpoint and not has_traversal -%}
+          {%- for tp in trust_paths -%}
+          {%- set prefix = (tp | default('', true) | string | trim).rstrip('/') -%}
+          {%- if prefix and (cert_path == prefix or cert_path.startswith(prefix ~ '/')) -%}
+          {%- set ts.matched = true -%}
+          {%- endif -%}
+          {%- endfor -%}
+          {%- endif -%}
+          {%- set in_trust_store = ts.matched -%}
           {%- if cert.error is defined -%}
           {%- if is_endpoint -%}
           {%- set _ = findings.append({
@@ -86,7 +108,25 @@
                 'status': 'unknown',
                 'reason': cert.error
               }) -%}
+          {%- else -%}
+          {%- set _ = findings.append({
+                'id': 'cert_file_unparseable',
+                'message': 'Certificate at ' ~ label ~ ' could not be inspected: ' ~ cert.error,
+                'severity': 'warning',
+                'subject': label,
+                'status': 'unknown',
+                'reason': cert.error
+              }) -%}
           {%- endif -%}
+          {%- elif (cert.days_remaining | default(none)) is none and not (cert.expired | default(false)) -%}
+          {%- set _ = findings.append({
+                'id': 'cert_file_unparseable',
+                'message': 'Certificate at ' ~ label ~ ' has an unparseable expiry date',
+                'severity': 'warning',
+                'subject': label,
+                'status': 'unknown',
+                'reason': 'expiry date could not be parsed'
+              }) -%}
           {%- elif cert.expired -%}
           {%- set _ = findings.append({
                 'id': 'cert_expired',

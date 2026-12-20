@@ -199,13 +199,14 @@
 </tr>
 {%- for entry in ns.ordered %}
 {%- set r = entry.r %}
+{%- set reboot_unknown = (r.findings | default([]) | selectattr('id', 'equalto', 'reboot_required') | selectattr('status', 'defined') | selectattr('status', 'equalto', 'unknown') | list | length > 0) or (r.reboot_required | default(none) is none) %}
 <tr>
 <td style="padding:6px 8px 6px 0;border-bottom:1px solid #f2f4f7;font-weight:600;">{{ entry.name | e }}</td>
 <td style="padding:6px 8px 6px 0;border-bottom:1px solid #f2f4f7;font-family:{{ mono }};font-size:12px;color:#475467;">{{ r.ip_address | default('') | e }}</td>
 <td style="padding:6px 8px 6px 0;border-bottom:1px solid #f2f4f7;">{{ pill(r.final_status | default('unknown') | lower, r.final_status | default('unknown')) }}</td>
 <td style="padding:6px 8px 6px 0;border-bottom:1px solid #f2f4f7;">{{ pill(r.severity | default('none')) }}</td>
 <td style="padding:6px 8px 6px 0;border-bottom:1px solid #f2f4f7;font-family:{{ mono }};font-size:12px;color:#475467;">{{ r.running_kernel | default('unknown') | e }}</td>
-<td style="padding:6px 0;border-bottom:1px solid #f2f4f7;">{{ 'Required' if r.reboot_required | default(false) | bool else 'No' }}</td>
+<td style="padding:6px 0;border-bottom:1px solid #f2f4f7;">{{ 'Unknown' if reboot_unknown else ('Required' if r.reboot_required | default(false) | bool else 'No') }}</td>
 </tr>
 {%- endfor %}
 </table>

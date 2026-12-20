@@ -49,6 +49,54 @@
     - result
     - reporting
 
+- name: Check that configured severities are valid
+  # A typo in an override (e.g. `critcal`) or in a finding's own severity
+  # would otherwise drop the finding out of the severity counts and the
+  # pass/fail check, turning a failing host into Pass (#236).
+  ansible.builtin.assert:
+    that:
+      - linux_vitals_fail_on_severity in linux_vitals_severity_order
+      - linux_vitals_invalid_severities | length == 0
+    fail_msg: >-
+      Invalid severity configuration:
+      {{ linux_vitals_invalid_severity_messages | join(', ') }}.
+      Valid levels are: {{ linux_vitals_severity_order | join(', ') }}.
+    quiet: true
+  vars:
+    linux_vitals_invalid_severity_messages: >-
+      {%- set items = [] -%}
+      {%- if linux_vitals_fail_on_severity not in linux_vitals_severity_order -%}
+      {%- set _ = items.append('linux_vitals_fail_on_severity=' ~ (linux_vitals_fail_on_severity | to_json)) -%}
+      {%- endif -%}
+      {%- for entry in linux_vitals_invalid_severities -%}
+      {%- set _ = items.append(entry) -%}
+      {%- endfor -%}
+      {{ items }}
+    linux_vitals_invalid_severities: >-
+      {%- set invalid = [] -%}
+      {%- set allowed = linux_vitals_severity_order -%}
+      {%- set shipped = linux_vitals_finding_severities | default({}, true) -%}
+      {%- for fid, level in shipped.items() -%}
+      {%- if level not in allowed -%}
+      {%- set _ = invalid.append('linux_vitals_finding_severities.' ~ fid ~ '=' ~ (level | string)) -%}
+      {%- endif -%}
+      {%- endfor -%}
+      {%- set overrides = linux_vitals_finding_severity_overrides | default({}, true) -%}
+      {%- for fid, level in overrides.items() -%}
+      {%- if level not in allowed -%}
+      {%- set _ = invalid.append('linux_vitals_finding_severity_overrides.' ~ fid ~ '=' ~ (level | string)) -%}
+      {%- endif -%}
+      {%- endfor -%}
+      {%- for finding in linux_vitals_raw_findings -%}
+      {%- if finding.severity is defined and finding.severity not in allowed -%}
+      {%- set _ = invalid.append(finding.id ~ '.severity=' ~ (finding.severity | string)) -%}
+      {%- endif -%}
+      {%- endfor -%}
+      {{ invalid }}
+  tags:
+    - result
+    - reporting
+
 - name: Attach a severity and a status to every finding
   # Precedence, highest first:
   #

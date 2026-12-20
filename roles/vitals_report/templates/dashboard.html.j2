@@ -689,6 +689,7 @@
         {% set cmp = result.comparison %}
         {% set pr = result.pressure | default({}) %}
         {% set sig_class = {'OK': 'good', 'Warning': 'warning', 'Critical': 'critical'} %}
+        {% set reboot_unknown = (result.findings | default([]) | selectattr('id', 'equalto', 'reboot_required') | selectattr('status', 'defined') | selectattr('status', 'equalto', 'unknown') | list | length > 0) or (result.reboot_required | default(none) is none) %}
         {% set cmp_key = 'new' if not cmp.baseline_available else 'regressed' if cmp.status_regressed else 'improved' if cmp.status_improved else 'unchanged' %}
         <tr class="row"
             id="host-{{ result.hostname | e }}"
@@ -701,7 +702,7 @@
             data-sort-os="{{ result.os | lower | e }}"
             data-sort-ram="{{ result.ram_used_pct }}"
             data-sort-kernel="{{ 0 if not result.latest_kernel_selected else 1 }}"
-            data-sort-reboot="{{ 0 if result.reboot_required else 1 }}"
+            data-sort-reboot="{{ 0 if result.reboot_required else (1 if reboot_unknown else 2) }}"
             data-sort-boot="{{ result.boot_free_pct }}"
             data-sort-logins="{{ result.failed_login_count }}"
             data-sort-comparison="{{ 0 if cmp_key == 'regressed' else 1 if cmp_key == 'new' else 2 if cmp_key == 'unchanged' else 3 }}">
@@ -744,7 +745,9 @@
             {% endif %}
           </td>
           <td>
-            {% if result.reboot_required %}
+            {% if reboot_unknown %}
+            <span class="pill pill--warning" title="{{ result.reboot_reason | default('Reboot state could not be determined') | e }}"><span class="dot"></span>Unknown</span>
+            {% elif result.reboot_required %}
             <span class="pill pill--warning" title="{{ result.reboot_reason | default('') | e }}"><span class="dot"></span>Required</span>
             {% else %}
             <span class="pill pill--good" title="{{ result.reboot_reason | default('') | e }}"><span class="dot"></span>No</span>
@@ -794,7 +797,7 @@
                 <strong>Uptime &amp; boot</strong>
                 <span>Uptime: {{ result.uptime | e }}</span><br>
                 <span>Last reboot: {{ result.last_reboot | e }}</span><br>
-                <span>Reboot required: {{ 'Yes' if result.reboot_required else 'No' }}</span><br>
+                <span>Reboot required: {{ 'Unknown' if reboot_unknown else ('Yes' if result.reboot_required else 'No') }}</span><br>
                 <span>{{ result.reboot_reason | default('') | e }}</span>
                 {% if result.reboot_required_packages | default([]) | length > 0 %}
                 <br><span class="subtle">Pending packages: {{ result.reboot_required_packages | join(', ') | e }}</span>
