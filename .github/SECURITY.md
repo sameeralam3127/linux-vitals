@@ -17,7 +17,7 @@ release rather than being backported.
 Use GitHub's private vulnerability reporting:
 [Report a vulnerability](https://github.com/sameeralam3127/linux-vitals/security/advisories/new).
 That opens a private advisory visible only to the maintainer. If you cannot
-use it, email <sameeralam3127@gmail.com> with `linux-vitals security` in the
+use it, email <sameeralam358@gmail.com> with `linux-vitals security` in the
 subject.
 
 Please include:
