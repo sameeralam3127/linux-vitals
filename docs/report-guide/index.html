@@ -1725,8 +1725,9 @@ and a status for each of the three checks:</p>
 <p>A value that could not be measured is <code>null</code>, never <code>0</code>.</p>
 <p><code>filesystems</code> (<a href="https://github.com/sameeralam3127/linux-vitals/issues/30">#30</a>)
 holds one entry per in-scope mount -- every real filesystem except the
-pseudo/network ones listed in <code>linux_vitals_disk_exclude_fstypes</code> (<code>tmpfs</code>,
-<code>proc</code>, <code>nfs</code>, and the like), plus/minus anything named in
+pseudo/network ones listed in <code>linux_vitals_disk_exclude_fstypes</code> (<code>proc</code>,
+<code>sysfs</code>, <code>nfs</code>, and the like; <code>tmpfs</code> and <code>overlay</code> are deliberately <strong>kept</strong>
+in scope), plus/minus anything named in
 <code>linux_vitals_disk_include_mounts</code> / <code>_exclude_mounts</code>:</p>
 <ul>
 <li><code>worst_status</code>, <code>worst_mount</code>: the single worst entry below, for a
@@ -2555,7 +2556,7 @@ db-04         Pass    WARN  6.8.0-generic  latest   no      Healthy  2
 <p>Slack has no table primitive, so a code block is the only way to get columns
 that line up. It is also one block rather than one per host, which is what
 keeps a large fleet inside the 50-block limit. <code>BOOTLDR</code> collapses the
-bootloader state to <code>latest</code>, <code>NOT latest</code>, <code>unresolved</code>, or <code>n/a</code>; the full
+bootloader state to <code>latest</code>, <code>NOT latest</code>, <code>unresolved</code>, <code>unknown</code>, or <code>n/a</code>; the full
 detail is in the HTML dashboard and the JSON report.</p>
 <p><strong>Why the preview line is short.</strong> Slack renders the top-level <code>text</code> field
 <em>above</em> the attachment -- it is only a silent fallback when <code>blocks</code> sit at the
@@ -2569,10 +2570,10 @@ and the JSON report can never disagree. It is <code>FAIL</code> when any host fa
 any targeted host produced no result. Severity only chooses the colour.</p>
 <p><strong>Ordering and the cap.</strong> Hosts are sorted worst-first -- critical, warning,
 info, then everything else -- and only the first <code>linux_vitals_slack_max_hosts</code>
-(default 10) are rendered. The cap therefore drops the hosts with nothing
+(default 20) are rendered. The cap therefore drops the hosts with nothing
 wrong. This is not cosmetic: Slack rejects a message over 50 blocks or 40,000
 characters, and it rejects it with a bare HTTP 400 that names no cause, which
-<code>no_log</code> then makes harder to diagnose. The cap is clamped to 30 at render
+<code>no_log</code> then makes harder to diagnose. The cap is clamped to 25 at render
 time regardless of what the variable is set to.</p>
 <p><strong>The plain-text message still exists.</strong> <code>slack_message.txt.j2</code> is unchanged
 and is still what the generic webhook's <code>message</code> field carries. It is no
@@ -2618,19 +2619,18 @@ report, not a mirror of it; a host that produced no result has no fields to
 subset, so it is named in <code>summary.unreported_hosts</code> instead:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">"summary"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"header"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"overall_status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"FAIL"</span><span class="p">,</span><span class="w"> </span><span class="nt">"servers_checked"</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="nt">"auto_fixed_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"critical_error_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"failing_host_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"unknown_host_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"unreported_host_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"missing_postcheck_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"unreported_hosts"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"inventory_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"db03"</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Unknown"</span><span class="p">,</span><span class="w"> </span><span class="nt">"reason"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"baseline_available"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">}],</span><span class="w"> </span><span class="nt">"snippet"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="w"> </span><span class="p">},</span>
-<span class="w">  </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;the same text sent to Slack&gt;"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;plain-text summary from slack_message.txt.j2&gt;"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"hosts"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"hostname"</span><span class="p">:</span><span class="w"> </span><span class="s2">"web01"</span><span class="p">,</span><span class="w"> </span><span class="nt">"ip_address"</span><span class="p">:</span><span class="w"> </span><span class="s2">"192.0.2.11"</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Pass"</span><span class="p">,</span><span class="w"> </span><span class="nt">"platform_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Virtual Machine"</span><span class="p">,</span><span class="w"> </span><span class="nt">"uptime"</span><span class="p">:</span><span class="w"> </span><span class="s2">"12d 4h 21m"</span><span class="p">,</span><span class="w"> </span><span class="nt">"running_kernel"</span><span class="p">:</span><span class="w"> </span><span class="s2">"6.8.0-60-generic"</span><span class="p">,</span><span class="w"> </span><span class="nt">"latest_kernel_selected"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"reboot_required"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"boot_space_status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Healthy"</span><span class="p">,</span><span class="w"> </span><span class="nt">"filesystem_worst_status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"OK"</span><span class="p">,</span><span class="w"> </span><span class="nt">"failed_login_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"unknown_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"findings"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span>
 </code></pre></div>
 <h2 id="snapshots">Snapshots<a class="headerlink" href="#snapshots" title="Permanent link">&para;</a></h2>
-<p><code>reports/snapshots/&lt;maintenance_id&gt;/&lt;phase&gt;/&lt;hostname&gt;.json</code> -- one file
+<p><code>reports/snapshots/&lt;maintenance_id&gt;/&lt;phase&gt;/&lt;inventory_hostname&gt;.json</code> -- one file
 per host per phase, written whenever <code>linux_vitals_phase</code> is <code>baseline</code> or
-<code>postcheck</code>. Each file is exactly that host's <code>linux_vitals_result</code> object
-at snapshot time, with an additive <code>captured_at</code> UTC ISO 8601 timestamp
-(schema matches a single entry in the JSON report's <code>hosts</code> array, minus the
-top-level <code>comparison</code> enrichment). These aren't
+<code>postcheck</code>. Each file is the flat <code>linux_vitals_result</code> host fact at snapshot
+time (not the nested <code>report.json</code> host entry), with an additive <code>captured_at</code>
+UTC ISO 8601 timestamp. These aren't
 pruned automatically -- clean them up per your own retention policy if you
 run many maintenance windows.</p>
 <p>Beside them, <code>.shards/&lt;shard&gt;.json</code> records which hosts each run of that

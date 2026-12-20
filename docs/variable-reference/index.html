@@ -700,6 +700,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#vitals_report----paging" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vitals_report -- paging
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#vitals_report----object-storage" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1188,6 +1199,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#vitals_report----paging" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vitals_report -- paging
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#vitals_report----object-storage" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1247,7 +1269,7 @@
 
 <h1 id="variable-reference">Variable Reference<a class="headerlink" href="#variable-reference" title="Permanent link">&para;</a></h1>
 <p>Every <code>linux_vitals_*</code> variable, grouped by the role whose <code>defaults/main.yml</code>
-defines it. All three roles share one flat namespace by design -- see
+defines it. All four roles share one flat namespace by design -- see
 <a href="../architecture/#why-four-roles-one-variable-namespace">architecture.md</a>.
 Override any of these in inventory, <code>group_vars</code>, or <code>-e</code> extra vars.</p>
 <h2 id="playbook-variables----extra-vars-only">Playbook variables -- extra vars only<a class="headerlink" href="#playbook-variables----extra-vars-only" title="Permanent link">&para;</a></h2>
@@ -1775,7 +1797,7 @@ a play's <code>hosts:</code> is resolved before inventory and group vars are loa
 <tr>
 <td><code>linux_vitals_email_secure</code></td>
 <td><code>"never"</code></td>
-<td><code>community.general.mail</code>'s <code>secure</code> mode (<code>never</code>, <code>starttls</code>, <code>always</code>).</td>
+<td><code>community.general.mail</code>'s <code>secure</code> mode (<code>never</code>, <code>starttls</code>, <code>try</code>, <code>always</code>).</td>
 </tr>
 <tr>
 <td><code>linux_vitals_email_username</code></td>
@@ -1834,6 +1856,18 @@ a play's <code>hosts:</code> is resolved before inventory and group vars are loa
 <td><code>200</code></td>
 <td>Expected HTTP status code for a successful POST.</td>
 </tr>
+</tbody>
+</table>
+<h2 id="vitals_report----paging"><code>vitals_report</code> -- paging<a class="headerlink" href="#vitals_report----paging" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
 <tr>
 <td><code>linux_vitals_paging_min_severity</code></td>
 <td><code>critical</code></td>

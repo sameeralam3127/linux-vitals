@@ -1442,14 +1442,16 @@ self-healing -- and note that <code>systemctl</code> in sudoers is close to a ro
 since it can start any unit. If that matters to you, keep self-healing off and
 treat LinuxVitals as read-only.</p>
 <h2 id="command-injection">Command injection<a class="headerlink" href="#command-injection" title="Permanent link">&para;</a></h2>
-<p><strong>No task uses the <code>shell</code> module.</strong> All 17 command tasks in <code>vitals_scan</code> use
+<p><strong>No task uses the <code>shell</code> module.</strong> All 20 command tasks in <code>vitals_scan</code> use
 <code>ansible.builtin.command</code> with <code>argv:</code> lists, so arguments are passed to
 <code>execve</code> without a shell parsing them.</p>
-<p>Eleven probes do run <code>sh -c</code> with an inline script -- kernel enumeration,
-bootloader inspection, the three per-family reboot checks, login records,
-rescue-image discovery, pressure/PSI/swap sampling, and, since #36, firewall
-detection and the deleted-shared-library scan -- and the kernel-install-
-failure scan runs <code>bash -c</code>, for <code>pipefail</code>, to filter the journal with
+<p>Fifteen probes do run <code>sh -c</code> (13 inline plus 2 loaded from <code>files/</code> via
+<code>lookup('ansible.builtin.file', ...)</code>) -- kernel enumeration,
+bootloader inspection, kernel installation state, the three per-family reboot
+checks, login records, rescue-image discovery, pressure/PSI/swap sampling,
+firewall detection, SSH hardening, kernel taint, deleted shared libraries, time
+sync, and package updates -- and the kernel-install-failure evidence scan runs
+<code>bash -c</code>, for <code>pipefail</code>, to filter the journal with
 <code>grep</code> on the host. <strong>None of those scripts interpolate a Jinja
 variable.</strong> They are static text. The templated values near a command --
 <code>linux_vitals_log_window</code>, <code>linux_vitals_audit_log_window</code>,

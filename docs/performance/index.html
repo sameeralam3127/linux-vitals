@@ -1368,8 +1368,9 @@ lifetime (<code>fact_caching_timeout = 3600</code>). <code>vitals_scan</code> st
 refreshes its platform fact subsets and runs its health probes on every
 discovery run. See <a href="../architecture/#fact-cache-lifetime">the cache policy</a>
 and <a href="../troubleshooting/#cached-facts">how to force a cold run</a>.</p>
-<p>Beyond facts, each host runs 13 short commands. They are cheap individually;
-at 500 hosts they are 6,500 SSH round trips, which is where connection reuse
+<p>Beyond facts, each host runs up to 20 short commands (18 after the mutually
+exclusive reboot probes). They are cheap individually; at 500 hosts they are
+~9,000 SSH round trips, which is where connection reuse
 starts to matter more than anything on the host.</p>
 <h2 id="tuning">Tuning<a class="headerlink" href="#tuning" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="c1"># ansible.cfg -- in your project, not this repo's</span>
@@ -1398,8 +1399,8 @@ starts to matter more than anything on the host.</p>
   as <code>requiretty</code> is not set in sudoers on your targets.</li>
 <li><strong>Narrow <code>linux_vitals_audit_log_window</code> first.</strong> The 7-day default is the
   most expensive setting in the collection -- every host reads that much
-  journal to answer it -- and the kernel-install-failure check it feeds is the
-  least time-sensitive one.</li>
+  journal -- and since #120 it supplies diagnostic excerpt evidence only (not
+  the <code>kernel_install_failures</code> verdict).</li>
 <li><strong>Split very large fleets by group</strong> rather than raising <code>forks</code> without
   limit. Control-node memory holds every host's registered results at once.
   Journal output in them is capped by <code>linux_vitals_log_max_lines</code>, so the

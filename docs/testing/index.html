@@ -1477,8 +1477,8 @@ the extra-vars precedence case gets a second, one-host run. The tests cover:</p>
 <li><strong>The send path</strong>: the Slack and webhook posts are <code>POST</code>s of
   <code>application/json</code> whose parsed bodies equal what
   <code>slack_message.json.j2</code> and <code>generic_webhook_payload.json.j2</code> render. The
-  webhook carries its configured headers. The email's body is what
-  <code>slack_message.txt.j2</code> renders.</li>
+  webhook carries its configured headers. The email body is rendered from
+  <code>email_message.html.j2</code> (default) or <code>email_message.txt.j2</code>.</li>
 <li><strong>Every skip condition</strong>: an empty Slack URL, the generic webhook disabled,
   email disabled, and email with no recipients. Each must report the send
   task as skipped, with nothing arriving for that channel. In the same

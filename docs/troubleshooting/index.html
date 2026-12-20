@@ -1128,7 +1128,7 @@ the check becomes exact. If not, the postcheck will compare hosts from both;
 use a separate maintenance id.</p>
 <p><strong>The dashboard shows every <code>postcheck</code> host as "New" with no comparison.</strong>
 The baseline snapshot wasn't found. Check that
-<code>linux_vitals_snapshot_dir/&lt;maintenance_id&gt;/baseline/&lt;hostname&gt;.json</code>
+<code>linux_vitals_snapshot_dir/&lt;maintenance_id&gt;/baseline/&lt;inventory_hostname&gt;.json</code>
 exists (default <code>reports/snapshots/...</code>) and that the maintenance id and
 <code>inventory_hostname</code> match exactly between the two runs.</p>
 <p><strong>Slack / generic webhook notifications don't send.</strong>
@@ -1253,9 +1253,11 @@ no longer grows what reaches the control node. What may still need tuning:</p>
   &lt;args&gt;</code>, written to the target journal by every module as it starts -- since
   <a href="https://github.com/sameeralam3127/linux-vitals/issues/133">#133</a>, because
   two of its own probes carry text in their arguments that the pattern
-  matches. The <code>Confirm</code> command under
-  <a href="../runbook/#kernel_install_failures"><code>kernel_install_failures</code></a> shows the
-  exact pipeline; drop its last <code>grep</code> to see what is being ignored. Nothing a
+  matches. The audit-excerpt probe (<code>kernel_install_failures.yml</code>) filters out
+  both its own marker and <code>ansible-&lt;module&gt; Invoked with</code> lines; since #120
+  this journal scan supplies diagnostic excerpt evidence only, while the
+  <a href="../runbook/#kernel_install_failures"><code>kernel_install_failures</code></a> finding checks
+  on-disk kernel artefacts. Nothing a
   kernel install, dracut, initramfs or bootloader tool logs is affected.
 - <strong>The kernel-failure scan is slow.</strong> It reads the whole
   <code>linux_vitals_audit_log_window</code> (default 7 days) on the host and sends only
