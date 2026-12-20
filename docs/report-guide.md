@@ -291,8 +291,9 @@ and a status for each of the three checks:
 
 `filesystems` ([#30](https://github.com/sameeralam3127/linux-vitals/issues/30))
 holds one entry per in-scope mount -- every real filesystem except the
-pseudo/network ones listed in `linux_vitals_disk_exclude_fstypes` (`tmpfs`,
-`proc`, `nfs`, and the like), plus/minus anything named in
+pseudo/network ones listed in `linux_vitals_disk_exclude_fstypes` (`proc`,
+`sysfs`, `nfs`, and the like; `tmpfs` and `overlay` are deliberately **kept**
+in scope), plus/minus anything named in
 `linux_vitals_disk_include_mounts` / `_exclude_mounts`:
 
 - `worst_status`, `worst_mount`: the single worst entry below, for a
@@ -827,7 +828,7 @@ db-04         Pass    WARN  6.8.0-generic  latest   no      Healthy  2
 Slack has no table primitive, so a code block is the only way to get columns
 that line up. It is also one block rather than one per host, which is what
 keeps a large fleet inside the 50-block limit. `BOOTLDR` collapses the
-bootloader state to `latest`, `NOT latest`, `unresolved`, or `n/a`; the full
+bootloader state to `latest`, `NOT latest`, `unresolved`, `unknown`, or `n/a`; the full
 detail is in the HTML dashboard and the JSON report.
 
 **Why the preview line is short.** Slack renders the top-level `text` field
@@ -844,10 +845,10 @@ any targeted host produced no result. Severity only chooses the colour.
 
 **Ordering and the cap.** Hosts are sorted worst-first -- critical, warning,
 info, then everything else -- and only the first `linux_vitals_slack_max_hosts`
-(default 10) are rendered. The cap therefore drops the hosts with nothing
+(default 20) are rendered. The cap therefore drops the hosts with nothing
 wrong. This is not cosmetic: Slack rejects a message over 50 blocks or 40,000
 characters, and it rejects it with a bare HTTP 400 that names no cause, which
-`no_log` then makes harder to diagnose. The cap is clamped to 30 at render
+`no_log` then makes harder to diagnose. The cap is clamped to 25 at render
 time regardless of what the variable is set to.
 
 **The plain-text message still exists.** `slack_message.txt.j2` is unchanged
@@ -905,7 +906,7 @@ subset, so it is named in `summary.unreported_hosts` instead:
 ```json
 {
   "summary": { "header": "...", "overall_status": "FAIL", "servers_checked": 5, "auto_fixed_count": 1, "critical_error_count": 1, "failing_host_count": 1, "unknown_host_count": 0, "unreported_host_count": 1, "missing_postcheck_count": 0, "unreported_hosts": [{"inventory_name": "db03", "status": "Unknown", "reason": "...", "baseline_available": false}], "snippet": "..." },
-  "message": "<the same text sent to Slack>",
+  "message": "<plain-text summary from slack_message.txt.j2>",
   "hosts": [
     { "hostname": "web01", "ip_address": "192.0.2.11", "status": "Pass", "platform_type": "Virtual Machine", "uptime": "12d 4h 21m", "running_kernel": "6.8.0-60-generic", "latest_kernel_selected": true, "reboot_required": false, "boot_space_status": "Healthy", "filesystem_worst_status": "OK", "failed_login_count": 0, "unknown_count": 0, "findings": [] }
   ]
@@ -914,12 +915,11 @@ subset, so it is named in `summary.unreported_hosts` instead:
 
 ## Snapshots
 
-`reports/snapshots/<maintenance_id>/<phase>/<hostname>.json` -- one file
+`reports/snapshots/<maintenance_id>/<phase>/<inventory_hostname>.json` -- one file
 per host per phase, written whenever `linux_vitals_phase` is `baseline` or
-`postcheck`. Each file is exactly that host's `linux_vitals_result` object
-at snapshot time, with an additive `captured_at` UTC ISO 8601 timestamp
-(schema matches a single entry in the JSON report's `hosts` array, minus the
-top-level `comparison` enrichment). These aren't
+`postcheck`. Each file is the flat `linux_vitals_result` host fact at snapshot
+time (not the nested `report.json` host entry), with an additive `captured_at`
+UTC ISO 8601 timestamp. These aren't
 pruned automatically -- clean them up per your own retention policy if you
 run many maintenance windows.
 

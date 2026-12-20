@@ -43,7 +43,11 @@ build_ignore:
   - .env.example
   - .facts
   - .ansible
+  - .claude
+  - .venv
   - venv
+  - __pycache__
+  - "*.pyc"
   - .dev-collections
   - collections
   - "*.retry"

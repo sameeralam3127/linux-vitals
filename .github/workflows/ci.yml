@@ -71,7 +71,10 @@ jobs:
           ln -sfn "$GITHUB_WORKSPACE" .dev-collections/ansible_collections/sameeralam3127/linux_vitals
 
       - name: Run playbook syntax check
-        run: ansible-playbook playbooks/healthcheck.yml --syntax-check
+        run: |
+          ansible-playbook playbooks/healthcheck.yml --syntax-check
+          ansible-playbook playbooks/baseline.yml --syntax-check
+          ansible-playbook playbooks/postcheck.yml --syntax-check
 
       - name: Run ansible-lint
         run: ansible-lint roles/ playbooks/ molecule/ demo/

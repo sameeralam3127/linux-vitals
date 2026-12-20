@@ -67,24 +67,14 @@ Tags: `service`, `reboot`, `disk`, `logs`, `memory`.
 | Reboot required | `touch /run/reboot-required` plus a `.pkgs` list, on the Ubuntu host | *"System reboot is required"*, detection source `/run/reboot-required`, and the two pending packages |
 | Disk pressure | A computed fill written into a 64 MB ext4 `/boot` | Boot space `Low` at 12% free, with true free/total MB |
 | Log errors | Error lines written to the journal with `systemd-cat` | Log error count and excerpt; *"Recent logs contain error or failed entries"* |
-| SELinux | *Not injected* -- containers genuinely run without SELinux | *"SELinux is disabled or unavailable"* on Rocky and Fedora; *"AppArmor is disabled or unavailable"* on Ubuntu |
+| SELinux | *Not injected* -- containers genuinely run without SELinux | *"SELinux is disabled or unavailable"* on Rocky and Fedora; *"AppArmor is disabled"* on Ubuntu |
 | Memory | Threshold lowered, not memory consumed -- see below | RAM `Warning` against the host's real usage figure |
 
-### One thing the demo shows by omission
+### Failed units are now reported during scan too
 
-Break the fleet and run `./run.sh scan` **without** healing, and the two failed
-demo services produce **no finding at all**. That is not a bug in the demo --
-it is the current behaviour of `vitals_scan`, which checks a fixed list of
-required services (`sssd`, `systemd-journald`, time sync) and does not report
-arbitrary failed units. A failed unit only reaches the dashboard once
-`vitals_heal` has tried to restart it.
-
-Making the required-service list configurable and reporting every failed unit
-is tracked as [#32](https://github.com/sameeralam3127/linux-vitals/issues/32)
-and planned on the [roadmap board](https://github.com/users/sameeralam3127/projects/6). Until it lands,
-this is a real gap worth knowing about, and the demo is the fastest way to see
-it: compare the findings list after `./run.sh scan` with the one after
-`./run.sh heal`.
+`vitals_scan` reports every failed enabled systemd unit via `failed_units_present`
+(implemented in #32), and `vitals_heal` attempts to restart eligible units when
+enabled, reporting `Fixed`, `Failed to Fix`, or `Unknown`.
 
 ## What is real and what is staged
 

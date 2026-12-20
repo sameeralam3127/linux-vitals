@@ -1035,7 +1035,7 @@ there and are now numbers, as they already were on every newer core (see
   in a postcheck. The gate is the last task of `vitals_report`, so reports,
   archives and notifications are always written first. The default, empty,
   keeps the exit code independent of fleet health, as before. See
-  [docs/examples.md](docs/examples.md#gate-a-ci-pipeline-on-fleet-health).
+  [docs/getting-started.md](docs/getting-started.md#fail-a-ci-pipeline-on-fleet-health).
   Thanks [@Tiyatrotist](https://github.com/Tiyatrotist).
 
 - **Molecule scenarios for Debian 12 and Amazon Linux 2023**

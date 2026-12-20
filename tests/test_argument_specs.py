@@ -20,7 +20,7 @@ ROLES_DIR = REPO_ROOT / "roles"
 
 # Variables a role reads but does not own, so they are documented by the role
 # whose defaults/main.yml defines them rather than being duplicated here.
-ROLE_NAMES = ("vitals_scan", "vitals_heal", "vitals_report")
+ROLE_NAMES = ("vitals_scan", "vitals_heal", "vitals_certs", "vitals_report")
 
 
 def _load(path: Path) -> dict:

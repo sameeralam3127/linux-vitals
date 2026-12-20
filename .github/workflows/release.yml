@@ -39,6 +39,10 @@ jobs:
     needs: molecule
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      ANSIBLE_LOCAL_TEMP: .ansible/tmp
+      ANSIBLE_REMOTE_TEMP: .ansible/tmp
+      ANSIBLE_HOME: .ansible
     outputs:
       version: ${{ steps.collection.outputs.version }}
       published: ${{ steps.galaxy.outputs.published }}
@@ -91,7 +95,9 @@ jobs:
         # are the cheap checks, repeated against the exact tree being published.
         run: |
           ansible-playbook playbooks/healthcheck.yml --syntax-check
-          ansible-lint roles/ playbooks/ molecule/
+          ansible-playbook playbooks/baseline.yml --syntax-check
+          ansible-playbook playbooks/postcheck.yml --syntax-check
+          ansible-lint roles/ playbooks/ molecule/ demo/
           pytest -q -n auto --dist loadfile
 
       - name: Build the collection
@@ -140,6 +146,7 @@ jobs:
   publish:
     name: Publish to Ansible Galaxy
     needs: [molecule, build]
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: galaxy

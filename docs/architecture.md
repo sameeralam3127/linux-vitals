@@ -34,7 +34,7 @@ flowchart TB
     CERTS ==>|"findings merged"| REPORT
 
     REPORT --> HTML["HTML dashboard<br/>self-contained, no CDN"]
-    REPORT --> JSON["JSON report<br/>schema 2.6"]
+    REPORT --> JSON["JSON report<br/>schema 2.7"]
     REPORT --> NOTIFY["Slack · email · webhook<br/>PagerDuty · Opsgenie"]
     REPORT -.-> EXPORT["Prometheus textfile · CSV<br/>opt-in"]
     REPORT -.-> STORE["S3 bucket, opt-in<br/>snapshots and reports"]

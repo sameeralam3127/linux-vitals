@@ -227,3 +227,6 @@ docs/internal/
 
 # MkDocs build output
 site/
+
+# Demo benchmark scratch output
+demo/.bench/

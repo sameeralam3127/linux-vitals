@@ -77,8 +77,9 @@ refreshes its platform fact subsets and runs its health probes on every
 discovery run. See [the cache policy](architecture.md#fact-cache-lifetime)
 and [how to force a cold run](troubleshooting.md#cached-facts).
 
-Beyond facts, each host runs 13 short commands. They are cheap individually;
-at 500 hosts they are 6,500 SSH round trips, which is where connection reuse
+Beyond facts, each host runs up to 20 short commands (18 after the mutually
+exclusive reboot probes). They are cheap individually; at 500 hosts they are
+~9,000 SSH round trips, which is where connection reuse
 starts to matter more than anything on the host.
 
 ## Tuning
@@ -113,8 +114,8 @@ Rules of thumb, none of which substitute for measuring your own fleet:
   as `requiretty` is not set in sudoers on your targets.
 - **Narrow `linux_vitals_audit_log_window` first.** The 7-day default is the
   most expensive setting in the collection -- every host reads that much
-  journal to answer it -- and the kernel-install-failure check it feeds is the
-  least time-sensitive one.
+  journal -- and since #120 it supplies diagnostic excerpt evidence only (not
+  the `kernel_install_failures` verdict).
 - **Split very large fleets by group** rather than raising `forks` without
   limit. Control-node memory holds every host's registered results at once.
   Journal output in them is capped by `linux_vitals_log_max_lines`, so the

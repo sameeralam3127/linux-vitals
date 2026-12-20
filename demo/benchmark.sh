@@ -118,7 +118,8 @@ run_size() {
   wall="$(printf '%.1f' "$(echo "${end} - ${start}" | bc)")"
   rss="$(grep -Eo 'Maximum resident set size[^0-9]*([0-9]+)|([0-9]+)[[:space:]]+maximum resident set size' "${log}" \
         | grep -Eo '[0-9]+' | head -1 || true)"
-  cpu="$(grep -Eo '(User time \(seconds\): |[0-9.]+[[:space:]]+user)' -A0 "${log}" | grep -Eo '[0-9.]+' | head -1 || true)"
+  cpu="$(grep -Eo '(User time \(seconds\): [0-9.]+|[0-9.]+[[:space:]]+user)' "${log}" \
+        | grep -Eo '[0-9.]+' | head -1 || true)"
 
   # macOS reports RSS in bytes, GNU time in kilobytes.
   if [[ -n "${rss}" ]]; then
