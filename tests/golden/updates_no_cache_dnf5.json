@@ -57,7 +57,7 @@
     {
       "id": "security_updates_pending",
       "message": "Pending security updates could not be counted",
-      "reason": "the dnf5 cache is empty",
+      "reason": "dnf5 check-upgrade exited 1: Cache-only enabled but no cache for repository \"fedora\"",
       "severity": "warning",
       "status": "unknown"
     }
