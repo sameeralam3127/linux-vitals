@@ -1567,9 +1567,9 @@ count. For hundreds of hosts, see
 ansible-playbook<span class="w"> </span>-i<span class="w"> </span>inventory.ini<span class="w"> </span>sameeralam3127.linux_vitals.healthcheck<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--tags<span class="w"> </span>discovery,kernel,reporting
 
-<span class="c1"># Rebuild the dashboard and resend notifications without re-scanning</span>
+<span class="c1"># Scan, report, and send notifications (excluding self-healing and certificates)</span>
 ansible-playbook<span class="w"> </span>-i<span class="w"> </span>inventory.ini<span class="w"> </span>sameeralam3127.linux_vitals.healthcheck<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--tags<span class="w"> </span>reporting,notifications
+<span class="w">  </span>--tags<span class="w"> </span>discovery,kernel,reporting,notifications
 </code></pre></div>
 <table>
 <thead>
@@ -1605,11 +1605,15 @@ ansible-playbook<span class="w"> </span>-i<span class="w"> </span>inventory.ini<
 </tr>
 <tr>
 <td><code>certs</code></td>
-<td>TLS certificate checks (acts only if enabled)</td>
+<td>TLS certificate checks (acts only if enabled; include <code>discovery,result</code> to merge into the host result)</td>
 </tr>
 <tr>
-<td><code>reporting</code>, <code>notifications</code></td>
-<td>Rebuild reports and send summaries</td>
+<td><code>reporting</code></td>
+<td>Build host results, snapshots, comparisons, dashboards, exports, and gate</td>
+</tr>
+<tr>
+<td><code>notifications</code></td>
+<td>Send Slack, email, webhook, PagerDuty, and Opsgenie notifications (requires <code>reporting</code> in the same run)</td>
 </tr>
 </tbody>
 </table>
