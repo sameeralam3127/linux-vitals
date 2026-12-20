@@ -1,6 +1,10 @@
 ---
 - name: Attempt self-healing for failed enabled services
-  when: linux_vitals_heal_enabled | bool
+  # A pre-maintenance baseline records host state before changes; never mutate
+  # the host during baseline even if linux_vitals_heal_enabled is set in group_vars.
+  when:
+    - linux_vitals_heal_enabled | bool
+    - (linux_vitals_phase | default('adhoc')) != 'baseline'
   tags:
     - self_healing
   block:

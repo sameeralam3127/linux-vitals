@@ -193,9 +193,9 @@ count. For hundreds of hosts, see
 ansible-playbook -i inventory.ini sameeralam3127.linux_vitals.healthcheck \
   --tags discovery,kernel,reporting
 
-# Rebuild the dashboard and resend notifications without re-scanning
+# Scan, report, and send notifications (excluding self-healing and certificates)
 ansible-playbook -i inventory.ini sameeralam3127.linux_vitals.healthcheck \
-  --tags reporting,notifications
+  --tags discovery,kernel,reporting,notifications
 ```
 
 | Tag | Runs |
@@ -206,8 +206,9 @@ ansible-playbook -i inventory.ini sameeralam3127.linux_vitals.healthcheck \
 | `boot` | Boot partition, rescue image, and the per-mount filesystem checks |
 | `result` | Build the findings list, classify severity, assemble each host's result |
 | `self_healing` | Restart attempts (acts only if enabled) |
-| `certs` | TLS certificate checks (acts only if enabled) |
-| `reporting`, `notifications` | Rebuild reports and send summaries |
+| `certs` | TLS certificate checks (acts only if enabled; include `discovery,result` to merge into the host result) |
+| `reporting` | Build host results, snapshots, comparisons, dashboards, exports, and gate |
+| `notifications` | Send Slack, email, webhook, PagerDuty, and Opsgenie notifications (requires `reporting` in the same run) |
 
 `kernel`, `security` and `boot` need `discovery` beside them, because each
 host's result reads facts from every part of the scan. A run that selects one

@@ -13,29 +13,51 @@
       - sh
       - -c
       - |
+          PATH="${PATH:-/usr/bin:/bin}:/usr/sbin:/sbin"
+          export PATH
           if ! command -v lsof >/dev/null 2>&1; then
             printf 'supported=false\nsource=lsof-missing\ndetail=lsof is not installed\nprocesses=\n'
             exit 0
           fi
 
-          out="$(lsof +L1 2>/dev/null)"
+          out="$(lsof -n -P +L1 2>&1)"
           rc=$?
-          # lsof's exit code is unreliable when it cannot inspect every
-          # process (e.g. without become it skips other users' processes
-          # rather than failing outright); only a hard failure is treated
-          # as unsupported.
+          # lsof exits 0 when matches are found and 1 when none are selected
+          # (or on harmless warnings); 2+ is a hard error.
           if [ "$rc" -ge 2 ]; then
-            printf 'supported=false\nsource=lsof\ndetail=lsof +L1 exited %s\nprocesses=\n' "$rc"
+            detail="$(printf '%s\n' "$out" | head -n 1)"
+            if [ -n "$detail" ]; then
+              printf 'supported=false\nsource=lsof\ndetail=lsof +L1 exited %s: %s\nprocesses=\n' "$rc" "$detail"
+            else
+              printf 'supported=false\nsource=lsof\ndetail=lsof +L1 exited %s\nprocesses=\n' "$rc"
+            fi
             exit 0
           fi
 
           processes="$(
             printf '%s\n' "$out" |
-              awk 'NR > 1 && $NF ~ /\.so(\.[0-9]+)*$/ { print $2 ":" $1 }' |
+              awk '
+                $1 != "COMMAND" && $0 !~ /^lsof:/ && NF >= 2 {
+                  line = $0
+                  sub(/[[:space:]]+\(deleted\)[[:space:]]*$/, "", line)
+                  sub(/;[0-9a-fA-F]+$/, "", line)
+                  if (line ~ /\.so(\.[0-9]+)*$/) {
+                    print $2 ":" $1
+                  }
+                }
+              ' |
               sort -u |
               tr '\n' ',' |
               sed 's/,$//'
           )"
+
+          # Without root, lsof silently skips other users' processes (e.g.
+          # sshd, nginx, postgres), so an empty result is not a clean check.
+          if [ -z "$processes" ] && [ "$(id -u 2>/dev/null || echo 0)" -ne 0 ]; then
+            printf 'supported=false\nsource=lsof\ndetail=lsof requires root privileges to inspect all processes\nprocesses=\n'
+            exit 0
+          fi
+
           printf 'supported=true\nsource=lsof\ndetail=\nprocesses=%s\n' "$processes"
   register: linux_vitals_deleted_libs_cmd
   changed_when: false

@@ -170,13 +170,14 @@
 {%- else -%}
 {%- set bootloader = 'n/a' -%}
 {%- endif -%}
+{%- set reboot_unknown = (result.findings | default([]) | selectattr('id', 'equalto', 'reboot_required') | selectattr('status', 'defined') | selectattr('status', 'equalto', 'unknown') | list | length > 0) or (result.reboot_required | default(none) is none) -%}
 {%- set _ = ns.rows.append([
   cell(result.hostname, 24),
   cell(result.final_status, 7),
   severity_short.get(level, cell(level, 5)),
   cell(result.running_kernel | default('unknown'), 22),
   bootloader,
-  ('yes' if result.reboot_required else 'no'),
+  ('unknown' if reboot_unknown else ('yes' if result.reboot_required else 'no')),
   cell(result.boot_space_status | default('?'), 9),
   (result.failed_login_count | default(0) | string)
 ]) -%}

@@ -10,6 +10,43 @@
   tags:
     - always
 
+- name: Validate scan thresholds
+  # argument_specs checks types only; inverted warning/critical pairs or
+  # out-of-range percentages silently collapse severity bands (#236).
+  ansible.builtin.assert:
+    that:
+      - linux_vitals_ram_warning_threshold | float >= 0
+      - linux_vitals_ram_critical_threshold | float <= 100
+      - linux_vitals_ram_warning_threshold | float <= linux_vitals_ram_critical_threshold | float
+      - linux_vitals_boot_warning_threshold | float >= 0
+      - linux_vitals_boot_warning_threshold | float <= 100
+      - linux_vitals_disk_warning_threshold | float >= 0
+      - linux_vitals_disk_critical_threshold | float <= 100
+      - linux_vitals_disk_warning_threshold | float <= linux_vitals_disk_critical_threshold | float
+      - linux_vitals_disk_inode_warning_threshold | float >= 0
+      - linux_vitals_disk_inode_critical_threshold | float <= 100
+      - linux_vitals_disk_inode_warning_threshold | float <= linux_vitals_disk_inode_critical_threshold | float
+      - linux_vitals_psi_warning_threshold | float >= 0
+      - linux_vitals_psi_critical_threshold | float <= 100
+      - linux_vitals_psi_warning_threshold | float <= linux_vitals_psi_critical_threshold | float
+      - linux_vitals_load_warning_threshold | float >= 0
+      - linux_vitals_load_warning_threshold | float <= linux_vitals_load_critical_threshold | float
+      - linux_vitals_swap_rate_warning_threshold | float >= 0
+      - linux_vitals_swap_rate_warning_threshold | float <= linux_vitals_swap_rate_critical_threshold | float
+      - linux_vitals_time_offset_warning_ms | float >= 0
+      - linux_vitals_time_offset_warning_ms | float <= linux_vitals_time_offset_critical_ms | float
+      - linux_vitals_swap_sample_seconds | float >= 0
+      - linux_vitals_security_updates_threshold | int >= 0
+      - linux_vitals_updates_pending_threshold | int >= 0
+      - linux_vitals_package_metadata_max_age_days | int >= 0
+    fail_msg: >-
+      Invalid scan threshold: percentages (RAM, boot, disk, inode, PSI) must be
+      between 0 and 100, numeric thresholds must be non-negative, and every
+      warning threshold must be less than or equal to its critical threshold.
+    quiet: true
+  tags:
+    - always
+
 # result.yml reads facts from every slice of the scan, so a kernel, security
 # or boot selection without discovery stops later on whichever fact its slice
 # did not set (#138). Stop here instead, before any probe runs, and say how to

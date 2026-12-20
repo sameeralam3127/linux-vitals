@@ -51,7 +51,7 @@
     linux_vitals_ssh_reason: >-
       {{
         linux_vitals_ssh_command_reason
-        or (linux_vitals_ssh_probe.detail | default('', true))
+        or (linux_vitals_ssh_probe.detail | default('', true) | trim)
         or ('SSH hardening could not be checked' if not linux_vitals_ssh_detection_supported else '')
       }}
   tags:

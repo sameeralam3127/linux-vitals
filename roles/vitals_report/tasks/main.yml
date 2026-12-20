@@ -55,9 +55,8 @@
     file: notify.yml
     apply:
       tags:
-        - reporting
+        - notifications
   tags:
-    - reporting
     - notifications
 
 # After the notifications and before the gate: a failed page fails the run, and
@@ -67,11 +66,9 @@
     file: paging.yml
     apply:
       tags:
-        - reporting
         - notifications
   when: linux_vitals_pagerduty_enabled | bool or linux_vitals_opsgenie_enabled | bool
   tags:
-    - reporting
     - notifications
 
 # After the pages, for the reason storage_upload.yml gives: a storage outage

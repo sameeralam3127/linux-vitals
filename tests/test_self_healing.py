@@ -1824,3 +1824,55 @@ def test_a_result_without_skipped_units_still_renders(tmp_path: Path) -> None:
     report = json.loads((tmp_path / "report.json").read_text(encoding="utf-8"))
     assert report["hosts"][0]["self_healing"]["skipped_by_policy"] == []
     assert "not restarted &mdash;" not in (tmp_path / "report.html").read_text(encoding="utf-8")
+
+
+# ---------------------------------------------------------------------------
+# Wave 1 regressions: baseline guard & policy variable validation
+# ---------------------------------------------------------------------------
+
+def test_vitals_heal_does_not_run_during_baseline_phase() -> None:
+    document = yaml.safe_load(HEAL_MAIN.read_text(encoding="utf-8"))
+    when = document[0]["when"]
+    assert any("baseline" in str(cond) for cond in when)
+
+
+def _run_policy_validation(tmp_path: Path, **overrides) -> subprocess.CompletedProcess:
+    policy_path = REPO_ROOT / "roles" / "vitals_heal" / "tasks" / "policy.yml"
+    policy_tasks = yaml.safe_load(policy_path.read_text(encoding="utf-8"))
+    validate_task = next(
+        t for t in policy_tasks if t.get("name") == "Validate the self-healing policy variables"
+    )
+    defaults = yaml.safe_load(HEAL_DEFAULTS.read_text(encoding="utf-8"))
+    play_vars = {
+        "linux_vitals_heal_max_restarts": defaults["linux_vitals_heal_max_restarts"],
+        "linux_vitals_heal_restart_timeout": defaults["linux_vitals_heal_restart_timeout"],
+        "linux_vitals_heal_include_services": defaults["linux_vitals_heal_include_services"],
+        "linux_vitals_heal_exclude_services": defaults["linux_vitals_heal_exclude_services"],
+        "linux_vitals_heal_window_start": defaults["linux_vitals_heal_window_start"],
+        "linux_vitals_heal_window_end": defaults["linux_vitals_heal_window_end"],
+    }
+    play_vars.update(overrides)
+    playbook = [
+        {
+            "name": "Exercise heal policy validation",
+            "hosts": "localhost",
+            "connection": "local",
+            "gather_facts": False,
+            "vars": play_vars,
+            "tasks": [validate_task],
+        }
+    ]
+    path = tmp_path / "heal_policy_validation.yml"
+    path.write_text(yaml.safe_dump(playbook, sort_keys=False), encoding="utf-8")
+    return subprocess.run(
+        [_ansible_playbook_bin(), str(path)],
+        capture_output=True,
+        text=True,
+        cwd=REPO_ROOT,
+        env=_base_env(tmp_path),
+    )
+
+
+def test_bare_string_exclude_services_is_rejected(tmp_path: Path) -> None:
+    completed = _run_policy_validation(tmp_path, linux_vitals_heal_exclude_services="postgresql")
+    assert completed.returncode != 0

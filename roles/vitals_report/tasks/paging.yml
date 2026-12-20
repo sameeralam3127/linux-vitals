@@ -52,7 +52,6 @@
   delegate_to: localhost
   run_once: true
   tags:
-    - reporting
     - notifications
 
 - name: Decide which hosts warrant a page
@@ -116,7 +115,6 @@
   delegate_to: localhost
   run_once: true
   tags:
-    - reporting
     - notifications
 
 - name: Record which hosts warrant a page
@@ -127,7 +125,6 @@
   delegate_to: localhost
   run_once: true
   tags:
-    - reporting
     - notifications
 
 - name: Note the hosts left unpaged only because their checks could not run
@@ -141,7 +138,6 @@
   run_once: true
   when: linux_vitals_paging_unpaged_unknown | length > 0
   tags:
-    - reporting
     - notifications
 
 # Rendered outside the no_log sends for the reason the webhook payload is: a
@@ -156,7 +152,6 @@
   run_once: true
   when: linux_vitals_pagerduty_enabled | bool
   tags:
-    - reporting
     - notifications
 
 - name: Send PagerDuty events
@@ -191,7 +186,6 @@
   run_once: true
   when: linux_vitals_pagerduty_enabled | bool
   tags:
-    - reporting
     - notifications
 
 - name: Record when PagerDuty did not accept every event
@@ -217,7 +211,6 @@
     - linux_vitals_pagerduty_enabled | bool
     - linux_vitals_pagerduty_delivery.results | default([]) | rejectattr('status', 'equalto', 202) | list | length > 0
   tags:
-    - reporting
     - notifications
 
 - name: Render the Opsgenie alerts
@@ -229,7 +222,6 @@
   run_once: true
   when: linux_vitals_opsgenie_enabled | bool
   tags:
-    - reporting
     - notifications
 
 - name: Send Opsgenie alerts
@@ -263,7 +255,6 @@
   run_once: true
   when: linux_vitals_opsgenie_enabled | bool
   tags:
-    - reporting
     - notifications
 
 - name: Record when Opsgenie did not accept every alert
@@ -289,7 +280,6 @@
     - linux_vitals_opsgenie_enabled | bool
     - linux_vitals_opsgenie_delivery.results | default([]) | rejectattr('status', 'equalto', 202) | list | length > 0
   tags:
-    - reporting
     - notifications
 
 - name: Fail when any paging integration failed

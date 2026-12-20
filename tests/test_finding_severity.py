@@ -26,6 +26,7 @@ SCAN_DEFAULTS = REPO_ROOT / "roles" / "vitals_scan" / "defaults" / "main.yml"
 
 SEVERITY_TASK_NAMES = [
     "Check that every finding has a valid status",
+    "Check that configured severities are valid",
     "Attach a severity and a status to every finding",
     "Roll the findings up into one host severity",
     "Decide whether the host passes at the configured severity threshold",
@@ -100,9 +101,11 @@ def _run(tmp_path: Path, raw_findings: list[dict], **overrides) -> dict:
     return json.loads((tmp_path / "severity.json").read_text(encoding="utf-8"))
 
 
-def _run_expecting_failure(tmp_path: Path, raw_findings: list[dict]) -> str:
+def _run_expecting_failure(
+    tmp_path: Path, raw_findings: list[dict], **overrides
+) -> str:
     completed = subprocess.run(
-        [_ansible_playbook_bin(), str(_playbook(tmp_path, raw_findings))],
+        [_ansible_playbook_bin(), str(_playbook(tmp_path, raw_findings, **overrides))],
         capture_output=True,
         text=True,
         cwd=REPO_ROOT,
@@ -300,17 +303,18 @@ def test_the_threshold_is_inclusive_at_its_own_level(tmp_path: Path) -> None:
     assert result["status"] == "Fail"
 
 
-def test_an_unrecognised_threshold_falls_back_to_failing_on_anything(
+def test_an_unrecognised_threshold_fails_loudly(
     tmp_path: Path,
 ) -> None:
-    # A typo in group_vars must not silently pass a broken fleet.
-    result = _run(
+    # A typo in group_vars now fails loudly before any host is judged (#236).
+    output = _run_expecting_failure(
         tmp_path,
         [{"id": "log_errors", "message": "info-level"}],
         linux_vitals_fail_on_severity="moderate",
     )
 
-    assert result["status"] == "Fail"
+    assert "linux_vitals_fail_on_severity" in output
+    assert "moderate" in output
 
 
 # ---------------------------------------------------------------------------
@@ -476,3 +480,14 @@ def test_an_unknown_finding_without_a_reason_is_rejected(tmp_path: Path) -> None
 
     assert "failed_logins (status: unknown)" in output
     assert "log_errors (status: unknown)" in output
+
+
+def test_a_typo_in_severity_override_fails_loudly(tmp_path: Path) -> None:
+    # Replaces the old known_bug_override_typo golden fixture (#236).
+    output = _run_expecting_failure(
+        tmp_path,
+        [{"id": "sssd_inactive", "message": "sssd is not active"}],
+        linux_vitals_finding_severity_overrides={"sssd_inactive": "critcal"},
+    )
+
+    assert "sssd_inactive=critcal" in output

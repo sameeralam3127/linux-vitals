@@ -99,6 +99,14 @@
       {%- set _ = findings.append({
         'id': 'bootloader_mismatch', 'message': 'Default boot entry could not be read',
         'status': 'unknown', 'reason': linux_vitals_bootloader_probe_reason}) -%}
+      {%- elif linux_vitals_bootloader_default_status == 'entry-only'
+               and linux_vitals_bootloader_default_entry | default('', true) | string | trim | length > 0 -%}
+      {%- set _ = findings.append({
+        'id': 'bootloader_mismatch', 'message': 'Default boot entry could not be resolved to a kernel',
+        'status': 'unknown',
+        'reason': linux_vitals_bootloader_probe_reason | default('', true)
+                  or ('default boot entry ' ~ (linux_vitals_bootloader_default_entry | string | trim)
+                      ~ ' could not be resolved to a kernel version')}) -%}
       {%- endif -%}
       {%- if linux_vitals_boot_space_status == 'Low' -%}
       {%- set _ = findings.append({'id': 'boot_space_low', 'message': 'Boot partition free space is low'}) -%}

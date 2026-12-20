@@ -248,13 +248,25 @@ class CertificateReader(object):
         return fields
 
 
-def _iter_candidate_files(root, patterns, max_depth):
+def _iter_candidate_files(root, patterns, max_depth, errors=None):
     """Yield files under root matching patterns, to max_depth."""
     if os.path.isfile(root):
         yield root
         return
+
+    def _on_walk_error(exc):
+        if errors is not None:
+            errors.append({
+                "source": "file",
+                "path": exc.filename or root,
+                "error": str(exc) or exc.__class__.__name__,
+                "not_after": None,
+            })
+
     root_depth = root.rstrip(os.sep).count(os.sep)
-    for dirpath, dirnames, filenames in os.walk(root):
+    for dirpath, dirnames, filenames in os.walk(root, onerror=_on_walk_error):
+        dirnames.sort()
+        filenames.sort()
         if dirpath.rstrip(os.sep).count(os.sep) - root_depth >= max_depth:
             # Prune rather than continue, so a deep tree is not walked in full
             # only to have its results discarded.
@@ -265,24 +277,29 @@ def _iter_candidate_files(root, patterns, max_depth):
 
 
 def _read_first_certificate(path):
-    """Return the first PEM block in a file, or None if there is not one.
+    """Return ``(pem, error)`` for the first PEM block in ``path``.
 
     Only the first is read on purpose: a fullchain.pem holds the leaf followed
     by its intermediates, and the leaf is the one whose expiry matters.
+
+    ``(None, None)`` means the file was read cleanly and holds no PEM
+    certificate (e.g. ``privkey.pem``). ``(None, reason)`` means the file could
+    not be read (permission denied, broken symlink, I/O error) so callers can
+    report it as ``unknown`` rather than silently skipping it (#237).
     """
     try:
         with open(path, "r", encoding="utf-8", errors="replace") as handle:
             content = handle.read()
-    except OSError:
-        return None
+    except OSError as exc:
+        return None, (str(exc) or exc.__class__.__name__)
 
     begin = content.find("-----BEGIN CERTIFICATE-----")
     if begin == -1:
-        return None
+        return None, None
     end = content.find("-----END CERTIFICATE-----", begin)
     if end == -1:
-        return None
-    return content[begin : end + len("-----END CERTIFICATE-----")] + "\n"
+        return None, None
+    return content[begin : end + len("-----END CERTIFICATE-----")] + "\n", None
 
 
 def _endpoint_context():
@@ -366,10 +383,18 @@ def run_module():
         seen = set()
         for root in module.params["paths"]:
             if not os.path.exists(root):
+                if os.path.lexists(root):
+                    certificates.append({
+                        "source": "file",
+                        "path": root,
+                        "error": "broken symlink",
+                        "not_after": None,
+                    })
                 continue
             scanned_paths.append(root)
             for path in _iter_candidate_files(
-                root, module.params["file_patterns"], module.params["max_depth"]
+                root, module.params["file_patterns"], module.params["max_depth"],
+                errors=certificates,
             ):
                 real = os.path.realpath(path)
                 # letsencrypt's live/ directory is symlinks into archive/, so
@@ -379,7 +404,15 @@ def run_module():
                     continue
                 seen.add(real)
 
-                pem = _read_first_certificate(path)
+                pem, read_error = _read_first_certificate(path)
+                if read_error is not None:
+                    certificates.append({
+                        "source": "file",
+                        "path": path,
+                        "error": read_error,
+                        "not_after": None,
+                    })
+                    continue
                 if pem is None:
                     # Not a certificate. The default patterns match *.pem, and
                     # a letsencrypt live/ directory is mostly privkey.pem --

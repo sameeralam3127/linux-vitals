@@ -15,9 +15,12 @@
       - sh
       - -c
       - |
+          PATH="${PATH:-/usr/bin:/bin}:/usr/sbin:/sbin"
+          export PATH
           if command -v firewall-cmd >/dev/null 2>&1; then
-            detail="$(firewall-cmd --state 2>&1 | head -n 1)"
+            out="$(firewall-cmd --state 2>&1)"
             rc=$?
+            detail="$(printf '%s\n' "$out" | head -n 1)"
             case "$rc" in
               0)
                 printf 'supported=true\nactive=true\nsource=firewalld\ndetail=%s\n' "$detail"
@@ -83,6 +86,8 @@
           fi
 
           printf 'supported=true\nactive=false\nsource=none\ndetail=no firewall tool found (firewalld, ufw, nft, iptables)\n'
+  environment:
+    LC_ALL: C
   register: linux_vitals_firewall_cmd
   changed_when: false
   failed_when: false

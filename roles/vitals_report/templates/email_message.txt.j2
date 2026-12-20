@@ -116,13 +116,14 @@ All hosts
 {% set rows = [['HOST', 'ADDRESS', 'STATUS', 'SEVERITY', 'KERNEL', 'REBOOT']] %}
 {% for entry in ns.ordered %}
 {% set r = entry.r %}
+{% set reboot_unknown = (r.findings | default([]) | selectattr('id', 'equalto', 'reboot_required') | selectattr('status', 'defined') | selectattr('status', 'equalto', 'unknown') | list | length > 0) or (r.reboot_required | default(none) is none) %}
 {% set _ = rows.append([
   entry.name | string | truncate(22, true, '~', 0),
   r.ip_address | default('') | string,
   r.final_status | default('unknown') | string,
   severity_label.get(r.severity | default('none'), r.severity | string),
   r.running_kernel | default('unknown') | string | truncate(22, true, '~', 0),
-  'yes' if r.reboot_required | default(false) | bool else 'no'
+  'unknown' if reboot_unknown else ('yes' if r.reboot_required | default(false) | bool else 'no')
 ]) %}
 {% endfor %}
 {% set widths = [] %}

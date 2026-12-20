@@ -128,7 +128,7 @@
           # zypper rejects the subcommand, so fall back to the marker files
           # written by the zypper plugin / transactional-update.
           if command -v zypper >/dev/null 2>&1; then
-            zypper --non-interactive needs-rebooting >/dev/null 2>&1
+            zypper_output="$(zypper --non-interactive needs-rebooting 2>&1)"
             zypper_rc=$?
             case "$zypper_rc" in
               0)
@@ -140,6 +140,19 @@
                 printf 'detail=zypper reports core libraries or the kernel were updated\n'
                 printf 'packages=\n'
                 exit 0
+                ;;
+              *)
+                # Older zypper (< 1.14.44) exits 2 for unknown subcommands; fall
+                # back to marker files only in that case. Any other non-zero
+                # status (locked DB, permission error, zypp error) must report
+                # unsupported rather than a clean "no reboot needed".
+                if [ "$zypper_rc" -ne 2 ] || ! printf '%s' "$zypper_output" | grep -qi 'unknown command'; then
+                  detail="$(printf '%s\n' "$zypper_output" | sed '/^[[:space:]]*$/d' | tail -n 1)"
+                  printf 'supported=false\ndetected=false\nsource=zypper-needs-rebooting\n'
+                  printf 'detail=zypper needs-rebooting exited %s: %s\n' "$zypper_rc" "$detail"
+                  printf 'packages=\n'
+                  exit 0
+                fi
                 ;;
             esac
           fi
