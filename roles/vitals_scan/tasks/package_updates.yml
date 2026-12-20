@@ -50,7 +50,11 @@
               m="$(stat -c %Y -- "$f")" || continue
               if [ "$m" -gt "$newest" ]; then newest="$m"; fi
             done
-            if [ "$newest" -gt 0 ]; then echo $(( (now - newest) / 86400 )); fi
+            if [ "$newest" -gt 0 ]; then
+              age=$(( (now - newest) / 86400 ))
+              if [ "$age" -lt 0 ]; then age=0; fi
+              echo "$age"
+            fi
           }
           first_line() {
             printf '%s\n' "$1" | sed -n '/[^[:space:]]/{p;q;}' | cut -c1-200

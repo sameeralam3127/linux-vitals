@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{{ linux_vitals_report_title }}</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:;">
+<title>{{ linux_vitals_report_title | e }}</title>
 <style>
   :root {
     --surface: #fcfcfb;
@@ -508,13 +509,13 @@
 
   <section class="hero">
     <div>
-      <h1>{{ linux_vitals_report_title }}
+      <h1>{{ linux_vitals_report_title | e }}
         {% if linux_vitals_phase != 'adhoc' %}
-        <span class="badge">{{ linux_vitals_phase | capitalize }}</span>
+        <span class="badge">{{ linux_vitals_phase | capitalize | e }}</span>
         {% if linux_vitals_maintenance_id | default('', true) | string | trim %}<span class="badge">ID: {{ linux_vitals_maintenance_id | string | trim | e }}</span>{% endif %}
         {% endif %}
       </h1>
-      <p class="meta">Generated {{ now(utc=true, fmt='%Y-%m-%d %H:%M:%S UTC') }} for {{ linux_vitals_summary.servers_checked }} managed host(s). {{ linux_vitals_summary.snippet }}</p>
+      <p class="meta">Generated {{ now(utc=true, fmt='%Y-%m-%d %H:%M:%S UTC') }} for {{ linux_vitals_summary.servers_checked }} managed host(s). {{ linux_vitals_summary.snippet | e }}</p>
       {% if linux_vitals_summary.unreported_host_count | default(0) | int > 0 %}
       <p class="meta"><span class="pill pill--serious"><span class="dot"></span>{{ linux_vitals_summary.unreported_host_count | int }} targeted host(s) produced no health result and are not covered by anything below.</span></p>
       {% endif %}
@@ -691,10 +692,10 @@
         {% set sig_class = {'OK': 'good', 'Warning': 'warning', 'Critical': 'critical'} %}
         {% set cmp_key = 'new' if not cmp.baseline_available else 'regressed' if cmp.status_regressed else 'improved' if cmp.status_improved else 'unchanged' %}
         <tr class="row"
-            id="host-{{ result.hostname | e }}"
-            data-status="{{ result.final_status }}"
-            data-severity="{{ result.severity | default('none') }}"
-            data-comparison="{{ cmp_key }}"
+            id="host-row-{{ loop.index }}"
+            data-status="{{ result.final_status | e }}"
+            data-severity="{{ result.severity | default('none') | e }}"
+            data-comparison="{{ cmp_key | e }}"
             data-search="{{ (result.hostname ~ ' ' ~ result.ip_address ~ ' ' ~ result.os ~ ' ' ~ result.os_family ~ ' ' ~ result.asset_serial) | lower | e }}"
             data-sort-status="{{ 0 if result.final_status == 'Fail' else 1 }}"
             data-sort-hostname="{{ result.hostname | lower | e }}"
@@ -833,7 +834,7 @@
                 <span>SSH hardening: unknown</span><br>
                 {% endif %}
                 {% set taint = result.kernel_taint | default({}) %}
-                <span>Kernel taint: {% if not taint.supported | default(false) %}unknown{% elif taint.value | default(0) | int == 0 %}clean{% else %}{{ taint.value }} ({{ taint.reasons | default([]) | join(', ') }}){% endif %}</span><br>
+                <span>Kernel taint: {% if not taint.supported | default(false) %}unknown{% elif taint.value | default(0) | int == 0 %}clean{% else %}{{ taint.value | e }} ({{ taint.reasons | default([]) | join(', ') | e }}){% endif %}</span><br>
                 {% set libs = result.reboot_blocking_processes | default({}) %}
                 <span>Deleted-library processes: {% if not libs.supported | default(false) %}unknown{% else %}{{ libs.processes | default([]) | length }}{% endif %}</span>
               </div>
@@ -1180,15 +1181,16 @@
       headers.forEach(function (header) { header.removeAttribute("aria-sort"); });
       th.setAttribute("aria-sort", sortState.dir === 1 ? "ascending" : "descending");
 
+      var numericKeys = { status: true, ram: true, kernel: true, reboot: true, boot: true, logins: true, comparison: true };
       var pairs = rows.map(function (row) { return [row, detailRowFor(row)]; });
       pairs.sort(function (a, b) {
         var av = a[0].getAttribute("data-sort-" + key) || "";
         var bv = b[0].getAttribute("data-sort-" + key) || "";
-        var an = parseFloat(av);
-        var bn = parseFloat(bv);
         var cmp;
-        if (!isNaN(an) && !isNaN(bn)) {
-          cmp = an - bn;
+        if (numericKeys[key]) {
+          var an = parseFloat(av);
+          var bn = parseFloat(bv);
+          cmp = (!isNaN(an) && !isNaN(bn)) ? (an - bn) : (av < bv ? -1 : (av > bv ? 1 : 0));
         } else {
           cmp = av < bv ? -1 : (av > bv ? 1 : 0);
         }

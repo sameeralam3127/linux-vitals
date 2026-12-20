@@ -316,10 +316,20 @@ def _endpoint_context():
 
 def _fetch_endpoint_certificate(host, port, server_name, timeout):
     """Return the PEM the endpoint actually presents, or raise OSError."""
+    import ipaddress
+
     context = _endpoint_context()
+    # RFC 6066 §3: IP literals must not be sent in the TLS SNI extension.
+    sni = server_name
+    if sni:
+        try:
+            ipaddress.ip_address(sni)
+            sni = None
+        except ValueError:
+            pass
 
     with socket.create_connection((host, port), timeout=timeout) as raw:
-        with context.wrap_socket(raw, server_hostname=server_name) as tls:
+        with context.wrap_socket(raw, server_hostname=sni) as tls:
             der = tls.getpeercert(binary_form=True)
             negotiated = {
                 "tls_version": tls.version(),
@@ -385,12 +395,12 @@ def run_module():
 
         for spec in module.params["endpoints"]:
             host = spec.get("host")
-            port = int(spec.get("port", 443) or 443)
+            raw_port = spec.get("port", 443)
             server_name = spec.get("server_name") or host
             entry = {
                 "source": "endpoint",
                 "host": host,
-                "port": port,
+                "port": raw_port,
                 "server_name": server_name,
             }
             if not host:
@@ -398,10 +408,19 @@ def run_module():
                 endpoints.append(entry)
                 continue
             try:
+                if isinstance(raw_port, bool):
+                    raise ValueError("port must be an integer between 1 and 65535")
+                port = int(raw_port)
+                if not (1 <= port <= 65535):
+                    raise ValueError("port must be between 1 and 65535")
+                entry["port"] = port
+                timeout = module.params["timeout"]
+                if timeout is None or timeout <= 0:
+                    raise ValueError("timeout must be a positive number of seconds")
                 pem, negotiated = _fetch_endpoint_certificate(
-                    host, port, server_name, module.params["timeout"]
+                    host, port, server_name, timeout
                 )
-            except (OSError, ssl.SSLError) as exc:
+            except (OSError, ssl.SSLError, ValueError, TypeError) as exc:
                 entry.update({"error": str(exc) or exc.__class__.__name__, "not_after": None})
             else:
                 entry.update(negotiated)

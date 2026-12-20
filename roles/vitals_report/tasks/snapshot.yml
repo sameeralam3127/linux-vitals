@@ -32,7 +32,7 @@
 - name: Require a usable snapshot shard id
   ansible.builtin.assert:
     that:
-      - linux_vitals_snapshot_shard | default('', true) | string | trim is match('^([A-Za-z0-9][A-Za-z0-9._-]*)?$')
+      - linux_vitals_snapshot_shard | default('', true) | string | trim is match('^([A-Za-z0-9][A-Za-z0-9._-]*)?\Z')
     fail_msg: >-
       linux_vitals_snapshot_shard must be empty, or a name of letters, digits,
       '.', '_' and '-' that starts with a letter or digit; got

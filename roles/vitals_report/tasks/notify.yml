@@ -2,6 +2,7 @@
 - name: Render reusable notification summary message
   ansible.builtin.set_fact:
     linux_vitals_notification_message: "{{ lookup('ansible.builtin.template', 'slack_message.txt.j2') }}"
+    linux_vitals_notification_failures: []
   delegate_to: localhost
   run_once: true
   tags:
@@ -47,6 +48,9 @@
     body_format: json
     body: "{{ linux_vitals_slack_payload }}"
     status_code: 200
+    validate_certs: true
+    follow_redirects: none
+    timeout: 30
   register: linux_vitals_slack_delivery
   no_log: true
   failed_when: false
@@ -57,15 +61,17 @@
     - reporting
     - notifications
 
-- name: Fail when the Slack notification did not arrive
-  ansible.builtin.fail:
-    msg: >-
-      Slack notification failed: HTTP status
-      {{ linux_vitals_slack_delivery.status | default(-1) }}
-      ({{ 'the endpoint could not be reached' if
-      (linux_vitals_slack_delivery.status | default(-1) | int) == -1
-      else 'the endpoint rejected the request' }}).
-      The webhook URL is withheld from this message because it is a credential.
+- name: Record when the Slack notification did not arrive
+  ansible.builtin.set_fact:
+    linux_vitals_notification_failures: >-
+      {{ linux_vitals_notification_failures + [
+           'Slack notification failed: HTTP status '
+           ~ (linux_vitals_slack_delivery.status | default(-1) | string)
+           ~ ' ('
+           ~ ('the endpoint could not be reached' if (linux_vitals_slack_delivery.status | default(-1) | int) == -1
+              else 'the endpoint rejected the request')
+           ~ '). The webhook URL is withheld from this message because it is a credential.'
+         ] }}
   when:
     - linux_vitals_slack_delivery is defined
     - not (linux_vitals_slack_delivery.skipped | default(false))
@@ -161,17 +167,19 @@
     - reporting
     - notifications
 
-- name: Fail when the email notification did not send
+- name: Record when the email notification did not send
   # community.general.mail never reports `changed`, not even after a successful
   # send, and the failed_when: false above overwrites `failed`. Its success
   # message is the one signal left (unchanged from 9.0.0 to 12.x). Anything
   # else -- a failure, a crash, or a server that refused a recipient -- means
   # the mail did not go out as asked (#29).
-  ansible.builtin.fail:
-    msg: >-
-      Email notification failed while talking to
-      {{ linux_vitals_effective_email_host }}:{{ linux_vitals_email_port }}.
-      SMTP credentials are withheld from this message.
+  ansible.builtin.set_fact:
+    linux_vitals_notification_failures: >-
+      {{ linux_vitals_notification_failures + [
+           'Email notification failed while talking to '
+           ~ linux_vitals_effective_email_host ~ ':' ~ (linux_vitals_email_port | string)
+           ~ '. SMTP credentials are withheld from this message.'
+         ] }}
   when:
     - linux_vitals_email_delivery is defined
     - not (linux_vitals_email_delivery.skipped | default(false))
@@ -209,6 +217,9 @@
     body: "{{ linux_vitals_generic_webhook_payload }}"
     headers: "{{ linux_vitals_generic_webhook_headers if linux_vitals_generic_webhook_headers | length > 0 else omit }}"
     status_code: "{{ linux_vitals_generic_webhook_status_code | int }}"
+    validate_certs: true
+    follow_redirects: none
+    timeout: 30
   register: linux_vitals_generic_webhook_delivery
   no_log: true
   failed_when: false
@@ -221,20 +232,31 @@
     - reporting
     - notifications
 
-- name: Fail when the generic webhook notification did not arrive
-  ansible.builtin.fail:
-    msg: >-
-      Generic webhook notification failed: HTTP status
-      {{ linux_vitals_generic_webhook_delivery.status | default(-1) }}, expected
-      {{ linux_vitals_generic_webhook_status_code | int }}.
-      The webhook URL and request headers are withheld from this message
-      because they are credentials.
+- name: Record when the generic webhook notification did not arrive
+  ansible.builtin.set_fact:
+    linux_vitals_notification_failures: >-
+      {{ linux_vitals_notification_failures + [
+           'Generic webhook notification failed: HTTP status '
+           ~ (linux_vitals_generic_webhook_delivery.status | default(-1) | string)
+           ~ ', expected ' ~ (linux_vitals_generic_webhook_status_code | int | string)
+           ~ '. The webhook URL and request headers are withheld from this message because they are credentials.'
+         ] }}
   when:
     - linux_vitals_generic_webhook_delivery is defined
     - not (linux_vitals_generic_webhook_delivery.skipped | default(false))
     - >-
       (linux_vitals_generic_webhook_delivery.status | default(-1) | int)
       != (linux_vitals_generic_webhook_status_code | int)
+  delegate_to: localhost
+  run_once: true
+  tags:
+    - reporting
+    - notifications
+
+- name: Fail when any notification channel failed
+  ansible.builtin.fail:
+    msg: "{{ linux_vitals_notification_failures | join(' | ') }}"
+  when: linux_vitals_notification_failures | default([]) | length > 0
   delegate_to: localhost
   run_once: true
   tags:

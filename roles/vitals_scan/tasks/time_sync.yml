@@ -25,6 +25,8 @@
       - sh
       - -c
       - |
+          PATH="${PATH:-/usr/bin:/bin}:/usr/sbin:/sbin"
+          export PATH
           case "$1" in
             chrony*) tools="chronyc timedatectl" ;;
             ntp*) tools="ntpq timedatectl" ;;

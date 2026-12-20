@@ -57,6 +57,7 @@
       - "{{ linux_vitals_log_max_lines | int }}"
   environment:
     LC_ALL: C
+  timeout: 60
   register: linux_vitals_audit_journalctl
   changed_when: false
   failed_when: false

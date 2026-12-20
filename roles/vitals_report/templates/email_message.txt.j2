@@ -69,7 +69,7 @@ Needs attention
 
 {% for sev in ['critical', 'warning', 'info'] %}
 {% for finding in findings if finding.status | default('fail') != 'unknown' and finding.severity | default('info') == sev %}
-  {{ '%-11s' | format('[' ~ sev | upper ~ ']') }}{{ (finding.message | default(finding.id) ~ ((' (' ~ finding.subject ~ ')') if finding.subject | default('', true) and finding.subject not in finding.message | default('') else '')) | wordwrap(63, true, indent) }}
+  {{ '%-11s' | format('[' ~ sev | upper ~ ']') }}{{ (finding.message | default(finding.id, true) ~ ((' (' ~ finding.subject ~ ')') if finding.subject | default('', true) and finding.subject not in finding.message | default('', true) else '')) | wordwrap(63, true, indent) }}
 {% endfor %}
 {% endfor %}
 {% for finding in findings if finding.status | default('fail') == 'unknown' %}

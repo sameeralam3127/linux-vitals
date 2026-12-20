@@ -134,7 +134,7 @@
 {%- endfor -%}
 {%- set _ = ns.blocks.append({
   'type': 'section',
-  'text': {'type': 'mrkdwn', 'text': (':no_entry: *Not checked — ' ~ unreported_count ~ ' targeted host(s) produced no health result*\nUnreachable, or the play failed on them. Nothing below covers these hosts.\n' ~ (unreported_names[:25] | join(', ')) ~ ('' if unreported_count <= 25 else ', …')) | truncate(2900, true, '…', 0)}
+  'text': {'type': 'mrkdwn', 'text': (':no_entry: *Not checked — ' ~ unreported_count ~ ' targeted host(s) produced no health result*\nUnreachable, or the play failed on them. Nothing below covers these hosts.\n' ~ ((unreported_names[:25] | join(', ')) | truncate(2700, true, '…', 0)) ~ ('' if unreported_count <= 25 else ', …'))}
 }) -%}
 {%- endif -%}
 {#- 5. Needs attention first: the critical hosts and why, above the table.
@@ -155,7 +155,7 @@
 {%- endif -%}
 {%- set _ = ns.blocks.append({
   'type': 'section',
-  'text': {'type': 'mrkdwn', 'text': ('*Needs attention first*\n' ~ (ns.lines | join('\n'))) | truncate(2900, true, '…', 0)}
+  'text': {'type': 'mrkdwn', 'text': '*Needs attention first*\n' ~ ((ns.lines | join('\n'))[:2900])}
 }) -%}
 {%- endif -%}
 {#- 6-8. Host breakdown as a fixed-width table: one block, any fleet size. -#}

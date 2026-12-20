@@ -202,10 +202,8 @@ resolve_bls_asset() {
   base="$2"
   case "$rel" in
     /boot/*)
-      if [ -e "$rel" ] || [ -L "$rel" ]; then
-        printf '%s' "$rel"
-        return 0
-      fi
+      printf '%s' "$rel"
+      return 0
       ;;
   esac
   if [ -e "${base}${rel}" ] || [ -L "${base}${rel}" ]; then

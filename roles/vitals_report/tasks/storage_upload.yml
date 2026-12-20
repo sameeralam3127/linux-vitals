@@ -54,12 +54,12 @@
         region: "{{ linux_vitals_storage_region | default(omit, true) }}"
         endpoint_url: "{{ linux_vitals_storage_endpoint_url | default(omit, true) }}"
         profile: "{{ linux_vitals_storage_profile | default(omit, true) }}"
+      no_log: true
       delegate_to: localhost
   rescue:
     - name: Record that this host's snapshot was not stored
       ansible.builtin.set_fact:
-        linux_vitals_storage_host_upload_error: >-
-          {{ (ansible_failed_result.msg | default('the upload failed', true) | string | trim)[:300] }}
+        linux_vitals_storage_host_upload_error: "the upload failed (details withheld from logs)"
 
 - name: Upload this run's shard manifest and reports
   delegate_to: localhost
@@ -81,6 +81,7 @@
         region: "{{ linux_vitals_storage_region | default(omit, true) }}"
         endpoint_url: "{{ linux_vitals_storage_endpoint_url | default(omit, true) }}"
         profile: "{{ linux_vitals_storage_profile | default(omit, true) }}"
+      no_log: true
       when: linux_vitals_phase in ['baseline', 'postcheck']
 
     - name: Upload this run's reports
@@ -106,12 +107,12 @@
         {{ reports }}
       loop_control:
         label: "{{ item.name }}"
+      no_log: true
       when: linux_vitals_storage_upload_reports | bool
   rescue:
     - name: Record that this run's manifest or reports were not stored
       ansible.builtin.set_fact:
-        linux_vitals_storage_run_upload_error: >-
-          {{ (ansible_failed_result.msg | default('the upload failed', true) | string | trim)[:300] }}
+        linux_vitals_storage_run_upload_error: "the upload failed (details withheld from logs)"
 
 - name: Collect what object storage did not take
   ansible.builtin.set_fact:

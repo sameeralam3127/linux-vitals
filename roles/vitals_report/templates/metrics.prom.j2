@@ -1,7 +1,7 @@
 {# Prometheus text 0.0.4, not OpenMetrics: node_exporter's textfile reader
    expects this format. Samples have no timestamps. Keep each family together. #}
 {% macro label(value) -%}
-{{ value | string | replace('\\', '\\\\') | replace('\n', '\\n') | replace('"', '\\"') }}
+{{ value | string | replace('\\', '\\\\') | replace('\r', '\\r') | replace('\n', '\\n') | replace('"', '\\"') }}
 {%- endmacro %}
 {% macro labels(result) -%}
 host="{{ label(result.hostname) }}",ip_address="{{ label(result.ip_address) }}",os_family="{{ label(result.os_family) }}",phase="{{ label(linux_vitals_phase) }}"

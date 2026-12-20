@@ -143,7 +143,7 @@
 {%- set findings = r.findings | default([]) | select('mapping') | list %}
 {%- for sev in ['critical', 'warning', 'info'] %}
 {%- for finding in findings if finding.status | default('fail') != 'unknown' and finding.severity | default('info') == sev %}
-<tr><td valign="top" width="86" style="padding:3px 8px 3px 0;width:86px;">{{ pill(sev) }}</td><td style="padding:3px 0;font-size:14px;color:#344054;">{{ finding.message | default(finding.id) | e }}{% if finding.subject | default('', true) and finding.subject not in finding.message | default('') %} <span style="color:#667085;font-family:{{ mono }};font-size:12px;">{{ finding.subject | e }}</span>{% endif %}</td></tr>
+<tr><td valign="top" width="86" style="padding:3px 8px 3px 0;width:86px;">{{ pill(sev) }}</td><td style="padding:3px 0;font-size:14px;color:#344054;">{{ finding.message | default(finding.id, true) | e }}{% if finding.subject | default('', true) and finding.subject not in finding.message | default('', true) %} <span style="color:#667085;font-family:{{ mono }};font-size:12px;">{{ finding.subject | e }}</span>{% endif %}</td></tr>
 {%- endfor %}
 {%- endfor %}
 {%- for finding in findings if finding.status | default('fail') == 'unknown' %}

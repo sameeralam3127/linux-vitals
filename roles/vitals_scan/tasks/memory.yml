@@ -21,6 +21,8 @@
             ) / (ansible_facts.memtotal_mb | float)
           ) * 100
         ) | round(1)
+        if (ansible_facts.memtotal_mb | default(0) | float) > 0
+        else 0.0
       }}
   tags:
     - discovery
