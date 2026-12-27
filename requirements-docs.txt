@@ -2,4 +2,4 @@
 # collection. Install with:
 #   pip install --only-binary :all: -r requirements-docs.txt
 mkdocs==1.6.1
-mkdocs-material==9.8.2
+mkdocs-material==9.8.3
