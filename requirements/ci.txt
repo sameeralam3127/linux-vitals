@@ -57,22 +57,22 @@ blinker==1.9.0 \
     --hash=sha256:b4ce2265a7abece45e7cc896e98dbebe6cead56bcf805a3d23136d145f5445bf \
     --hash=sha256:ba0efaa9080b619ff2f3459d1d500c57bddea4a6b424b60a91141db6fd2f08bc
     # via flask
-boto3==1.45.3 \
-    --hash=sha256:44ce64993ebd67427820b4aa902a80e4f7edd46ea53e4748d1847f606eeb9163 \
-    --hash=sha256:814c585630223140830d721bfcf989db9fa508392c72bf13238f9bf370131d26
+boto3==1.45.8 \
+    --hash=sha256:0e86307c47e7306b8625554d3c611e5a13024864c7bca670dd25211f20977b22 \
+    --hash=sha256:a431015e3ceb770c82c8742c43ab0371045576f36931ed9701698602d20dd974
     # via
     #   -r requirements-dev.txt
     #   moto
-botocore==1.45.3 \
-    --hash=sha256:b79df35b609a8452267bacc640665f7a6cfe70a40676320cdbad727ec8a0efda \
-    --hash=sha256:c3f8104ab99e0037c8eccd74292c9c1f98ebb466e0f7614055a0bfbcbfcd6dab
+botocore==1.45.8 \
+    --hash=sha256:5f17347946d1d13293c2ffba1b8c3ea614adf7a1e55f15190db1325527f05464 \
+    --hash=sha256:af24fc2f48b7219ebf327d277c0f1be9bced28151f8a3635e98a5c3c8f4f48b6
     # via
     #   boto3
     #   moto
     #   s3transfer
-bracex==3.3 \
-    --hash=sha256:a8d16ccfe690758fda1d82da2301e7f368a9925a76fe83986d218eacb13af0e9 \
-    --hash=sha256:dbe5c3755b873c847a34ab1dd895069ec9b9556d918846a690b78d102afa9ed9
+bracex==3.4 \
+    --hash=sha256:75f1957b8ce1f673f3d39adcf2706436a8e8a380b631fdf3f4485fe25623f86f \
+    --hash=sha256:97b698bd66691da354db9b8886070376ca7d42b104de2b520c67d251eeffbff8
     # via wcmatch
 certifi==2026.11.20 \
     --hash=sha256:7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f \
@@ -446,9 +446,9 @@ execnet==2.1.2 \
     --hash=sha256:63d83bfdd9a23e35b9c6a3261412324f964c2ec8dcd8d3c6916ee9373e0befcd \
     --hash=sha256:67fba928dd5a544b783f6056f449e5e3931a5c378b128bc18501f7ea79e296ec
     # via pytest-xdist
-filelock==4.6.2 \
-    --hash=sha256:0b1f2853ba8e2497316a5c8df19f02c2d658d3c4374a24206a5c8a0b071f874a \
-    --hash=sha256:115d34506566898db8d5ff1e2a09a7a5714442ba3e85c9865bd8fa77d7ce3a05
+filelock==4.7.0 \
+    --hash=sha256:4683ff145006a0a568ae9ebcacedab5b7c36974ff1852beb8d24eb543b68769b \
+    --hash=sha256:e8bd243a446fc6d5b72beaf66ea9c8fe861b9c9282cd22866c41e9899182c076
     # via ansible-lint
 flask==3.1.3 \
     --hash=sha256:0ef0e52b8a9cd932855379197dd8f94047b359ca0a78695144304cb45f87c9eb \
@@ -712,9 +712,9 @@ pycparser==3.12 \
     --hash=sha256:a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e \
     --hash=sha256:f03387877eab82ce01bbdfd0ba7252ee55a90b1c708d5129e2ce915475cf1db6
     # via cffi
-pygments==2.21.0 \
-    --hash=sha256:2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9 \
-    --hash=sha256:610ca751c9bc2492b38eb9a38a7fbc93edbbb2d7182edaf34e66ae493dee5c8c
+pygments==2.21.1 \
+    --hash=sha256:25abec17e464ad42ce80606a0f2f9d9097c59868e168ec41f28620c1d74f15e6 \
+    --hash=sha256:53c6f74de0141a082ac434e208b3f467b4698804b75b40e5e1570f331b04243d
     # via
     #   pytest
     #   rich
@@ -1025,9 +1025,9 @@ ruamel-yaml==0.19.1 \
     --hash=sha256:27592957fedf6e0b62f281e96effd28043345e0e66001f97683aa9a40c667c93 \
     --hash=sha256:53eb66cd27849eff968ebf8f0bf61f46cdac2da1d1f3576dd4ccee9b25c31993
     # via ansible-lint
-s3transfer==0.19.4 \
-    --hash=sha256:5a95b3b2406d40a141aaecc970015a4121fa7a34f6645284066cae069d1fa0e3 \
-    --hash=sha256:9c2dbe1969cf080cbe1da01a99e96875c790dd4c98cfcc87b6f78a88b7b1d34b
+s3transfer==0.19.5 \
+    --hash=sha256:0b4f8516a5dda809eba31d0838da0222a267363f9d7666fb7f8e03aeed69790f \
+    --hash=sha256:7678443a7355e24cf8ccd23626211aa95080518465c5a89e8b2e74e3989e40bb
     # via boto3
 subprocess-tee==0.4.2 \
     --hash=sha256:21942e976715af4a19a526918adb03a8a27a8edab959f2d075b777e3d78f532d \
@@ -1047,9 +1047,9 @@ urllib3==2.8.1 \
     #   docker
     #   requests
     #   responses
-wcmatch==13.0.1 \
-    --hash=sha256:66f772f5cc9d493c0444bd347cfae85dc4254742a45823d65e29f9c1ee201cf7 \
-    --hash=sha256:6a4c49845c29b83113e618da5e4d88e094971b2acc737d96d435512bcbbd8a2f
+wcmatch==13.0.2 \
+    --hash=sha256:d11f6f1990fdd1e789228af4149ad7967ba9cd8a1c94a2aba9fa7d68afdb12c2 \
+    --hash=sha256:e1ec0c2dd63ac766fdc8cedcc20786cb76593bdb7f6051665e756a07ef6d5cf9
     # via
     #   ansible-lint
     #   molecule
