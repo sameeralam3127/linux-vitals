@@ -47,6 +47,8 @@
           - systemctl
           - is-enabled
           - "{{ item }}"
+      environment:
+        LC_ALL: C
       register: linux_vitals_enabled_checks
       changed_when: false
       failed_when: false
@@ -149,6 +151,8 @@
           - --property=LoadState,ActiveState,SubState,Result,Type,RemainAfterExit,InvocationID,NRestarts
           - --
           - "{{ item }}"
+      environment:
+        LC_ALL: C
       loop: >-
         {{
           linux_vitals_restart_attempts.results | default([])
@@ -198,6 +202,8 @@
           - --property=LoadState,ActiveState,SubState,Result,Type,RemainAfterExit,InvocationID,NRestarts
           - --
           - "{{ item }}"
+      environment:
+        LC_ALL: C
       loop: "{{ linux_vitals_heal_came_up }}"
       register: linux_vitals_heal_stability_checks
       changed_when: false

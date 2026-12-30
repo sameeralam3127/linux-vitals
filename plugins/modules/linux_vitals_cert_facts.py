@@ -134,9 +134,24 @@ import ssl
 from ansible.module_utils.basic import AnsibleModule
 
 
-# openssl prints "notAfter=Jan  1 00:00:00 2027 GMT". %e is not portable, and
-# the day is space-padded, so the string is normalised before parsing.
-_OPENSSL_TIME_FORMAT = "%b %d %H:%M:%S %Y %Z"
+# openssl prints "notAfter=Jan  1 00:00:00 2027 GMT" using English month
+# abbreviations regardless of locale. Python's %b follows the process
+# LC_TIME, so under de_DE/fr_FR/es_ES strptime() fails and silently hides
+# expired certificates (#149). Parse against a fixed English month table.
+_ENGLISH_MONTHS = {
+    "Jan": 1,
+    "Feb": 2,
+    "Mar": 3,
+    "Apr": 4,
+    "May": 5,
+    "Jun": 6,
+    "Jul": 7,
+    "Aug": 8,
+    "Sep": 9,
+    "Oct": 10,
+    "Nov": 11,
+    "Dec": 12,
+}
 
 
 def _parse_openssl_time(value):
@@ -144,12 +159,24 @@ def _parse_openssl_time(value):
     cleaned = " ".join(value.strip().split())
     for suffix in ("GMT", "UTC"):
         if cleaned.endswith(suffix):
-            cleaned = cleaned[: -len(suffix)].strip()
+            parts = cleaned[: -len(suffix)].strip().split()
+            if len(parts) != 4:
+                return None
+            month = _ENGLISH_MONTHS.get(parts[0])
+            if month is None:
+                return None
+            time_parts = parts[2].split(":")
+            if len(time_parts) != 3:
+                return None
             try:
-                parsed = datetime.datetime.strptime(cleaned, "%b %d %H:%M:%S %Y")
+                day = int(parts[1])
+                hour, minute, second = (int(p) for p in time_parts)
+                year = int(parts[3])
+                return datetime.datetime(
+                    year, month, day, hour, minute, second, tzinfo=datetime.timezone.utc
+                )
             except ValueError:
                 return None
-            return parsed.replace(tzinfo=datetime.timezone.utc)
     return None
 
 
@@ -178,6 +205,7 @@ class CertificateReader(object):
             [self.openssl_path] + args,
             data=data,
             binary_data=False,
+            environ_update={"LC_ALL": "C"},
         )
         return rc, stdout, stderr
 
