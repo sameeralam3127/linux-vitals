@@ -331,3 +331,29 @@ def test_a_new_probe_that_ignores_its_own_failure_is_reviewed() -> None:
     )
     gone = sorted(REVIEWED_PROBES_THAT_IGNORE_FAILURE - found)
     assert not gone, f"{gone} no longer set failed_when: false; remove them from the list."
+
+
+def _commands_missing_lc_all(tasks: object) -> set[str]:
+    missing: set[str] = set()
+    for task in tasks if isinstance(tasks, list) else []:
+        if not isinstance(task, dict):
+            continue
+        for key in ("block", "rescue", "always"):
+            missing |= _commands_missing_lc_all(task.get(key))
+        if "ansible.builtin.command" in task or "ansible.builtin.shell" in task:
+            env = task.get("environment") or {}
+            if not isinstance(env, dict) or env.get("LC_ALL") != "C":
+                missing.add(task.get("name", "<unnamed task>"))
+    return missing
+
+
+def test_every_scan_and_heal_command_pins_lc_all_c() -> None:
+    # (#149) Managed hosts may run in a non-English locale; pinning LC_ALL=C on
+    # every command/shell probe prevents translated output (lastb trailer,
+    # who -b label, ufw status, zypper errors) from breaking parsers.
+    missing: set[str] = set()
+    for role in ("vitals_scan", "vitals_heal"):
+        for path in sorted((REPO_ROOT / "roles" / role / "tasks").glob("*.yml")):
+            for name in _commands_missing_lc_all(yaml.safe_load(path.read_text(encoding="utf-8"))):
+                missing.add(f"{role}/{path.name}: {name}")
+    assert not missing, f"command/shell tasks missing environment LC_ALL=C: {sorted(missing)}"

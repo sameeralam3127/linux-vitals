@@ -6,6 +6,8 @@
       - sh
       - -c
       - "find /boot -maxdepth 1 \\( -name '*rescue*' -o -name 'initramfs-*rescue*' \\) 2>/dev/null | head -n 5"
+  environment:
+    LC_ALL: C
   register: linux_vitals_rescue_image_cmd
   changed_when: false
   failed_when: false

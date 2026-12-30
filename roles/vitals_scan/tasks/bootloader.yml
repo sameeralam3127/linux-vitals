@@ -12,6 +12,8 @@
       - sh
       - -c
       - "{{ lookup('ansible.builtin.file', 'bootloader_probe.sh') }}"
+  environment:
+    LC_ALL: C
   register: linux_vitals_bootloader_default_cmd
   changed_when: false
   failed_when: false

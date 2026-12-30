@@ -494,3 +494,50 @@ def test_trust_store_matching_uses_anchored_path_prefixes(tmp_path: Path) -> Non
         "/opt/etc/ssl/certs/web.pem",
         "/etc/ssl/certs/../../etc/nginx/ssl/web.pem",
     }
+
+
+# ---------------------------------------------------------------------------
+# Locale-independent OpenSSL date parsing (#149)
+# ---------------------------------------------------------------------------
+
+def test_parse_openssl_time_parses_all_months_and_rejects_invalid() -> None:
+    import datetime
+    import locale
+
+    mod = _cert_facts_module()
+    months = (
+        ("Jan", 1), ("Feb", 2), ("Mar", 3), ("Apr", 4),
+        ("May", 5), ("Jun", 6), ("Jul", 7), ("Aug", 8),
+        ("Sep", 9), ("Oct", 10), ("Nov", 11), ("Dec", 12),
+    )
+
+    # Check under non-English locales when installed on the host, plus default.
+    locales_to_try = ["C"]
+    for candidate in ("de_DE.UTF-8", "fr_FR.UTF-8", "es_ES.UTF-8"):
+        try:
+            saved = locale.setlocale(locale.LC_TIME)
+            locale.setlocale(locale.LC_TIME, candidate)
+            locale.setlocale(locale.LC_TIME, saved)
+            locales_to_try.append(candidate)
+        except locale.Error:
+            continue
+
+    saved_time_locale = locale.setlocale(locale.LC_TIME)
+    try:
+        for loc in locales_to_try:
+            locale.setlocale(locale.LC_TIME, loc)
+            for abbr, num in months:
+                parsed = mod._parse_openssl_time(f"{abbr}  5 12:34:56 2027 GMT")
+                assert parsed == datetime.datetime(
+                    2027, num, 5, 12, 34, 56, tzinfo=datetime.timezone.utc
+                ), f"failed for {abbr} under locale {loc}"
+            assert mod._parse_openssl_time("Dec 31 23:59:59 2024 UTC") == datetime.datetime(
+                2024, 12, 31, 23, 59, 59, tzinfo=datetime.timezone.utc
+            )
+    finally:
+        locale.setlocale(locale.LC_TIME, saved_time_locale)
+
+    assert mod._parse_openssl_time("Feb 30 00:00:00 2027 GMT") is None
+    assert mod._parse_openssl_time("Dez 31 23:59:59 2024 GMT") is None
+    assert mod._parse_openssl_time("Dec 31 23:59:59 2024 EST") is None
+    assert mod._parse_openssl_time("not a date") is None

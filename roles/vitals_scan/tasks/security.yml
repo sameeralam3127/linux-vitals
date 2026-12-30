@@ -4,6 +4,8 @@
   ansible.builtin.command:
     argv:
       - getenforce
+  environment:
+    LC_ALL: C
   register: linux_vitals_selinux_cmd
   changed_when: false
   failed_when: false
@@ -25,6 +27,8 @@
         PATH="$PATH:/usr/sbin:/sbin"
         command -v aa-status >/dev/null 2>&1 || exit 127
         exec aa-status --enabled
+  environment:
+    LC_ALL: C
   register: linux_vitals_apparmor_cmd
   changed_when: false
   failed_when: false

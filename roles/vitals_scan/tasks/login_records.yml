@@ -34,6 +34,8 @@
     argv:
       - who
       - -b
+  environment:
+    LC_ALL: C
   register: linux_vitals_last_reboot_cmd
   changed_when: false
   failed_when: false

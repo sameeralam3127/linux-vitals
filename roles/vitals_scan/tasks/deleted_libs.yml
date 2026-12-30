@@ -59,6 +59,8 @@
           fi
 
           printf 'supported=true\nsource=lsof\ndetail=\nprocesses=%s\n' "$processes"
+  environment:
+    LC_ALL: C
   register: linux_vitals_deleted_libs_cmd
   changed_when: false
   failed_when: false

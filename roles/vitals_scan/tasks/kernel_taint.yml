@@ -9,6 +9,8 @@
     argv:
       - cat
       - /proc/sys/kernel/tainted
+  environment:
+    LC_ALL: C
   register: linux_vitals_kernel_taint_cmd
   changed_when: false
   failed_when: false
