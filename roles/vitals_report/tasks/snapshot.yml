@@ -203,6 +203,41 @@
   tags:
     - reporting
 
+- name: Load and validate the shard manifest
+  when: linux_vitals_phase in ['baseline', 'postcheck']
+  delegate_to: localhost
+  run_once: true
+  tags:
+    - reporting
+  block:
+    - name: Parse the shard manifest JSON
+      ansible.builtin.set_fact:
+        linux_vitals_snapshot_shard_manifest_data: >-
+          {{ lookup('ansible.builtin.file', linux_vitals_snapshot_shard_manifest) | from_json }}
+
+    - name: Check that the shard manifest uses a supported version and schema
+      ansible.builtin.assert:
+        that:
+          - linux_vitals_snapshot_shard_manifest_data is mapping
+          - >-
+            (linux_vitals_snapshot_shard_manifest_data.manifest_version | default(1)) is not boolean
+            and (linux_vitals_snapshot_shard_manifest_data.manifest_version | default(1)) is integer
+            and (linux_vitals_snapshot_shard_manifest_data.manifest_version | default(1)) == 1
+          - >-
+            (linux_vitals_snapshot_shard_manifest_data.hosts | default([])) is sequence
+            and (linux_vitals_snapshot_shard_manifest_data.hosts | default([])) is not string
+        fail_msg: >-
+          Unsupported or malformed shard manifest {{ linux_vitals_snapshot_shard_manifest }}:
+          expected a JSON object with manifest_version 1 and a list of hosts.
+        quiet: true
+  rescue:
+    - name: Fail when the shard manifest cannot be validated
+      ansible.builtin.fail:
+        msg: >-
+          Shard manifest {{ linux_vitals_snapshot_shard_manifest }} is corrupt,
+          unreadable, or uses an unsupported manifest_version (only version 1 is
+          supported by this release).
+
 - name: Compare this run's hosts with the hosts its shard was recorded with
   ansible.builtin.set_fact:
     linux_vitals_snapshot_shard_recorded_count: "{{ linux_vitals_snapshot_shard_recorded | length }}"
@@ -230,7 +265,7 @@
       }}
   vars:
     linux_vitals_snapshot_shard_recorded: >-
-      {{ (lookup('ansible.builtin.file', linux_vitals_snapshot_shard_manifest) | from_json).hosts | default([]) }}
+      {{ linux_vitals_snapshot_shard_manifest_data.hosts | default([]) }}
   delegate_to: localhost
   run_once: true
   when: linux_vitals_phase in ['baseline', 'postcheck']

@@ -719,7 +719,11 @@
           </td>
           <td>
             {{ result.os | e }}
+            {% if result.platform_container | default(false) | bool %}
+            <div class="subtle" title="platform.type: {{ result.platform_type | e }}">Container</div>
+            {% else %}
             <div class="subtle">{{ result.platform_type | e }}</div>
+            {% endif %}
           </td>
           <td>
             <div class="meter">

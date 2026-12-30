@@ -123,6 +123,8 @@
         ) else linux_vitals_dotenv_email_password
       }}
   no_log: true
+  delegate_to: localhost
+  run_once: true
   tags:
     - always
     - config

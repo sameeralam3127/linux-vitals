@@ -38,11 +38,21 @@
       - (linux_vitals_paging_retry_delay | int) >= 0
       - not (linux_vitals_pagerduty_enabled | bool) or linux_vitals_effective_pagerduty_routing_key | length > 0
       - not (linux_vitals_opsgenie_enabled | bool) or linux_vitals_effective_opsgenie_api_key | length > 0
+      - >-
+        not (linux_vitals_pagerduty_enabled | bool)
+        or (linux_vitals_pagerduty_events_url | default('', true) | string | trim | lower)
+           is match('^(https://|http://(127[.]0[.]0[.]1|localhost|\\[::1\\])(:[0-9]+)?/)')
+      - >-
+        not (linux_vitals_opsgenie_enabled | bool)
+        or (linux_vitals_opsgenie_alerts_url | default('', true) | string | trim | lower)
+           is match('^(https://|http://(127[.]0[.]0[.]1|localhost|\\[::1\\])(:[0-9]+)?/)')
     fail_msg: >-
       The paging configuration cannot be used. linux_vitals_paging_min_severity
       must be info, warning or critical (it is
       {{ linux_vitals_paging_min_severity | to_json }}),
-      linux_vitals_paging_retry_delay must be 0 or more, and an integration that
+      linux_vitals_paging_retry_delay must be 0 or more, paging endpoint URLs
+      must use https:// (loopback http:// is permitted only for local relays
+      and tests), and an integration that
       is switched on needs its key: a PagerDuty routing key
       (linux_vitals_pagerduty_routing_key, or PAGERDUTY_ROUTING_KEY in .env)
       when linux_vitals_pagerduty_enabled is true, an Opsgenie API key
@@ -289,5 +299,4 @@
   delegate_to: localhost
   run_once: true
   tags:
-    - reporting
     - notifications

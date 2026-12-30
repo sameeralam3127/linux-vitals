@@ -156,3 +156,178 @@ def test_cert_facts_rejects_bad_port_without_crashing() -> None:
     assert "ipaddress" in path.read_text(encoding="utf-8")
     assert "1 <= port <= 65535" in path.read_text(encoding="utf-8")
     assert mod is not None
+
+
+def test_smtp_plaintext_auth_and_paging_https_guards() -> None:
+    notify = yaml.safe_load(
+        (REPO_ROOT / "roles" / "vitals_report" / "tasks" / "notify.yml").read_text(encoding="utf-8")
+    )
+    smtp_guard = next(
+        t for t in notify if t.get("name") == "Refuse to send SMTP credentials without TLS to a non-loopback host"
+    )
+    assert smtp_guard.get("no_log") is True
+    assert "starttls" in str(smtp_guard["ansible.builtin.assert"]["that"])
+    assert "always" in str(smtp_guard["ansible.builtin.assert"]["that"])
+
+    attach_choice = next(
+        t for t in notify if t.get("name") == "Choose the dashboard path to attach to the email"
+    )
+    assert "linux_vitals_archive_html_path" in attach_choice["ansible.builtin.set_fact"]["linux_vitals_email_attachment_path"]
+
+    paging = yaml.safe_load(
+        (REPO_ROOT / "roles" / "vitals_report" / "tasks" / "paging.yml").read_text(encoding="utf-8")
+    )
+    check = next(t for t in paging if t.get("name") == "Check the paging configuration before anything is sent")
+    assertions = "\n".join(str(x) for x in check["ansible.builtin.assert"]["that"])
+    assert "linux_vitals_pagerduty_events_url" in assertions
+    assert "linux_vitals_opsgenie_alerts_url" in assertions
+    assert "https://" in assertions
+
+
+def test_config_finalize_runs_once_on_localhost_and_snapshot_validates_manifest() -> None:
+    config = yaml.safe_load(
+        (REPO_ROOT / "roles" / "vitals_report" / "tasks" / "config.yml").read_text(encoding="utf-8")
+    )
+    finalize = next(t for t in config if t.get("name") == "Finalize effective notification configuration")
+    assert finalize.get("delegate_to") == "localhost"
+    assert finalize.get("run_once") is True
+
+    snapshot = yaml.safe_load(
+        (REPO_ROOT / "roles" / "vitals_report" / "tasks" / "snapshot.yml").read_text(encoding="utf-8")
+    )
+    manifest_block = next(t for t in snapshot if t.get("name") == "Load and validate the shard manifest")
+    assert "rescue" in manifest_block
+    check_task = next(
+        t for t in manifest_block["block"]
+        if t.get("name") == "Check that the shard manifest uses a supported version and schema"
+    )
+    assert "manifest_version" in "\n".join(str(x) for x in check_task["ansible.builtin.assert"]["that"])
+
+    compare = yaml.safe_load(
+        (REPO_ROOT / "roles" / "vitals_report" / "tasks" / "compare.yml").read_text(encoding="utf-8")
+    )
+    load_block = next(t for t in compare if t.get("name") == "Load and validate baseline snapshot when available")
+    assert "rescue" in load_block
+    age_task = next(t for t in compare if t.get("name") == "Determine whether baseline age needs attention")
+    assert "< 0" in age_task["ansible.builtin.set_fact"]["linux_vitals_baseline_age_unknown"]
+
+
+def test_report_templates_expose_platform_container_additively() -> None:
+    env = _jinja_env()
+    host = {
+        "hostname": "ctr-1",
+        "ip_address": "10.0.0.9",
+        "final_status": "Pass",
+        "severity": "none",
+        "severity_counts": {},
+        "unknown_count": 0,
+        "os": "Ubuntu 24.04",
+        "os_family": "Debian",
+        "package_manager": "apt",
+        "log_source": "journald",
+        "platform_type": "Virtual Machine",
+        "platform_container": True,
+        "virtualization_type": "docker",
+        "uptime": "1d 0h 0m",
+        "last_reboot": "2026-01-01 00:00",
+        "running_kernel": "6.8.0",
+        "latest_installed_kernel": "6.8.0",
+        "latest_kernel_updated_at": "2026-01-01",
+        "latest_kernel_selected": True,
+        "kernel_install_failures": 0,
+        "kernel_install_failure_excerpt": [],
+        "bootloader_supported": False,
+        "bootloader_default_source": "unavailable",
+        "bootloader_default_entry": "",
+        "bootloader_default_kernel": "",
+        "bootloader_default_status": "unavailable",
+        "bootloader_default_matches_latest": False,
+        "bootloader_validation_message": "",
+        "reboot_required": False,
+        "reboot_detection_supported": False,
+        "reboot_required_source": "unavailable",
+        "reboot_required_packages": [],
+        "reboot_reason": "",
+        "selinux_status": "not-installed",
+        "apparmor_status": "not-installed",
+        "boot_mount": "/",
+        "boot_free_mb": 1000,
+        "boot_total_mb": 2000,
+        "boot_free_pct": 50.0,
+        "boot_space_status": "Healthy",
+        "filesystems": [],
+        "filesystem_worst_status": "OK",
+        "filesystem_worst_mount": "/",
+        "filesystem_degraded_count": 0,
+        "rescue_image_available": False,
+        "rescue_image_paths": [],
+        "last_failed_login": "",
+        "failed_login_count": 0,
+        "ram_status": "OK",
+        "ram_used_pct": 10.0,
+        "ram_used_mb": 100.0,
+        "ram_total_mb": 1000.0,
+        "log_errors": 0,
+        "log_excerpt": [],
+        "asset_serial": "",
+        "findings": [],
+        "comparison": {"baseline_available": False},
+        "healing_results": [],
+        "heal_skipped": [],
+        "services_healed": [],
+        "service_status": {
+            "sssd": {"state": "running"},
+            "systemd_journald": {"state": "running"},
+            "time_sync": {"service_name": "chronyd", "state": "running"},
+        },
+        "required_service_status": {},
+    }
+    ctx = {
+        "linux_vitals_result_list": [host],
+        "linux_vitals_reporting_hosts": ["ctr-1"],
+        "ansible_play_hosts_all": ["ctr-1"],
+        "hostvars": {"ctr-1": {"linux_vitals_result": host}},
+        "linux_vitals_summary": {
+            "overall_status": "PASS",
+            "servers_checked": 1,
+            "auto_fixed_count": 0,
+            "critical_error_count": 0,
+            "failing_host_count": 0,
+            "health_score_pct": 100.0,
+            "health_score_band": "Excellent",
+            "hosts_by_severity": {},
+            "findings_by_severity": {},
+            "unknown_host_count": 0,
+            "unreported_host_count": 0,
+            "missing_postcheck_count": 0,
+            "unreported_hosts": [],
+            "fail_on_severity": "info",
+            "comparison_active": False,
+            "baseline_max_age_hours": 72,
+            "stale_baseline_count": 0,
+            "unknown_baseline_age_count": 0,
+            "regressed_count": 0,
+            "improved_count": 0,
+            "new_hosts_count": 0,
+            "snippet": "1 Servers Checked",
+        },
+        "linux_vitals_slack_message_header": "Health Check",
+        "linux_vitals_notification_message": "ok",
+        "linux_vitals_report_title": "LinuxVitals",
+        "linux_vitals_output_path": "reports/report.html",
+        "linux_vitals_json_output_path": "reports/report.json",
+        "linux_vitals_phase": "adhoc",
+        "linux_vitals_maintenance_id": "",
+        "linux_vitals_effective_archive_timestamp": "20260101T000000Z",
+    }
+    report = json.loads(env.get_template("report.json.j2").render(**ctx))
+    assert report["schema_version"] == "2.8"
+    assert report["hosts"][0]["platform"]["type"] == "Virtual Machine"
+    assert report["hosts"][0]["platform"]["container"] is True
+
+    webhook = json.loads(env.get_template("generic_webhook_payload.json.j2").render(**ctx))
+    assert webhook["hosts"][0]["platform_type"] == "Virtual Machine"
+    assert webhook["hosts"][0]["platform_container"] is True
+
+    html = env.get_template("dashboard.html.j2").render(**ctx)
+    assert 'title="platform.type: Virtual Machine">Container</div>' in html

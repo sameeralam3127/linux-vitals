@@ -27,6 +27,7 @@
       "ip_address": {{ result.ip_address | to_json }},
       "status": {{ result.final_status | to_json }},
       "platform_type": {{ result.platform_type | to_json }},
+      "platform_container": {{ result.platform_container | default(false) | bool | to_json }},
       "uptime": {{ result.uptime | to_json }},
       "running_kernel": {{ result.running_kernel | to_json }},
       "latest_kernel_selected": {{ result.latest_kernel_selected | to_json }},

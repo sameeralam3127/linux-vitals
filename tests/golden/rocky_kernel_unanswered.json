@@ -85,6 +85,7 @@
   "os": "Rocky 9.4",
   "os_family": "RedHat",
   "package_manager": "dnf",
+  "platform_container": false,
   "platform_type": "Virtual Machine",
   "pressure": {
     "cpu_count": 2,

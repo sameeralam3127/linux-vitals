@@ -262,3 +262,84 @@ def test_boot_mount_on_systemd_boot_without_an_esp_measures_what_holds_boot(
     result = _run_boot_mount(tmp_path, [ROOT], "systemd-boot")
 
     assert result == ROOT
+
+
+# ---------------------------------------------------------------------------
+# linux_vitals_platform_container (#123)
+# ---------------------------------------------------------------------------
+
+def _run_platform_container(
+    tmp_path: Path,
+    virtualization_type: str,
+    virtualization_role: str = "guest",
+    virtualization_tech_guest: list[str] | None = None,
+) -> tuple[bool, str]:
+    container_expr = _extract_set_fact_value(
+        "Finalize extended discovery facts", "linux_vitals_platform_container"
+    )
+    platform_type_expr = _extract_set_fact_value(
+        "Finalize extended discovery facts", "linux_vitals_platform_type"
+    )
+    facts: dict = {
+        "virtualization_type": virtualization_type,
+        "virtualization_role": virtualization_role,
+    }
+    if virtualization_tech_guest is not None:
+        facts["virtualization_tech_guest"] = virtualization_tech_guest
+    tasks = [
+        {
+            "name": "Seed virtualization facts for the scenario under test",
+            "ansible.builtin.set_fact": {"ansible_facts": facts},
+        },
+        {
+            "name": "Evaluate container and platform_type facts",
+            "ansible.builtin.set_fact": {
+                "linux_vitals_platform_container": container_expr,
+                "linux_vitals_platform_type": platform_type_expr,
+            },
+        },
+        {
+            "name": "Write the result for assertion",
+            "ansible.builtin.copy": {
+                "content": (
+                    "{{ {'container': linux_vitals_platform_container | bool, "
+                    "'platform_type': linux_vitals_platform_type} | to_nice_json }}\n"
+                ),
+                "dest": "{{ output_dir }}/discovery_fact.json",
+                "mode": "0644",
+            },
+        },
+    ]
+    data = _run_playbook(tmp_path, tasks)
+    return data["container"], data["platform_type"]
+
+
+def test_platform_container_detects_container_runtimes(tmp_path: Path) -> None:
+    for vtype in ("docker", "podman", "lxc", "containerd", "container", "systemd-nspawn", "openvz"):
+        case_dir = tmp_path / vtype
+        case_dir.mkdir()
+        is_container, platform_type = _run_platform_container(case_dir, vtype, "guest")
+        assert is_container is True, f"{vtype} should be detected as container"
+        assert platform_type == "Virtual Machine"
+
+
+def test_platform_container_detects_virtualization_tech_guest(tmp_path: Path) -> None:
+    is_container, platform_type = _run_platform_container(
+        tmp_path, "unknown", "guest", ["docker"]
+    )
+    assert is_container is True
+    assert platform_type == "Virtual Machine"
+
+
+def test_platform_container_is_false_for_vm_and_physical(tmp_path: Path) -> None:
+    vm_dir = tmp_path / "vm"
+    vm_dir.mkdir()
+    is_container, platform_type = _run_platform_container(vm_dir, "kvm", "guest", ["kvm"])
+    assert is_container is False
+    assert platform_type == "Virtual Machine"
+
+    phys_dir = tmp_path / "physical"
+    phys_dir.mkdir()
+    is_container, platform_type = _run_platform_container(phys_dir, "NA", "NA", [])
+    assert is_container is False
+    assert platform_type == "Physical"
