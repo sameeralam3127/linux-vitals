@@ -91,6 +91,7 @@
   "os": "Fedora 40",
   "os_family": "RedHat",
   "package_manager": "dnf",
+  "platform_container": false,
   "platform_type": "Physical",
   "pressure": {
     "cpu_count": 8,

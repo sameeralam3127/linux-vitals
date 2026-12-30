@@ -15,6 +15,24 @@
         else 'OK'
       }}
     linux_vitals_virtualization_type: "{{ ansible_facts['virtualization_type'] | default('unknown') }}"
+    linux_vitals_platform_container: >-
+      {{
+        (
+          (ansible_facts['virtualization_type'] | default('', true) | string | lower)
+          in [
+            'docker', 'podman', 'lxc', 'lxc-libvirt', 'containerd',
+            'container', 'systemd-nspawn', 'openvz', 'oci', 'kubepods', 'cri-o'
+          ]
+        )
+        or (
+          (ansible_facts['virtualization_tech_guest'] | default([], true) | map('string') | map('lower') | list)
+          | intersect([
+            'docker', 'podman', 'lxc', 'lxc-libvirt', 'containerd',
+            'container', 'systemd-nspawn', 'openvz', 'oci', 'kubepods', 'cri-o'
+          ])
+          | length > 0
+        )
+      }}
     linux_vitals_platform_type: >-
       {{
         'Virtual Machine'

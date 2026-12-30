@@ -1,5 +1,5 @@
 {
-  "schema_version": "2.7",
+  "schema_version": "2.8",
   "generated_at": {{ linux_vitals_effective_archive_timestamp | default(now(utc=true, fmt='%Y%m%dT%H%M%SZ')) | to_json }},
   "report": {
     "title": {{ linux_vitals_report_title | to_json }},
@@ -64,6 +64,7 @@
       },
       "platform": {
         "type": {{ result.platform_type | to_json }},
+        "container": {{ result.platform_container | default(false) | bool | to_json }},
         "virtualization_type": {{ result.virtualization_type | to_json }},
         "uptime": {{ result.uptime | to_json }},
         "last_reboot": {{ result.last_reboot | to_json }}

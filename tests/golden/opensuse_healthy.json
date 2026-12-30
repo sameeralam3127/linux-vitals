@@ -91,6 +91,7 @@
   "os": "openSUSE Leap 15.6",
   "os_family": "Suse",
   "package_manager": "zypper",
+  "platform_container": false,
   "platform_type": "Virtual Machine",
   "pressure": {
     "cpu_count": 2,

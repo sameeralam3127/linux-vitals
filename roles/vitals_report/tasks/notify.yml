@@ -90,9 +90,27 @@
 # also never attached with linux_vitals_slack_include_host_breakdown off: that
 # is the documented switch for keeping per-host detail out of notifications,
 # and the dashboard is all of it.
+- name: Choose the dashboard path to attach to the email
+  ansible.builtin.set_fact:
+    linux_vitals_email_attachment_path: >-
+      {{ linux_vitals_archive_html_path
+         if (
+           linux_vitals_archive_html_reports | bool
+           and (linux_vitals_archive_html_path | default('', true) | trim | length > 0)
+         )
+         else linux_vitals_output_path }}
+  delegate_to: localhost
+  run_once: true
+  when:
+    - linux_vitals_email_enabled
+    - linux_vitals_email_to | length > 0
+    - linux_vitals_email_attach_report | bool
+  tags:
+    - notifications
+
 - name: Check that the dashboard the email attaches exists
   ansible.builtin.stat:
-    path: "{{ linux_vitals_output_path }}"
+    path: "{{ linux_vitals_email_attachment_path }}"
     get_checksum: false
   register: linux_vitals_email_dashboard
   delegate_to: localhost
@@ -134,6 +152,32 @@
   tags:
     - notifications
 
+- name: Refuse to send SMTP credentials without TLS to a non-loopback host
+  ansible.builtin.assert:
+    that:
+      - >-
+        (
+          (linux_vitals_effective_email_username | default('', true) | string | length == 0)
+          and (linux_vitals_effective_email_password | default('', true) | string | length == 0)
+        )
+        or (linux_vitals_email_secure in ['starttls', 'always'])
+        or ((linux_vitals_effective_email_host | default('', true) | string | trim | lower) in ['localhost', '127.0.0.1', '::1', '[::1]'])
+    fail_msg: >-
+      Refusing to send SMTP credentials to
+      {{ linux_vitals_effective_email_host | default('', true) | string | trim }}
+      with linux_vitals_email_secure={{ linux_vitals_email_secure | to_json }}.
+      Set linux_vitals_email_secure to 'starttls' or 'always' when SMTP
+      credentials are configured for a non-loopback server.
+    quiet: true
+  no_log: true
+  delegate_to: localhost
+  run_once: true
+  when:
+    - linux_vitals_email_enabled
+    - linux_vitals_email_to | length > 0
+  tags:
+    - notifications
+
 - name: Send email maintenance summary
   community.general.mail:
     host: "{{ linux_vitals_effective_email_host }}"
@@ -147,7 +191,7 @@
     subject: "{{ linux_vitals_email_rendered_subject }}"
     body: "{{ linux_vitals_email_body }}"
     subtype: "{{ 'plain' if linux_vitals_email_format == 'text' else 'html' }}"
-    attach: "{{ [linux_vitals_output_path] if linux_vitals_email_attach_report_effective | bool else omit }}"
+    attach: "{{ [linux_vitals_email_attachment_path] if linux_vitals_email_attach_report_effective | bool else omit }}"
   register: linux_vitals_email_delivery
   no_log: true
   failed_when: false
@@ -248,5 +292,4 @@
   delegate_to: localhost
   run_once: true
   tags:
-    - reporting
     - notifications

@@ -99,6 +99,7 @@
   "os": "Ubuntu 24.04",
   "os_family": "Debian",
   "package_manager": "apt",
+  "platform_container": false,
   "platform_type": "Virtual Machine",
   "pressure": {
     "cpu_count": 4,

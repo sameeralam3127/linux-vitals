@@ -88,12 +88,12 @@ keep the working view small even when the underlying table is large. What the
 
 ## JSON report
 
-`reports/linux_vitals_report.json` -- schema `2.7`, intended for ingestion
+`reports/linux_vitals_report.json` -- schema `2.8`, intended for ingestion
 by log shippers, SIEMs, or your own dashboards.
 
 ```json
 {
-  "schema_version": "2.7",
+  "schema_version": "2.8",
   "generated_at": "20260712T120000Z",
   "report": { "title": "...", "html_output_path": "...", "json_output_path": "..." },
   "maintenance": { "phase": "postcheck", "maintenance_id": "2026-07-12-patch-window" },
@@ -127,7 +127,7 @@ by log shippers, SIEMs, or your own dashboards.
       "ip_address": "192.0.2.11",
       "status": "Pass",
       "os": { "distribution": "Ubuntu 24.04", "family": "Debian", "package_manager": "apt", "log_source": "journald" },
-      "platform": { "type": "Virtual Machine", "virtualization_type": "kvm", "uptime": "12d 4h 21m", "last_reboot": "2026-06-30 08:15" },
+      "platform": { "type": "Virtual Machine", "container": false, "virtualization_type": "kvm", "uptime": "12d 4h 21m", "last_reboot": "2026-06-30 08:15" },
       "kernel": { "running": "6.8.0-60-generic", "latest_installed": "6.8.0-60-generic", "latest_selected": true, "install_failures": 0, "install_failure_excerpt": [], "install_state": "complete", "missing_artefacts": [], "install_artefacts": { "layout": "grub", "initramfs": "present", "initramfs_path": "/boot/initrd.img-6.8.0-60-generic", "modules_dep": "present", "bootloader_entry": "present" } },
       "bootloader": { "supported": true, "default_status": "resolved", "default_matches_latest": true, "validation_message": "Default boot entry selects the latest installed kernel" },
       "reboot": { "required": false, "detection_supported": true, "source": "reboot-required-file", "pending_packages": [], "reason": "No reboot required (reboot-required-file)" },
@@ -238,6 +238,16 @@ observed layout and per-artefact states)
 and now supply diagnostic journal evidence only; `kernel_install_failures`
 triggers from the on-disk install state instead. Nothing was removed or
 renamed, and no existing field changed type.
+
+`2.8` is additive over `2.7`: `platform` gains `container` (boolean, `true`
+when `virtualization_type` or `virtualization_tech_guest` names a container
+runtime such as `docker`, `podman`, `lxc`, `containerd`, `container`,
+`systemd-nspawn`, or `openvz`, and `false` for VMs and physical hosts), and
+the generic webhook payload gains `platform_container` alongside
+`platform_type` ([#123](https://github.com/sameeralam3127/linux-vitals/issues/123)).
+`platform.type` and `platform_type` keep their existing values for
+compatibility. Nothing was removed or renamed, and no existing field changed
+type.
 
 `updates` comes from the host result's `updates_pending_count`,
 `security_updates_pending_count`, `updates_source` and
@@ -908,7 +918,7 @@ subset, so it is named in `summary.unreported_hosts` instead:
   "summary": { "header": "...", "overall_status": "FAIL", "servers_checked": 5, "auto_fixed_count": 1, "critical_error_count": 1, "failing_host_count": 1, "unknown_host_count": 0, "unreported_host_count": 1, "missing_postcheck_count": 0, "unreported_hosts": [{"inventory_name": "db03", "status": "Unknown", "reason": "...", "baseline_available": false}], "snippet": "..." },
   "message": "<plain-text summary from slack_message.txt.j2>",
   "hosts": [
-    { "hostname": "web01", "ip_address": "192.0.2.11", "status": "Pass", "platform_type": "Virtual Machine", "uptime": "12d 4h 21m", "running_kernel": "6.8.0-60-generic", "latest_kernel_selected": true, "reboot_required": false, "boot_space_status": "Healthy", "filesystem_worst_status": "OK", "failed_login_count": 0, "unknown_count": 0, "findings": [] }
+    { "hostname": "web01", "ip_address": "192.0.2.11", "status": "Pass", "platform_type": "Virtual Machine", "platform_container": false, "uptime": "12d 4h 21m", "running_kernel": "6.8.0-60-generic", "latest_kernel_selected": true, "reboot_required": false, "boot_space_status": "Healthy", "filesystem_worst_status": "OK", "failed_login_count": 0, "unknown_count": 0, "findings": [] }
   ]
 }
 ```

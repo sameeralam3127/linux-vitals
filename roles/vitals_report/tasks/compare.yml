@@ -26,15 +26,35 @@
   tags:
     - reporting
 
-- name: Load baseline snapshot when available
-  ansible.builtin.set_fact:
-    linux_vitals_baseline_result: >-
-      {{ lookup('ansible.builtin.file', linux_vitals_baseline_snapshot_path) | from_json }}
+- name: Load and validate baseline snapshot when available
   when:
     - linux_vitals_phase == 'postcheck'
     - linux_vitals_baseline_snapshot_file.stat.exists | default(false)
   tags:
     - reporting
+  block:
+    - name: Load baseline snapshot when available
+      ansible.builtin.set_fact:
+        linux_vitals_baseline_result: >-
+          {{ lookup('ansible.builtin.file', linux_vitals_baseline_snapshot_path) | from_json }}
+
+    - name: Validate baseline snapshot structure
+      ansible.builtin.assert:
+        that:
+          - linux_vitals_baseline_result is mapping
+          - linux_vitals_baseline_result.final_status is defined
+        fail_msg: >-
+          Baseline snapshot {{ linux_vitals_baseline_snapshot_path }} is not a
+          valid LinuxVitals host snapshot (expected a JSON object containing
+          final_status).
+        quiet: true
+  rescue:
+    - name: Fail clearly when baseline snapshot is corrupt or invalid
+      ansible.builtin.fail:
+        msg: >-
+          Baseline snapshot {{ linux_vitals_baseline_snapshot_path }} could not
+          be parsed or failed structure validation. Refusing to treat it as a
+          missing baseline.
 
 - name: Record the baseline capture time when available
   ansible.builtin.set_fact:
@@ -67,10 +87,12 @@
 
 - name: Determine whether baseline age needs attention
   ansible.builtin.set_fact:
-    linux_vitals_baseline_age_unknown: "{{ not (linux_vitals_baseline_timestamp_valid | bool) }}"
+    linux_vitals_baseline_age_unknown: >-
+      {{ not (linux_vitals_baseline_timestamp_valid | bool)
+         or (linux_vitals_baseline_age_hours | default(0, true) | float < 0) }}
     linux_vitals_baseline_age_warning: >-
       {{ (linux_vitals_baseline_max_age_hours | int > 0)
-         and (linux_vitals_baseline_age_hours | default(0) | float > linux_vitals_baseline_max_age_hours | int) }}
+         and (linux_vitals_baseline_age_hours | default(0, true) | float > linux_vitals_baseline_max_age_hours | int) }}
   when:
     - linux_vitals_phase == 'postcheck'
     - linux_vitals_baseline_snapshot_file.stat.exists | default(false)
@@ -244,7 +266,7 @@
            ),
            'baseline_age_hours': (
              linux_vitals_comparison.baseline_age_hours | float
-             if linux_vitals_baseline_timestamp_valid | bool else none
+             if (linux_vitals_baseline_timestamp_valid | bool and not (linux_vitals_baseline_age_unknown | bool)) else none
            )
          }) }}
   when:
